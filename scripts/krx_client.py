@@ -2,7 +2,7 @@
 Official KRX Data Client (2026-compatible, Dual-Source Double-Check).
 
 Sources (strictly official exchange endpoints):
-1. KRX Open API (https://openapi.krx.co.kr/svc/apis/etp/etf_bydd_trd)
+1. KRX Open API (https://data-dbg.krx.co.kr/svc/apis/etp/etf_bydd_trd)
    - Primary source for daily ETF prices, FLUC_RT, NAV, AUM.
 2. KRX Data Marketplace (https://data.krx.co.kr) with Feb 2026 session login:
    - MDCSTAT04301: ETF 전종목 시세 (secondary / double-check vs Open API)
@@ -25,7 +25,7 @@ import requests
 
 logger = logging.getLogger(__name__)
 
-OPENAPI_ETF_URL = "https://openapi.krx.co.kr/svc/apis/etp/etf_bydd_trd"
+OPENAPI_ETF_URL = "https://data-dbg.krx.co.kr/svc/apis/etp/etf_bydd_trd"
 KRX_DATA_JSON_URL = "https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd"
 KRX_LOGIN_PAGE = "https://data.krx.co.kr/contents/MDC/COMS/client/MDCCOMS001.cmd"
 KRX_LOGIN_JSP = "https://data.krx.co.kr/contents/MDC/COMS/client/view/login.jsp?site=mdc"
