@@ -247,16 +247,23 @@ class KRXClient:
             },
         )
         results: List[Dict[str, Any]] = []
-        logger.info("DIAG retail rows=%d sample=%s", len(data.get("output", [])), str(data.get("output", [])[:2])[:900])
-        try:
-            alt = self.post_krx_bld(
-                "dbms/MDC/STAT/standard/MDCSTAT02401",
-                {"mktId": "ALL", "inqTpCd": "2", "etfGubun": "ETF", "trdDd": yyyymmdd,
-                 "share": "1", "money": "1", "csvxls_isNo": "false"},
-            )
-            logger.info("DIAG alt rows=%d sample=%s", len(alt.get("output", [])), str(alt.get("output", [])[:2])[:900])
-        except Exception as exc:
-            logger.info("DIAG alt failed: %s", exc)
+        tick = etf_tickers or set()
+        codes = [str(r.get("ISU_SRT_CD", "")).strip() for r in data.get("output", [])]
+        logger.info("DIAG retail rows=%d etf_match=%d etf_tickers=%d", len(codes), sum(1 for c in codes if c in tick), len(tick))
+        variants = [
+            ("stk+etfEF", {"mktId": "STK", "invstTpCd": "8000", "strtDd": yyyymmdd, "endDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false", "etf": "EF"}),
+            ("stk+etfGubun", {"mktId": "STK", "invstTpCd": "8000", "strtDd": yyyymmdd, "endDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false", "etfGubun": "ETF"}),
+            ("mktId_ETF", {"mktId": "ETF", "invstTpCd": "8000", "strtDd": yyyymmdd, "endDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false"}),
+            ("ALL+etfEF", {"mktId": "ALL", "invstTpCd": "8000", "strtDd": yyyymmdd, "endDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false", "etf": "EF"}),
+            ("trdDd+etfEF", {"mktId": "STK", "invstTpCd": "8000", "trdDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false", "etf": "EF"}),
+        ]
+        for nm, p in variants:
+            try:
+                out = self.post_krx_bld("dbms/MDC/STAT/standard/MDCSTAT02401", p).get("output", [])
+                cs = [str(r.get("ISU_SRT_CD", "")).strip() for r in out]
+                logger.info("DIAGV %s rows=%d etf_match=%d first=%s", nm, len(cs), sum(1 for c in cs if c in tick), cs[:4])
+            except Exception as exc:
+                logger.info("DIAGV %s failed: %s", nm, exc)
         for row in data.get("output", []):
             ticker = str(row.get("ISU_SRT_CD", "")).strip()
             if not ticker or (etf_tickers is not None and ticker not in etf_tickers):
@@ -292,12 +299,24 @@ class KRXClient:
         )
         for row in data.get("output", []):
             inv_nm = str(row.get("INVST_TP_NM", "")).strip()
-            logger.info("DIAG agg row inv=%s netbid=%s bid=%s ask=%s", inv_nm, row.get("NETBID_TRDVAL"), row.get("BID_TRDVAL"), row.get("ASK_TRDVAL"))
             if inv_nm == "개인":
                 sell_v = parse_int(row.get("ASK_TRDVAL"), 0) or 0
                 buy_v = parse_int(row.get("BID_TRDVAL"), 0) or 0
                 net_v = parse_int(row.get("NETBID_TRDVAL"))
                 net_v = (buy_v - sell_v) if net_v is None else net_v
+                logger.info("DIAG agg base person net=%s buy=%s sell=%s", net_v, buy_v, sell_v)
+                agg_variants = [
+                    ("trdDd", {"trdDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false"}),
+                    ("trdDd+etfEF", {"trdDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false", "etf": "EF"}),
+                    ("trdDd+STK", {"trdDd": yyyymmdd, "mktId": "STK", "share": "1", "money": "1", "csvxls_isNo": "false", "etf": "EF"}),
+                ]
+                for nm, p in agg_variants:
+                    try:
+                        out = self.post_krx_bld("dbms/MDC/STAT/standard/MDCSTAT04901", p).get("output", [])
+                        per = [r for r in out if str(r.get("INVST_TP_NM", "")).strip() == "개인"]
+                        logger.info("DIAGA %s rows=%d person=%s", nm, len(out), str(per[:1])[:300])
+                    except Exception as exc:
+                        logger.info("DIAGA %s failed: %s", nm, exc)
                 return {"buy_value": buy_v, "sell_value": sell_v, "net_value": net_v}
         return None
 
