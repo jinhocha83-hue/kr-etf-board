@@ -772,6 +772,7 @@ def collect_retail_flow(
         "krx_succeeded": len(official_rows),
         "naver_requested": len(gap_items),
         "naver_succeeded": len(estimated_rows),
+        "naver_no_data": naver["stats"].get("no_data"),
         "naver_workers": naver["stats"].get("workers"),
         "naver_error_samples": (naver["stats"].get("errors") or [])[:5],
         "official_row_count": len(official_rows),

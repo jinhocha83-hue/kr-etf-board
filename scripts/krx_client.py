@@ -904,17 +904,19 @@ class KRXClient:
         `items` entries: {"ticker", "name", "close"}. Rows returned carry
         flow_source="naver_estimated_close_x_qty" (estimate, not exchange data).
 
-        Naver throttles a runner IP when hundreds of calls arrive in a burst
-        (run 46828993053: 0/784 with 6 workers, while a 180-item pass succeeded).
-        The batch therefore runs on its own slow lane (3 workers, 0.05s+ pacing)
-        and retries whatever failed once, single-file, after a short cooldown —
-        aborted early if Naver keeps refusing, so a hard block stays cheap.
+        Naver publishes each day's individual investor trend later than the KRX
+        15:40 publish, so a run for the same day often gets HTTP 200 answers that
+        carry no row for that date. That is "not published yet", not a block: it
+        is counted separately and never triggers a retry. Real failures (HTTP
+        errors, timeouts) do get one calm single-file retry after a cooldown,
+        which stops early if Naver keeps refusing.
         """
         started = time.time()
         stats: Dict[str, Any] = {
             "requested": len(items),
             "succeeded": 0,
             "failed": 0,
+            "no_data": 0,
             "elapsed_sec": 0.0,
             "errors": [],
             "workers": max_workers,
@@ -926,11 +928,13 @@ class KRXClient:
         rows: List[Dict[str, Any]] = []
         errors: List[str] = []
         state = {"aborted": False}
+        no_data_items: List[Dict[str, Any]] = []
+        no_data_marker = "__no_data__"
 
-        def fetch_one(item: Dict[str, Any], pacer: "RequestPacer") -> Optional[Dict[str, Any]]:
+        def fetch_one(item: Dict[str, Any], pacer: "RequestPacer") -> Any:
             ticker = str(item.get("ticker") or "").strip()
             if not ticker:
-                return None
+                return no_data_marker
             pacer.wait()
             self._throttle()
             resp = self._thread_session().get(
@@ -948,9 +952,10 @@ class KRXClient:
                 trend_rows = payload.get("result") or payload.get("chartData") or []
             else:
                 trend_rows = []
-            return self.parse_naver_trend_for_date(
+            rec = self.parse_naver_trend_for_date(
                 trend_rows, yyyymmdd, int(item.get("close") or 0), ticker, item.get("name") or ""
             )
+            return rec if rec is not None else no_data_marker
 
         def run_pass(
             batch: List[Dict[str, Any]],
@@ -971,6 +976,9 @@ class KRXClient:
                     except Exception as exc:  # network / JSON / request errors
                         errors.append(f"{it.get('ticker')}: {exc}"[:160])
                         rec = None
+                    if rec == no_data_marker:
+                        no_data_items.append(it)
+                        continue
                     if rec is None:
                         failed_items.append(it)
                         streak += 1
@@ -996,6 +1004,9 @@ class KRXClient:
                         errors.append(f"{item.get('ticker')}: {exc}"[:160])
                         failed_items.append(item)
                         continue
+                    if rec == no_data_marker:
+                        no_data_items.append(item)
+                        continue
                     if rec is None:
                         failed_items.append(item)
                         continue
@@ -1004,6 +1015,7 @@ class KRXClient:
 
         failed = run_pass(items, max_workers, RequestPacer(min_interval, jitter))
         stats["failed"] = len(failed)
+        stats["no_data"] = len(no_data_items)
 
         if failed:
             blocked = len(failed) == len(items)
@@ -1023,6 +1035,7 @@ class KRXClient:
             failed = still_failed
 
         stats["succeeded"] = len(rows)
+        stats["no_data"] = len(no_data_items)
         stats["errors"] = errors[:12]
         stats["error_count"] = len(errors)
         if state["aborted"]:
@@ -1030,8 +1043,10 @@ class KRXClient:
         stats["elapsed_sec"] = round(time.time() - started, 1)
         rows.sort(key=lambda r: r["ticker"])
         logger.info(
-            "Naver retail fallback: %d/%d succeeded in %.1fs (%d workers, %.2fs pace)",
-            stats["succeeded"], stats["requested"], stats["elapsed_sec"], max_workers, min_interval,
+            "Naver retail fallback: %d/%d succeeded, %d not yet published, %d failed in %.1fs "
+            "(%d workers, %.2fs pace)",
+            stats["succeeded"], stats["requested"], stats["no_data"], stats["failed"],
+            stats["elapsed_sec"], max_workers, min_interval,
         )
         return {"rows": rows, "stats": stats}
 

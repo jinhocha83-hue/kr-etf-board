@@ -363,6 +363,35 @@ class TestETFBoardV2(unittest.TestCase):
         pacer.wait()          # waits another
         self.assertEqual(slept, [0.05, 0.05])
 
+    def test_naver_batch_does_not_retry_when_the_day_is_not_published_yet(self):
+        """HTTP 200 with no row for that date is 'not published', not a block."""
+        class Resp:
+            status_code = 200
+
+            def json(self):
+                # Naver still carries yesterday's row at 15:40 KST.
+                return [{"bizdate": "20261201", "individualPureBuyQuant": "+1,000",
+                         "closePrice": "20,000"}]
+
+        calls = {"n": 0}
+
+        class Session:
+            def get(self, url, **kwargs):
+                calls["n"] += 1
+                return Resp()
+
+        client = KRXClient(KRXCredentials())
+        items = [{"ticker": f"{i:06d}", "name": "x", "close": 20000} for i in range(4)]
+        with patch.object(KRXClient, "_thread_session", lambda self: Session()):
+            res = client.fetch_etf_retail_flow_batch_naver(
+                "20261202", items, min_interval=0.01, jitter=0.0, cooldown_sec=0
+            )
+        self.assertEqual(res["rows"], [])
+        self.assertEqual(res["stats"]["no_data"], 4)
+        self.assertEqual(res["stats"]["failed"], 0)
+        self.assertNotIn("retried", res["stats"])
+        self.assertEqual(calls["n"], 4)  # one request per ETF, no retry pass
+
     def test_naver_batch_paces_then_retries_failures_once(self):
         """A refused batch is retried single-file instead of staying at 0 rows."""
         class Resp:
