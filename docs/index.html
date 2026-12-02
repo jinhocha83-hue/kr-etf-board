@@ -820,8 +820,11 @@
         ? ` · 추정 ${fmtNum(ms.estimated_row_count)}종목 포함`
         : '';
       const periodNote = isPeriodView ? `${periodBlock.label} 누적 · ` : '';
+      const officialPeriod = isPeriodView && ms.retail_source === 'MDCSTAT04801_PERIOD';
       document.getElementById('marketRetailTitle').textContent = isPeriodView
-        ? `조회 종목 개인 순매수 합계 (${periodBlock.label} 누적)`
+        ? (officialPeriod
+          ? `전체 ETF 개인 순매수 합계 (${periodBlock.label} 누적)`
+          : `조회 종목 개인 순매수 합계 (${periodBlock.label} 누적)`)
         : '전체 ETF 개인 순매수 합계 (전종목)';
       sub.textContent = periodNote + (rf.stale ? '전일 기준 · ' : '') + base + estNote;
 
