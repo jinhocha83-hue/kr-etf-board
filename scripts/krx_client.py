@@ -4,12 +4,16 @@ Official KRX Data Client (2026-compatible, Dual-Source Double-Check).
 Sources (strictly official exchange endpoints):
 1. KRX Open API (https://data-dbg.krx.co.kr/svc/apis/etp/etf_bydd_trd)
    - Primary source for daily ETF prices, FLUC_RT, NAV, AUM.
-2. KRX Data Marketplace (https://data.krx.co.kr) with Feb 2026 session login:
+2. KRX Data Marketplace (https://data.krx.co.kr) with session login:
    - MDCSTAT04301: ETF 전종목 시세 (secondary / double-check vs Open API)
    - MDCSTAT04401: ETF 전종목 기간별 등락률 (exchange-adjusted returns)
-   - MDCSTAT04601: ETF 전종목 기본정보 (exact LIST_DD 상장일, ISIN, 운용사)
-   - MDCSTAT02401: 투자자별(개인=8000) 종목별 순매수/순매도 거래대금
-   - MDCSTAT04901: ETF 전체 투자자별 거래실적 (market-wide retail net double-check)
+   - MDCSTAT04601: ETF 전종목 기본정보 (exact LIST_DD, ISIN, 운용사)
+   - MDCSTAT04801: ETF 전체 투자자별 거래실적 (market-wide retail net buy/sell total)
+   - MDCSTAT04901: ETF 개별종목 투자자별 거래실적 (isuCd=ISIN, per-ETF retail net flow)
+
+The ETF investor-trading statistics (04801/04901) are only served after a KRX
+Data Marketplace login; they are updated around 15:45 KST (provisional, regular
+session only) and finalized after 20:00 KST.
 """
 
 from __future__ import annotations
@@ -17,10 +21,13 @@ from __future__ import annotations
 import json
 import logging
 import os
+import random
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import date, timedelta
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
@@ -32,6 +39,16 @@ KRX_LOGIN_PAGE = "https://data.krx.co.kr/contents/MDC/COMS/client/MDCCOMS001.cmd
 KRX_LOGIN_JSP = "https://data.krx.co.kr/contents/MDC/COMS/client/view/login.jsp?site=mdc"
 KRX_LOGIN_POST = "https://data.krx.co.kr/contents/MDC/COMS/client/MDCCOMS001D1.cmd"
 KRX_REFERER = "https://data.krx.co.kr/contents/MDC/MDI/outerLoader/index.cmd"
+
+BLD_ETF_DAILY = "dbms/MDC/STAT/standard/MDCSTAT04301"
+BLD_ETF_RETURNS = "dbms/MDC/STAT/standard/MDCSTAT04401"
+BLD_ETF_BASIC = "dbms/MDC/STAT/standard/MDCSTAT04601"
+BLD_ETF_RETAIL_MARKET = "dbms/MDC/STAT/standard/MDCSTAT04801"
+BLD_ETF_RETAIL_ITEM = "dbms/MDC/STAT/standard/MDCSTAT04901"
+
+RETAIL_INVESTOR = "개인"
+# KRX prefixes the sum rows with "TS " ("TS 기관합계", "TS 전체").
+INVESTOR_NAME_PREFIX = "TS "
 
 DEFAULT_HEADERS = {
     "User-Agent": (
@@ -62,8 +79,42 @@ def parse_int(value: Any, default: Optional[int] = None) -> Optional[int]:
     return default if num is None else int(round(num))
 
 
+def normalize_investor_name(raw: Any) -> str:
+    name = str(raw or "").strip()
+    if name.startswith(INVESTOR_NAME_PREFIX):
+        name = name[len(INVESTOR_NAME_PREFIX):].strip()
+    return name
+
+
+def parse_investor_flow(row: Dict[str, Any]) -> Dict[str, Any]:
+    """Parse one investor row (거래량/거래대금 매도·매수·순매수) from 04801/04901."""
+    sell_vol = parse_int(row.get("ASK_TRDVOL"), 0) or 0
+    buy_vol = parse_int(row.get("BID_TRDVOL"), 0) or 0
+    krx_net_vol = parse_int(row.get("NETBID_TRDVOL"))
+    sell_val = parse_int(row.get("ASK_TRDVAL"), 0) or 0
+    buy_val = parse_int(row.get("BID_TRDVAL"), 0) or 0
+    krx_net_val = parse_int(row.get("NETBID_TRDVAL"))
+
+    net_vol = buy_vol - sell_vol
+    net_val = buy_val - sell_val
+    return {
+        "sell_volume": sell_vol,
+        "buy_volume": buy_vol,
+        "net_volume": net_vol,
+        "sell_value": sell_val,
+        "buy_value": buy_val,
+        "net_value": net_val,
+        "net_volume_identity_ok": krx_net_vol is None or krx_net_vol == net_vol,
+        "net_value_identity_ok": krx_net_val is None or krx_net_val == net_val,
+    }
+
+
 class KRXClientError(RuntimeError):
     """Raised when official KRX data cannot be retrieved or verified."""
+
+
+class KRXBlockedError(KRXClientError):
+    """Raised when KRX answers with LOGOUT/block even after a login refresh."""
 
 
 @dataclass
@@ -82,30 +133,176 @@ class KRXCredentials:
 
 
 class KRXClient:
-    def __init__(self, creds: Optional[KRXCredentials] = None, timeout: int = 25):
+    def __init__(
+        self,
+        creds: Optional[KRXCredentials] = None,
+        timeout: int = 25,
+        min_request_interval: float = 0.06,
+        request_jitter: float = 0.10,
+    ):
         self.creds = creds or KRXCredentials.from_env()
         self.timeout = timeout
         self.session = requests.Session()
         self.session.headers.update(DEFAULT_HEADERS)
         self._logged_in = False
+        self._local = threading.local()
+        self._login_lock = threading.Lock()
+        self._rate_lock = threading.Lock()
+        self._next_slot = 0.0
+        self.min_request_interval = min_request_interval
+        self.request_jitter = request_jitter
+
+    # ------------------------------------------------------------------ HTTP
+    def _throttle(self) -> None:
+        """Global(thread-safe) pacing so parallel workers never burst KRX."""
+        with self._rate_lock:
+            now = time.monotonic()
+            slot = max(self._next_slot, now)
+            self._next_slot = slot + self.min_request_interval + random.uniform(0, self.request_jitter)
+            wait = slot - now
+        if wait > 0:
+            time.sleep(wait)
 
     def _request_with_retry(
-        self, method: str, url: str, max_retries: int = 3, backoff: float = 1.5, **kwargs: Any
+        self,
+        method: str,
+        url: str,
+        max_retries: int = 3,
+        backoff: float = 1.5,
+        session: Optional[requests.Session] = None,
+        **kwargs: Any,
     ) -> requests.Response:
+        sess = session or self.session
         last_exc: Optional[Exception] = None
         for attempt in range(1, max_retries + 1):
             try:
-                resp = self.session.request(method, url, timeout=self.timeout, **kwargs)
+                resp = sess.request(method, url, timeout=self.timeout, **kwargs)
                 if resp.status_code == 200 or resp.status_code not in (429, 500, 502, 503, 504):
                     return resp
                 logger.warning("KRX HTTP %s on %s (attempt %d/%d)", resp.status_code, url, attempt, max_retries)
             except requests.RequestException as exc:
                 last_exc = exc
                 logger.warning("KRX network error on %s (attempt %d/%d): %s", url, attempt, max_retries, exc)
-            time.sleep(backoff * attempt)
+            time.sleep(backoff * attempt + random.uniform(0, 0.5))
         if last_exc:
             raise KRXClientError(f"KRX request failed: {last_exc}") from last_exc
         raise KRXClientError(f"KRX request failed for {url}")
+
+    @staticmethod
+    def _copy_cookies(src: requests.Session, dst: requests.Session) -> None:
+        try:
+            dst.cookies.update(src.cookies)
+        except Exception:  # pragma: no cover - defensive only
+            logger.debug("cookie sync failed", exc_info=True)
+
+    def _thread_session(self) -> requests.Session:
+        sess = getattr(self._local, "session", None)
+        if sess is None:
+            sess = requests.Session()
+            sess.headers.update(DEFAULT_HEADERS)
+            self._copy_cookies(self.session, sess)
+            self._local.session = sess
+        return sess
+
+    # ----------------------------------------------------------------- login
+    def login_data_krx(self) -> bool:
+        if self._logged_in:
+            return True
+        if not (self.creds.login_id and self.creds.login_pw):
+            return False
+
+        self._request_with_retry("GET", KRX_LOGIN_PAGE)
+        self._request_with_retry("GET", KRX_LOGIN_JSP, headers={"Referer": KRX_LOGIN_PAGE})
+
+        payload = {
+            "mbrNm": "", "telNo": "", "di": "", "certType": "",
+            "mbrId": self.creds.login_id, "pw": self.creds.login_pw,
+        }
+        headers = {
+            "Referer": KRX_LOGIN_JSP,
+            "Origin": "https://data.krx.co.kr",
+            "X-Requested-With": "XMLHttpRequest",
+        }
+        resp = self._request_with_retry("POST", KRX_LOGIN_POST, data=payload, headers=headers)
+        data = resp.json() if resp.text.strip().startswith("{") else {}
+
+        if data.get("_error_code") == "CD011":
+            # Already logged in elsewhere: reuse that session.
+            payload["skipDup"] = "Y"
+            resp = self._request_with_retry("POST", KRX_LOGIN_POST, data=payload, headers=headers)
+            data = resp.json() if resp.text.strip().startswith("{") else {}
+
+        err_code = data.get("_error_code", "")
+        if resp.status_code == 200 and err_code in ("", "CD001"):
+            self._logged_in = True
+            return True
+        raise KRXClientError(
+            f"data.krx.co.kr login failed (HTTP {resp.status_code}, code={err_code}): "
+            f"{data.get('_error_message', resp.text[:160])}"
+        )
+
+    def _ensure_login(self) -> None:
+        if self._logged_in:
+            return
+        if not (self.creds.login_id and self.creds.login_pw):
+            return
+        with self._login_lock:
+            if not self._logged_in:
+                self.login_data_krx()
+
+    def _relogin(self, sess: requests.Session) -> None:
+        with self._login_lock:
+            self._logged_in = False
+            try:
+                self.login_data_krx()
+            except KRXClientError as exc:
+                logger.warning("KRX re-login failed: %s", exc)
+                raise
+        self._copy_cookies(self.session, sess)
+
+    # ------------------------------------------------------------- KRX data
+    def _post_bld(
+        self,
+        bld: str,
+        params: Dict[str, Any],
+        session: Optional[requests.Session] = None,
+        attempts: int = 3,
+    ) -> Dict[str, Any]:
+        self._ensure_login()
+        sess = session or self.session
+        form = {"bld": bld, "locale": "ko_KR", **params}
+        headers = {
+            "Referer": KRX_REFERER,
+            "Origin": "https://data.krx.co.kr",
+            "X-Requested-With": "XMLHttpRequest",
+        }
+        last_problem = "unknown"
+        for attempt in range(1, attempts + 1):
+            self._throttle()
+            resp = self._request_with_retry("POST", KRX_DATA_JSON_URL, session=sess, data=form, headers=headers)
+            text = resp.text.strip()
+            if resp.status_code == 200 and text and text != "LOGOUT" and text.startswith(("{", "[")):
+                try:
+                    return resp.json()
+                except ValueError:
+                    last_problem = f"invalid JSON: {text[:120]}"
+            elif text == "LOGOUT":
+                last_problem = "LOGOUT (session/investor-stat permission rejected)"
+                if self.creds.login_id and self.creds.login_pw and attempt < attempts:
+                    logger.warning("KRX LOGOUT on %s (attempt %d/%d); refreshing login", bld, attempt, attempts)
+                    try:
+                        self._relogin(sess)
+                        continue
+                    except KRXClientError:
+                        break
+            else:
+                last_problem = f"HTTP {resp.status_code}: {text[:120] or '<empty>'}"
+            if attempt < attempts:
+                time.sleep(0.4 * attempt + random.uniform(0, 0.4))
+        raise KRXClientError(f"KRX BLD {bld} rejected after {attempts} attempts ({last_problem})")
+
+    def post_krx_bld(self, bld: str, params: Dict[str, Any]) -> Dict[str, Any]:
+        return self._post_bld(bld, params)
 
     def fetch_etf_daily_openapi(self, yyyymmdd: str) -> List[Dict[str, Any]]:
         if not self.creds.api_key:
@@ -132,59 +329,9 @@ class KRXClient:
         rows = payload.get("OutBlock_1", []) if isinstance(payload, dict) else []
         return [self._normalize_etf_row(r, source="krx_openapi") for r in rows] if isinstance(rows, list) else []
 
-    def login_data_krx(self) -> bool:
-        if self._logged_in:
-            return True
-        if not (self.creds.login_id and self.creds.login_pw):
-            return False
-
-        self._request_with_retry("GET", KRX_LOGIN_PAGE)
-        self._request_with_retry("GET", KRX_LOGIN_JSP, headers={"Referer": KRX_LOGIN_PAGE})
-
-        payload = {
-            "mbrNm": "", "telNo": "", "di": "", "certType": "",
-            "mbrId": self.creds.login_id, "pw": self.creds.login_pw,
-        }
-        headers = {
-            "Referer": KRX_LOGIN_JSP,
-            "Origin": "https://data.krx.co.kr",
-            "X-Requested-With": "XMLHttpRequest",
-        }
-        resp = self._request_with_retry("POST", KRX_LOGIN_POST, data=payload, headers=headers)
-        data = resp.json() if resp.text.strip().startswith("{") else {}
-
-        if data.get("_error_code") == "CD011":
-            payload["skipDup"] = "Y"
-            resp = self._request_with_retry("POST", KRX_LOGIN_POST, data=payload, headers=headers)
-            data = resp.json() if resp.text.strip().startswith("{") else {}
-
-        err_code = data.get("_error_code", "")
-        if resp.status_code == 200 and err_code in ("", "CD001"):
-            self._logged_in = True
-            return True
-        raise KRXClientError(
-            f"data.krx.co.kr login failed (HTTP {resp.status_code}, code={err_code}): "
-            f"{data.get('_error_message', resp.text[:160])}"
-        )
-
-    def post_krx_bld(self, bld: str, params: Dict[str, Any]) -> Dict[str, Any]:
-        if not self._logged_in and self.creds.login_id and self.creds.login_pw:
-            self.login_data_krx()
-        form = {"bld": bld, "locale": "ko_KR", **params}
-        headers = {
-            "Referer": KRX_REFERER,
-            "Origin": "https://data.krx.co.kr",
-            "X-Requested-With": "XMLHttpRequest",
-        }
-        resp = self._request_with_retry("POST", KRX_DATA_JSON_URL, data=form, headers=headers)
-        text = resp.text.strip()
-        if resp.status_code != 200 or text == "LOGOUT":
-            raise KRXClientError(f"KRX BLD {bld} rejected (HTTP {resp.status_code}, body={text[:120]})")
-        return resp.json()
-
     def fetch_etf_daily_mdc(self, yyyymmdd: str) -> List[Dict[str, Any]]:
         data = self.post_krx_bld(
-            "dbms/MDC/STAT/standard/MDCSTAT04301",
+            BLD_ETF_DAILY,
             {"trdDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false"},
         )
         return [self._normalize_etf_row(r, source="data_krx") for r in data.get("output", [])]
@@ -207,7 +354,7 @@ class KRXClient:
         raise KRXClientError("Set KRX_API_KEY and/or KRX_LOGIN_ID+KRX_LOGIN_PW.")
 
     def fetch_etf_basic_info(self) -> Dict[str, Dict[str, Any]]:
-        data = self.post_krx_bld("dbms/MDC/STAT/standard/MDCSTAT04601", {"csvxls_isNo": "false"})
+        data = self.post_krx_bld(BLD_ETF_BASIC, {"csvxls_isNo": "false"})
         result: Dict[str, Dict[str, Any]] = {}
         for row in data.get("output", []):
             ticker = str(row.get("ISU_SRT_CD", "")).strip()
@@ -226,7 +373,7 @@ class KRXClient:
 
     def fetch_etf_period_returns(self, start_yyyymmdd: str, end_yyyymmdd: str) -> Dict[str, Dict[str, Any]]:
         data = self.post_krx_bld(
-            "dbms/MDC/STAT/standard/MDCSTAT04401",
+            BLD_ETF_RETURNS,
             {"strtDd": start_yyyymmdd, "endDd": end_yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false"},
         )
         out: Dict[str, Dict[str, Any]] = {}
@@ -244,64 +391,181 @@ class KRXClient:
             }
         return out
 
-    def fetch_etf_retail_net_flow(
-        self, yyyymmdd: str, etf_tickers: Optional[set] = None
-    ) -> List[Dict[str, Any]]:
-        data = self.post_krx_bld(
-            "dbms/MDC/STAT/standard/MDCSTAT02401",
-            {
-                "mktId": "STK", "invstTpCd": "8000",
-                "strtDd": yyyymmdd, "endDd": yyyymmdd,
-                "share": "1", "money": "1", "csvxls_isNo": "false", "etf": "EF",
-            },
-        )
-        results: List[Dict[str, Any]] = []
-        for row in data.get("output", []):
-            ticker = str(row.get("ISU_SRT_CD", "")).strip()
-            if not ticker or (etf_tickers is not None and ticker not in etf_tickers):
-                continue
-            sell_vol = parse_int(row.get("ASK_TRDVOL"), 0) or 0
-            buy_vol = parse_int(row.get("BID_TRDVOL"), 0) or 0
-            net_vol = parse_int(row.get("NETBID_TRDVOL"))
-            sell_val = parse_int(row.get("ASK_TRDVAL"), 0) or 0
-            buy_val = parse_int(row.get("BID_TRDVAL"), 0) or 0
-            net_val = parse_int(row.get("NETBID_TRDVAL"))
-
-            net_vol = (buy_vol - sell_vol) if net_vol is None else net_vol
-            net_val = (buy_val - sell_val) if net_val is None else net_val
-            if net_val != (buy_val - sell_val):
-                raise KRXClientError(f"Accounting mismatch for {ticker}: {net_val} != {buy_val} - {sell_val}")
-
-            results.append({
-                "ticker": ticker,
-                "name": str(row.get("ISU_NM") or row.get("ISU_ABBRV") or "").strip(),
-                "sell_volume": sell_vol, "buy_volume": buy_vol, "net_volume": net_vol,
-                "sell_value": sell_val, "buy_value": buy_val, "net_value": net_val,
-            })
-        return results
-
-    def fetch_etf_aggregate_retail_flow(self, yyyymmdd: str) -> Optional[Dict[str, int]]:
-        """
-        Fetch KRX official ETF-wide aggregate investor trading value (MDCSTAT04901)
-        to double-check the sum of per-ETF retail net flows.
-        """
-        data = self.post_krx_bld(
-            "dbms/MDC/STAT/standard/MDCSTAT04901",
+    # --------------------------------------------------- ETF retail flow
+    def fetch_etf_retail_market_flow(self, yyyymmdd: str) -> Dict[str, Any]:
+        """MDCSTAT04801: ETF market-wide investor trading totals for one day."""
+        data = self._post_bld(
+            BLD_ETF_RETAIL_MARKET,
             {"strtDd": yyyymmdd, "endDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false"},
         )
-        for row in data.get("output", []):
-            inv_nm = str(row.get("INVST_TP_NM", "")).strip()
-            if inv_nm == "개인":
-                sell_v = parse_int(row.get("ASK_TRDVAL"), 0) or 0
-                buy_v = parse_int(row.get("BID_TRDVAL"), 0) or 0
-                net_v = parse_int(row.get("NETBID_TRDVAL"))
-                net_v = (buy_v - sell_v) if net_v is None else net_v
-                return {"buy_value": buy_v, "sell_value": sell_v, "net_value": net_v}
-        return None
+        investors: Dict[str, Dict[str, Any]] = {}
+        for row in data.get("output") or []:
+            name = normalize_investor_name(row.get("INVST_NM"))
+            if not name:
+                continue
+            investors[name] = parse_investor_flow(row)
+        retail = investors.get(RETAIL_INVESTOR)
+        if retail is None:
+            raise KRXClientError(
+                f"MDCSTAT04801 for {yyyymmdd} has no 개인 row (investors seen: {list(investors)[:13]})"
+            )
+        return {"date": yyyymmdd, "investors": investors, "retail": retail}
+
+    def fetch_etf_retail_item(self, yyyymmdd: str, isu_cd: str) -> Optional[Dict[str, Any]]:
+        """MDCSTAT04901: one ETF's investor trading totals (isuCd = ISIN)."""
+        data = self._post_bld(
+            BLD_ETF_RETAIL_ITEM,
+            {
+                "strtDd": yyyymmdd, "endDd": yyyymmdd, "isuCd": isu_cd,
+                "share": "1", "money": "1", "csvxls_isNo": "false",
+            },
+            session=self._thread_session(),
+            attempts=2,
+        )
+        investors: Dict[str, Dict[str, Any]] = {}
+        for row in data.get("output") or []:
+            name = normalize_investor_name(row.get("INVST_NM"))
+            if not name:
+                continue
+            investors[name] = parse_investor_flow(row)
+        retail = investors.get(RETAIL_INVESTOR)
+        if retail is None:
+            return None
+        return {"retail": retail, "total": investors.get("전체"), "investors": investors}
+
+    def _probe_id_mode(self, yyyymmdd: str, items: List[Dict[str, Any]]) -> Tuple[str, Dict[str, Any]]:
+        """Find out whether MDCSTAT04901 wants the ISIN or the short ticker code."""
+        evidence: Dict[str, Any] = {"tried": []}
+        candidates = items[:3]
+        for mode in ("isin", "ticker"):
+            for item in candidates:
+                code = str(item.get(mode) or "").strip()
+                if not code:
+                    continue
+                try:
+                    got = self.fetch_etf_retail_item(yyyymmdd, code)
+                except KRXClientError as exc:
+                    evidence["tried"].append({"mode": mode, "code": code, "error": str(exc)[:200]})
+                    continue
+                evidence["tried"].append({"mode": mode, "code": code, "rows": bool(got)})
+                if got and got.get("retail"):
+                    evidence["chosen"] = mode
+                    evidence["sample_code"] = code
+                    return mode, evidence
+        evidence["chosen"] = "isin"
+        return "isin", evidence
+
+    def fetch_etf_retail_flows(
+        self,
+        yyyymmdd: str,
+        items: List[Dict[str, Any]],
+        max_workers: int = 5,
+        min_interval: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        """Fetch per-ETF retail net flow for the given items.
+
+        `items` entries: {"ticker", "isin", "name", "trade_value"} — callers pass only
+        ETFs that actually traded (trade_value > 0), which removes the many zero-trade
+        ETFs from the request loop without losing any real retail buy/sell.
+        """
+        started = time.time()
+        if min_interval is not None:
+            self.min_request_interval = min_interval
+        stats: Dict[str, Any] = {
+            "requested": len(items),
+            "succeeded": 0,
+            "failed": 0,
+            "failed_ratio": 0.0,
+            "missing_id": 0,
+            "id_mode": None,
+            "workers": max_workers,
+            "identity_mismatch": 0,
+            "errors": [],
+            "elapsed_sec": 0.0,
+        }
+        if not items:
+            return {"rows": [], "stats": stats}
+
+        mode, probe = self._probe_id_mode(yyyymmdd, items)
+        stats["id_mode"] = mode
+        stats["probe"] = probe
+
+        def code_of(item: Dict[str, Any]) -> str:
+            return str(item.get(mode) or "").strip()
+
+        workable = [it for it in items if code_of(it)]
+        stats["missing_id"] = len(items) - len(workable)
+
+        rows: List[Dict[str, Any]] = []
+        errors: List[str] = []
+
+        def run_pass(batch: List[Dict[str, Any]], workers: int) -> List[Dict[str, Any]]:
+            failed_items: List[Dict[str, Any]] = []
+            if not batch:
+                return failed_items
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                futures = {pool.submit(self.fetch_etf_retail_item, yyyymmdd, code_of(it)): it for it in batch}
+                for fut in as_completed(futures):
+                    item = futures[fut]
+                    try:
+                        got = fut.result()
+                    except KRXClientError as exc:
+                        failed_items.append(item)
+                        errors.append(f"{item['ticker']}: {exc}"[:220])
+                        continue
+                    if not got or not got.get("retail"):
+                        failed_items.append(item)
+                        errors.append(f"{item['ticker']}: empty 04901 output for {code_of(item)}")
+                        continue
+                    retail = got["retail"]
+                    if not (retail.get("net_volume_identity_ok", True) and retail.get("net_value_identity_ok", True)):
+                        stats["identity_mismatch"] += 1
+                    rows.append({
+                        "ticker": item["ticker"],
+                        "name": item.get("name") or "",
+                        "isin": item.get("isin") or "",
+                        "buy_value": retail["buy_value"],
+                        "sell_value": retail["sell_value"],
+                        "net_value": retail["net_value"],
+                        "buy_volume": retail["buy_volume"],
+                        "sell_volume": retail["sell_volume"],
+                        "net_volume": retail["net_volume"],
+                        "total_trade_value": (got.get("total") or {}).get("buy_value", 0)
+                        + (got.get("total") or {}).get("sell_value", 0),
+                    })
+            return failed_items
+
+        failed = run_pass(workable, max_workers)
+        stats["failed"] = len(failed)
+
+        # One calmer retry pass for transient 429/5xx/empty responses.
+        if failed and len(failed) < len(workable):
+            logger.info("Retrying %d failed ETF retail queries with 2 workers", len(failed))
+            still_failed = run_pass(failed, max(1, min(2, max_workers)))
+            stats["retried"] = len(failed)
+            stats["failed"] = len(still_failed)
+            stats["failed_ratio"] = round(stats["failed"] / len(workable), 4) if workable else 0.0
+        else:
+            stats["failed_ratio"] = round(stats["failed"] / len(workable), 4) if workable else 0.0
+
+        stats["succeeded"] = len(rows)
+        stats["errors"] = errors[:12]
+        stats["error_count"] = len(errors)
+        stats["elapsed_sec"] = round(time.time() - started, 1)
+        rows.sort(key=lambda r: r["ticker"])
+        logger.info(
+            "Retail flow fetch: %d/%d succeeded (%.1f%%), %.1fs, id_mode=%s",
+            stats["succeeded"], stats["requested"],
+            100.0 * stats["succeeded"] / stats["requested"] if stats["requested"] else 0.0,
+            stats["elapsed_sec"], stats["id_mode"],
+        )
+        if stats["failed"] and stats["errors"]:
+            logger.warning("Retail flow sample failures: %s", stats["errors"][:5])
+        return {"rows": rows, "stats": stats}
 
     def resolve_trading_day(
         self, target: date, max_lookback_days: int = 14
-    ) -> tuple[str, List[Dict[str, Any]]]:
+    ) -> Tuple[str, List[Dict[str, Any]]]:
         cur = target
         for _ in range(max_lookback_days):
             if cur.weekday() < 5:

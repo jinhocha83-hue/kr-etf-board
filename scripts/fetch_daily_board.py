@@ -2,10 +2,13 @@
 Daily KRX ETF Board ETL Pipeline with Dual-Source Double-Check.
 
 Key upgrades:
-- Computes ALL-ETF market-wide retail net buy total (`market_retail_summary`),
-  not just TOP 20 sum.
-- Double-checks per-ETF retail net sum against KRX aggregate MDCSTAT04901.
-- Double-checks Open API daily FLUC_RT against KRX MDCSTAT04301 when both credentials exist.
+- Retail flow comes from the ETF investor-trading endpoints:
+  * MDCSTAT04801 = ETF market-wide investor trading totals (개인 순매수/순매도 합계)
+  * MDCSTAT04901 = per-ETF investor trading totals (isuCd = ISIN)
+  Only ETFs that actually traded (trade_value > 0) are queried, so zero-trade
+  ETFs cost no request while no real retail buy/sell is missed.
+- Double-checks the sum of per-ETF retail net values against MDCSTAT04801.
+- Double-checks Open API daily FLUC_RT against KRX MDCSTAT04301 when both exist.
 - Excludes newly listed ETFs from period returns longer than their listing age.
 - Detects split/reverse-split anomalies via NAV cross-check.
 - Atomic write so bad/holiday responses never overwrite valid live JSON.
@@ -19,6 +22,7 @@ import logging
 import math
 import os
 import re
+import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -43,6 +47,8 @@ PERIOD_SPECS = [
     ("1Y", "1년"),
     ("YTD", "YTD"),
 ]
+
+TOP_N = 20
 
 
 def is_leveraged_or_inverse(name: str) -> bool:
@@ -127,20 +133,27 @@ def double_check_price_sources(
 def double_check_retail_aggregate(
     summed_net_won: int,
     official_agg_net_won: Optional[int],
-    tolerance_won: int = 500_000_000,  # 5억원 rounding/unlisted tolerance
+    tolerance_won: int = 500_000_000,  # 5억원 rounding tolerance
+    failed_count: int = 0,
+    total_trade_won: int = 0,
 ) -> Dict[str, Any]:
-    """Cross-check summed per-ETF retail net flow against KRX MDCSTAT04901 aggregate."""
+    """Cross-check summed per-ETF retail net flow against KRX MDCSTAT04801."""
     if official_agg_net_won is None:
-        return {"enabled": False, "passed": True, "note": "MDCSTAT04901 aggregate unavailable"}
+        return {"enabled": False, "passed": False, "note": "MDCSTAT04801 aggregate unavailable"}
     diff_won = summed_net_won - official_agg_net_won
     passed = abs(diff_won) <= tolerance_won
-    return {
+    result: Dict[str, Any] = {
         "enabled": True,
         "summed_net_eok": round(summed_net_won / 1e8, 2),
         "krx_aggregate_net_eok": round(official_agg_net_won / 1e8, 2),
-        "diff_eok": round(diff_won / 1e8, 2),
+        "diff_eok": round(diff_won / 1e8, 3),
+        "failed_count": failed_count,
         "passed": passed,
     }
+    if not passed and failed_count and total_trade_won:
+        # Missing ETFs explain the gap only if it is small against daily turnover.
+        result["tolerated"] = abs(diff_won) <= 0.005 * total_trade_won
+    return result
 
 
 def build_return_rankings(records: List[Dict[str, Any]], top_n: int = 20) -> Dict[str, Any]:
@@ -161,31 +174,37 @@ def build_retail_flow_rankings(
     flow_rows: List[Dict[str, Any]],
     price_map: Dict[str, Dict[str, Any]],
     top_n: int = 20,
+    market_flow: Optional[Dict[str, Any]] = None,
+    fetch_stats: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
-    Compute ALL-ETF total retail net buy summary + TOP 20 buy / TOP 20 sell lists
-    (both ALL and 1x-only).
+    Build the retail block from per-ETF MDCSTAT04901 rows.
+
+    Market totals use the exchange's own ETF-wide 개인 aggregate (MDCSTAT04801) when
+    available; the per-ETF sum is kept next to it for the cross-check.
     """
     enriched: List[Dict[str, Any]] = []
-    total_net_won = 0
-    total_buy_won = 0
-    total_sell_won = 0
+    summed_net_won = 0
+    summed_buy_won = 0
+    summed_sell_won = 0
     net_buy_count = 0
     net_sell_count = 0
+    covered_trade_won = 0
 
     for row in flow_rows:
         ticker = row["ticker"]
         p = price_map.get(ticker, {})
         nv = row["net_value"]
-        total_net_won += nv
-        total_buy_won += row["buy_value"]
-        total_sell_won += row["sell_value"]
+        summed_net_won += nv
+        summed_buy_won += row["buy_value"]
+        summed_sell_won += row["sell_value"]
+        covered_trade_won += p.get("value", 0) or 0
         if nv > 0:
             net_buy_count += 1
         elif nv < 0:
             net_sell_count += 1
 
-        name = p.get("name") or row["name"]
+        name = p.get("name") or row.get("name") or ""
         enriched.append({
             "ticker": ticker,
             "name": name,
@@ -200,30 +219,64 @@ def build_retail_flow_rankings(
             "is_leveraged_inverse": is_leveraged_or_inverse(name),
         })
 
+    official = (market_flow or {}).get("retail") if market_flow else None
+    if official:
+        total_net = official["net_value"]
+        total_buy = official["buy_value"]
+        total_sell = official["sell_value"]
+        retail_source = "MDCSTAT04801"
+    else:
+        total_net, total_buy, total_sell = summed_net_won, summed_buy_won, summed_sell_won
+        retail_source = "SUM_04901"
+
     all_buys = sorted([r for r in enriched if r["net_value"] > 0], key=lambda x: (-x["net_value"], x["ticker"]))
     all_sells = sorted([r for r in enriched if r["net_value"] < 0], key=lambda x: (x["net_value"], x["ticker"]))
     core_buys = [r for r in all_buys if not r["is_leveraged_inverse"]]
     core_sells = [r for r in all_sells if not r["is_leveraged_inverse"]]
 
     total_etf_trade_won = sum(p.get("value", 0) for p in price_map.values())
+    failed = int((fetch_stats or {}).get("failed", 0))
+
+    investor_breakdown: Dict[str, Any] = {}
+    if market_flow:
+        for name, vals in (market_flow.get("investors") or {}).items():
+            investor_breakdown[name] = {
+                "buy_value_eok": round(vals["buy_value"] / 1e8, 1),
+                "sell_value_eok": round(vals["sell_value"] / 1e8, 1),
+                "net_value_eok": round(vals["net_value"] / 1e8, 1),
+            }
 
     return {
+        "available": True,
+        "completeness": "PARTIAL" if failed else "COMPLETE",
+        "source": "KRX MDCSTAT04901 (ETF 개별종목 투자자별) + MDCSTAT04801 (ETF 전체 합계 교차검증)",
         "market_summary": {
-            "total_net_value": total_net_won,
-            "total_net_value_eok": round(total_net_won / 1e8, 2),
-            "total_buy_value_eok": round(total_buy_won / 1e8, 2),
-            "total_sell_value_eok": round(total_sell_won / 1e8, 2),
+            # Exchange-wide official ETF 개인 aggregate (MDCSTAT04801) when present.
+            "total_net_value": total_net,
+            "total_net_value_eok": round(total_net / 1e8, 2),
+            "total_buy_value_eok": round(total_buy / 1e8, 2),
+            "total_sell_value_eok": round(total_sell / 1e8, 2),
+            "retail_source": retail_source,
+            "summed_net_value": summed_net_won,
+            "summed_net_value_eok": round(summed_net_won / 1e8, 2),
+            "summed_buy_value_eok": round(summed_buy_won / 1e8, 2),
+            "summed_sell_value_eok": round(summed_sell_won / 1e8, 2),
+            "official_net_value_eok": round(official["net_value"] / 1e8, 2) if official else None,
             "net_buy_etf_count": net_buy_count,
             "net_sell_etf_count": net_sell_count,
+            "covered_etf_count": len(enriched),
+            "covered_trade_value_eok": round(covered_trade_won / 1e8, 1),
             "total_etf_trade_value_eok": round(total_etf_trade_won / 1e8, 1),
             "core_1x_net_value_eok": round(
                 sum(r["net_value"] for r in enriched if not r["is_leveraged_inverse"]) / 1e8, 2
             ),
         },
+        "investor_breakdown": investor_breakdown,
         "top_buy": all_buys[:top_n],
         "top_sell": all_sells[:top_n],
         "core_1x_top_buy": core_buys[:top_n],
         "core_1x_top_sell": core_sells[:top_n],
+        "fetch_stats": fetch_stats or {},
     }
 
 
@@ -232,6 +285,121 @@ def atomic_write_json(path: Path, payload: Dict[str, Any]) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     os.replace(tmp, path)
+
+
+def load_previous_retail(output_path: Path) -> Optional[Dict[str, Any]]:
+    """Last good retail block, so an unpublished/failed day never blanks the board."""
+    try:
+        prev = json.loads(output_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    rf = prev.get("retail_flow") or {}
+    if rf.get("available") and rf.get("top_buy") and rf.get("market_summary"):
+        carried = dict(rf)
+        carried["stale"] = True
+        carried["carried_from_as_of"] = prev.get("as_of_date")
+        return carried
+    return None
+
+
+def _publication_deadline(now_kst: datetime) -> Optional[datetime]:
+    """Today's ETF investor statistics appear around 15:45 KST (final after 20:00)."""
+    deadline = now_kst.replace(hour=15, minute=58, second=0, microsecond=0)
+    if 14 <= now_kst.hour and now_kst < deadline:
+        return deadline
+    return None
+
+
+def _retail_pending(market_flow: Optional[Dict[str, Any]]) -> bool:
+    if not market_flow:
+        return True
+    retail = market_flow.get("retail") or {}
+    return (retail.get("buy_value", 0) or 0) == 0 and (retail.get("sell_value", 0) or 0) == 0
+
+
+def collect_retail_flow(
+    client: KRXClient,
+    as_of_yyyymmdd: str,
+    price_map: Dict[str, Dict[str, Any]],
+    basic_info: Dict[str, Dict[str, Any]],
+    now_kst: datetime,
+) -> Dict[str, Any]:
+    """Fetch MDCSTAT04801 + MDCSTAT04901 and return (retail_flow, market_flow, error)."""
+    items: List[Dict[str, Any]] = []
+    missing_isin = 0
+    for ticker, row in price_map.items():
+        if (row.get("value") or 0) <= 0:
+            continue
+        meta = basic_info.get(ticker, {})
+        isin = str(meta.get("isin") or "").strip()
+        if not isin:
+            missing_isin += 1
+        items.append({
+            "ticker": ticker,
+            "isin": isin,
+            "name": row.get("name") or meta.get("name") or "",
+            "trade_value": row.get("value", 0),
+        })
+    logger.info(
+        "Retail universe: %d ETFs traded today (of %d listed), %d without ISIN",
+        len(items), len(price_map), missing_isin,
+    )
+
+    deadline = _publication_deadline(now_kst)
+    if as_of_yyyymmdd != now_kst.strftime("%Y%m%d"):
+        deadline = None  # backfilling an older day: its stats are already published
+    market_flow: Optional[Dict[str, Any]] = None
+    market_error: Optional[str] = None
+    while True:
+        try:
+            market_flow = client.fetch_etf_retail_market_flow(as_of_yyyymmdd)
+            market_error = None
+        except KRXClientError as exc:
+            market_flow = None
+            market_error = str(exc)
+
+        if not _retail_pending(market_flow):
+            break
+        now = datetime.now(KST)
+        if deadline is None or now >= deadline:
+            break
+        wait = min(90.0, max(5.0, (deadline - now).total_seconds()))
+        logger.info(
+            "KRX ETF investor stats not published yet (%s); retrying in %.0fs (deadline %s KST)",
+            market_error or "all-zero aggregate", wait, deadline.strftime("%H:%M"),
+        )
+        time.sleep(wait)
+
+    if _retail_pending(market_flow):
+        return {
+            "available": False,
+            "completeness": "PENDING" if market_error is None else "UNAVAILABLE",
+            "unavailable_reason": market_error or "MDCSTAT04801 returned no 개인 trading value (미공표)",
+            "unavailable_kind": "PENDING" if market_error is None else "FETCH_ERROR",
+            "market_error": market_error,
+            "fetch_stats": {"requested": len(items), "succeeded": 0, "failed": 0, "missing_id": missing_isin},
+        }
+
+    flows = client.fetch_etf_retail_flows(as_of_yyyymmdd, items)
+    stats = flows["stats"]
+    stats["missing_id"] = stats.get("missing_id", 0) + missing_isin
+    stats["universe"] = len(items)
+
+    if stats.get("succeeded", 0) == 0:
+        return {
+            "available": False,
+            "completeness": "UNAVAILABLE",
+            "unavailable_reason": f"MDCSTAT04901 per-ETF fetch returned 0 rows ({stats.get('error_count', 0)} errors)",
+            "unavailable_kind": "FETCH_ERROR",
+            "market_error": market_error,
+            "market_flow": market_flow,
+            "fetch_stats": stats,
+        }
+
+    retail_flow = build_retail_flow_rankings(
+        flows["rows"], price_map, top_n=TOP_N, market_flow=market_flow, fetch_stats=stats
+    )
+    return {"available": True, "retail_flow": retail_flow, "market_flow": market_flow, "fetch_stats": stats}
 
 
 def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Dict[str, Any]:
@@ -247,11 +415,11 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
         raise KRXClientError(f"Sanity check failed: got {len(today_rows)} ETFs on {as_of_yyyymmdd}.")
 
     price_map = {r["ticker"]: r for r in today_rows if r["ticker"] and r["close"] > 0}
-    etf_tickers = set(price_map.keys())
+    has_login = bool(client.creds.login_id and client.creds.login_pw)
 
     # Double-check 1: Open API vs MDCSTAT04301 when both credentials are configured
     price_double_check: Dict[str, Any] = {"enabled": False, "passed": True}
-    if client.creds.api_key and client.creds.login_id and client.creds.login_pw:
+    if client.creds.api_key and has_login:
         try:
             mdc_rows = client.fetch_etf_daily_mdc(as_of_yyyymmdd)
             mdc_map = {r["ticker"]: r for r in mdc_rows if r["ticker"] and r["close"] > 0}
@@ -261,33 +429,79 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
             logger.warning("Price double-check skipped: %s", exc)
 
     basic_info: Dict[str, Dict[str, Any]] = {}
-    if client.creds.login_id and client.creds.login_pw:
+    if has_login:
         try:
             basic_info = client.fetch_etf_basic_info()
+            logger.info("Loaded MDCSTAT04601 metadata for %d ETFs", len(basic_info))
         except Exception as exc:
             logger.warning("Could not load MDCSTAT04601 master metadata: %s", exc)
 
-    # Retail Flow + Double-check 2 (per-ETF sum vs MDCSTAT04901 aggregate)
+    # Retail Flow (MDCSTAT04801 market total + MDCSTAT04901 per-ETF) + Double-check 2
     retail_flow: Dict[str, Any] = {
-        "market_summary": {"total_net_value": 0, "total_net_value_eok": 0.0},
-        "top_buy": [], "top_sell": [], "core_1x_top_buy": [], "core_1x_top_sell": [],
+        "available": False,
+        "completeness": "UNAVAILABLE",
+        "unavailable_reason": "KRX login unavailable (KRX_LOGIN_ID/KRX_LOGIN_PW not set)",
+        "unavailable_kind": "NO_LOGIN",
+        "market_summary": {},
+        "top_buy": [],
+        "top_sell": [],
+        "core_1x_top_buy": [],
+        "core_1x_top_sell": [],
+        "fetch_stats": {},
     }
-    retail_double_check: Dict[str, Any] = {"enabled": False, "passed": True}
-    flow_status = "UNAVAILABLE_NO_KRX_LOGIN"
+    retail_double_check: Dict[str, Any] = {"enabled": False, "passed": False}
 
-    if client.creds.login_id and client.creds.login_pw:
-        flow_rows = client.fetch_etf_retail_net_flow(as_of_yyyymmdd, etf_tickers=etf_tickers)
-        retail_flow = build_retail_flow_rankings(flow_rows, price_map, top_n=20)
-        flow_status = "FINAL_1815" if now_kst.hour >= 18 else "PROVISIONAL_1540"
-        try:
-            agg = client.fetch_etf_aggregate_retail_flow(as_of_yyyymmdd)
+    if has_login:
+        collected = collect_retail_flow(client, as_of_yyyymmdd, price_map, basic_info, now_kst)
+        if collected.get("available"):
+            retail_flow = collected["retail_flow"]
+            market_flow = collected.get("market_flow")
+            stats = collected.get("fetch_stats") or {}
             retail_double_check = double_check_retail_aggregate(
-                retail_flow["market_summary"]["total_net_value"],
-                agg["net_value"] if agg else None,
+                int(retail_flow["market_summary"].get("summed_net_value", 0)),
+                (market_flow or {}).get("retail", {}).get("net_value") if market_flow else None,
+                tolerance_won=500_000_000,
+                failed_count=int(stats.get("failed", 0)),
+                total_trade_won=int(retail_flow["market_summary"].get("total_etf_trade_value_eok", 0) * 100000000),
             )
             logger.info("Retail aggregate double-check: %s", retail_double_check)
-        except Exception as exc:
-            logger.warning("MDCSTAT04901 aggregate double-check skipped: %s", exc)
+        else:
+            retail_flow = collected
+            logger.warning(
+                "Retail flow unavailable: %s (%s)",
+                collected.get("unavailable_reason"), collected.get("market_error") or "",
+            )
+            previous = load_previous_retail(output_path)
+            if previous:
+                previous.update({
+                    "available": True,
+                    "completeness": "STALE",
+                    "stale_reason": collected.get("unavailable_reason") or "당일 투자자별 거래실적 미제공",
+                    "fetch_stats": collected.get("fetch_stats") or {},
+                })
+                retail_flow = previous
+                logger.warning(
+                    "Carried over previous retail block from %s (marked stale)", previous.get("carried_from_as_of")
+                )
+
+    if retail_flow.get("available") and not retail_flow.get("stale"):
+        data_status = "FINAL_1815" if now_kst.hour >= 18 else "PROVISIONAL_1540"
+        if retail_flow.get("completeness") == "PARTIAL":
+            data_status = f"{data_status}_PARTIAL"
+    elif retail_flow.get("stale"):
+        data_status = "RETAIL_PENDING"
+    elif retail_flow.get("completeness") == "PENDING":
+        data_status = "RETAIL_PENDING"
+    else:
+        data_status = "RETAIL_UNAVAILABLE"
+
+    price_ok = bool(price_double_check.get("passed", True))
+    retail_ok = (
+        (not retail_double_check.get("enabled"))
+        or bool(retail_double_check.get("passed"))
+        or bool(retail_double_check.get("tolerated"))
+    )
+    overall_ok = bool(price_ok and retail_ok)
 
     # Period Returns (1D, 1M, 3M, 6M, 1Y, YTD)
     returns_by_period: Dict[str, Any] = {}
@@ -325,7 +539,7 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
 
         krx_period_map: Dict[str, Dict[str, Any]] = {}
         method_label = "KRX Official Close-to-Close (NAV Cross-Checked)"
-        if client.creds.login_id and client.creds.login_pw:
+        if has_login:
             try:
                 krx_period_map = client.fetch_etf_period_returns(start_yyyymmdd, as_of_yyyymmdd)
                 if krx_period_map:
@@ -369,16 +583,16 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
         }
 
     payload = {
-        "schema_version": "2.0.0",
+        "schema_version": "2.1.0",
         "is_sample": False,
         "generated_at_kst": now_kst.isoformat(timespec="seconds"),
         "as_of_date": format_iso_date(as_of_yyyymmdd),
-        "data_status": flow_status,
+        "data_status": data_status,
         "total_etf_count": len(price_map),
         "anchor_dates": anchor_dates,
         "sources": {
             "prices": "KRX Open API (etf_bydd_trd) + MDCSTAT04301 Double-Check",
-            "retail_flow": "KRX MDCSTAT02401 (전종목) + MDCSTAT04901 (전체합계 교차검증)",
+            "retail_flow": "KRX MDCSTAT04801 (ETF 전체 투자자별) + MDCSTAT04901 (ETF 개별종목 투자자별)",
             "period_returns": "KRX MDCSTAT04401 (수정등락률) / NAV 교차검증",
         },
         "validation": {
@@ -389,14 +603,17 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
             "double_check": {
                 "price_sources": price_double_check,
                 "retail_aggregate": retail_double_check,
-                "overall_passed": bool(price_double_check.get("passed", True) and retail_double_check.get("passed", True)),
+                "overall_passed": overall_ok,
             },
         },
         "retail_flow": retail_flow,
         "returns": returns_by_period,
     }
     atomic_write_json(output_path, payload)
-    logger.info("Successfully wrote %s", output_path)
+    logger.info(
+        "Successfully wrote %s (data_status=%s, retail=%s)", output_path, data_status,
+        "stale" if retail_flow.get("stale") else retail_flow.get("completeness"),
+    )
     return payload
 
 

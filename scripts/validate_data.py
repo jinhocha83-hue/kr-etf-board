@@ -29,12 +29,52 @@ def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> Li
 
     rf = data.get("retail_flow", {})
     ms = rf.get("market_summary", {})
-    if "total_net_value_eok" not in ms:
-        errors.append("retail_flow.market_summary missing total_net_value_eok (all-ETF total).")
+    available = rf.get("available", True)
+    stale = bool(rf.get("stale"))
 
-    for key, asc in (("top_buy", False), ("top_sell", True)):
+    if not available:
+        # An empty retail block is only acceptable when the run says so explicitly.
+        if not rf.get("unavailable_reason"):
+            errors.append("retail_flow marked unavailable without unavailable_reason.")
+        if rf.get("unavailable_kind") == "NO_LOGIN":
+            errors.append("retail_flow unavailable: KRX login missing (set KRX_LOGIN_ID/KRX_LOGIN_PW).")
+        if rf.get("top_buy") or rf.get("top_sell"):
+            errors.append("retail_flow marked unavailable but still carries TOP lists.")
+    else:
+        if stale and not rf.get("stale_reason"):
+            errors.append("retail_flow is carried over (stale) without stale_reason.")
+        if "total_net_value_eok" not in ms:
+            errors.append("retail_flow.market_summary missing total_net_value_eok (all-ETF total).")
+        if (ms.get("total_buy_value_eok") or 0) <= 0 or (ms.get("total_sell_value_eok") or 0) <= 0:
+            errors.append(
+                f"retail_flow.market_summary has zero gross buy/sell "
+                f"(buy={ms.get('total_buy_value_eok')}, sell={ms.get('total_sell_value_eok')})."
+            )
+        if (ms.get("total_net_value_eok") or 0) == 0 and (ms.get("total_net_value") or 0) == 0:
+            errors.append("retail_flow.market_summary total retail net is exactly zero (0 vs 0 fake pass).")
+        if ms.get("retail_source") not in ("MDCSTAT04801", "SUM_04901"):
+            errors.append(f"retail_flow.market_summary has unknown retail_source: {ms.get('retail_source')}")
+        if (ms.get("covered_etf_count") or 0) <= 0:
+            errors.append("retail_flow covers zero ETFs.")
+        counts = (ms.get("net_buy_etf_count") or 0) + (ms.get("net_sell_etf_count") or 0)
+        if counts <= 50:
+            errors.append(f"retail_flow net buy/sell ETF count too low: {counts}")
+        if not stale:
+            fs = rf.get("fetch_stats") or {}
+            if (fs.get("failed_ratio") or 0) > 0.10:
+                errors.append(
+                    f"retail per-ETF fetch failure rate too high: {fs.get('failed_ratio')} "
+                    f"({fs.get('failed')}/{fs.get('requested')})"
+                )
+
+    for key, asc, count_key in (("top_buy", False, "net_buy_etf_count"), ("top_sell", True, "net_sell_etf_count")):
+        rows = rf.get(key, [])
+        if available:
+            expected = min(20, int(ms.get(count_key) or 0))
+            if len(rows) < expected:
+                errors.append(f"retail_flow.{key} has {len(rows)} rows, expected {expected}")
         prev = None
-        for idx, row in enumerate(rf.get(key, []), 1):
+        for idx, row in enumerate(rows, 1):
             nv, bv, sv = row.get("net_value"), row.get("buy_value"), row.get("sell_value")
             if nv is None or (not asc and nv <= 0) or (asc and nv >= 0):
                 errors.append(f"retail_flow.{key}[{idx}] invalid sign: {nv}")
@@ -43,6 +83,17 @@ def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> Li
             if prev is not None and ((not asc and nv > prev) or (asc and nv < prev)):
                 errors.append(f"retail_flow.{key} sorting violated at index {idx}")
             prev = nv
+
+    if available and not stale:
+        rc = dc.get("retail_aggregate", {})
+        if not rc.get("enabled"):
+            errors.append("retail aggregate double-check (MDCSTAT04901 sum vs MDCSTAT04801) was not performed.")
+        elif rc.get("passed") is False and not rc.get("tolerated"):
+            errors.append(
+                "retail aggregate double-check FAILED: sum "
+                f"{rc.get('summed_net_eok')}억 vs KRX {rc.get('krx_aggregate_net_eok')}억 "
+                f"(diff {rc.get('diff_eok')}억, failed items {rc.get('failed_count')})"
+            )
 
     returns = data.get("returns", {})
     for pkey in REQUIRED_PERIODS:

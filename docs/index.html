@@ -360,7 +360,7 @@
       "total_etf_count": 942,
       "sources": {
         "prices": "KRX Open API (etf_bydd_trd) + MDCSTAT04301 2중 교차검증",
-        "retail_flow": "KRX MDCSTAT02401 (전종목) + MDCSTAT04901 (전체합계 교차검증)",
+        "retail_flow": "KRX MDCSTAT04801 (ETF 전체 투자자별) + MDCSTAT04901 (ETF 개별종목 투자자별)",
         "period_returns": "KRX MDCSTAT04401 (거래소 수정등락률) + NAV 교차검증"
       },
       "validation": {
@@ -623,11 +623,20 @@
       banner.classList.toggle('hidden', !(d.is_sample || state.listings.is_sample));
 
       const dcPassed = d.validation?.double_check?.overall_passed !== false;
-      const statusLabel = d.data_status === 'FINAL_1815'
-        ? '18:15 확정 · 2중검증 통과'
-        : d.data_status === 'PROVISIONAL_1540'
-          ? '15:40 잠정 · 2중검증 통과'
-          : dcPassed ? '2중 교차검증 통과' : '검증 주의';
+      const status = d.data_status || '';
+      const partial = status.endsWith('_PARTIAL');
+      let statusLabel;
+      if (status === 'RETAIL_PENDING') {
+        statusLabel = '수급 집계 전 · 전일 수급 표시';
+      } else if (status === 'RETAIL_UNAVAILABLE') {
+        statusLabel = '수급 집계 실패 · 시세만 반영';
+      } else if (status.startsWith('FINAL_1815')) {
+        statusLabel = partial ? '18:15 확정 · 일부 종목 수급 누락' : '18:15 확정 · 2중검증 통과';
+      } else if (status.startsWith('PROVISIONAL_1540')) {
+        statusLabel = partial ? '15:40 잠정 · 일부 종목 수급 누락' : '15:40 잠정 · 2중검증 통과';
+      } else {
+        statusLabel = dcPassed ? '2중 교차검증 통과' : '검증 주의';
+      }
       document.getElementById('doubleCheckText').textContent = statusLabel;
     }
 
@@ -685,23 +694,34 @@
     }
 
     function renderMarketSummary() {
-      const ms = state.daily.retail_flow?.market_summary || {};
+      const rf = state.daily.retail_flow || {};
+      const ms = rf.market_summary || {};
+      const el = document.getElementById('marketRetailTotal');
+      const sub = document.getElementById('marketRetailSub');
+      document.getElementById('marketTradeTotal').textContent = fmtEok(ms.total_etf_trade_value_eok, false) + '억원';
+
+      if (rf.available === false) {
+        el.textContent = rf.completeness === 'PENDING' ? '집계 전' : '집계 실패';
+        el.className = 'text-2xl font-extrabold tabular-nums text-slate-400';
+        sub.textContent = rf.unavailable_reason || 'KRX 투자자별 거래실적 미제공';
+        document.getElementById('marketBreadth').textContent = '-';
+        return;
+      }
+
       const val = state.excludeLev && ms.core_1x_net_value_eok !== undefined
         ? ms.core_1x_net_value_eok
         : (ms.total_net_value_eok ?? 0);
 
-      const el = document.getElementById('marketRetailTotal');
       el.textContent = fmtEok(val, true) + '억원';
       el.className = 'text-2xl font-extrabold tabular-nums ' + (val >= 0 ? 'text-red-600' : 'text-blue-600');
 
-      const subText = state.excludeLev
+      const base = state.excludeLev
         ? '(1배수 ETF 전체 합계)'
         : `(매수 ${fmtEok(ms.total_buy_value_eok, false)}억 · 매도 ${fmtEok(ms.total_sell_value_eok, false)}억)`;
-      document.getElementById('marketRetailSub').textContent = subText;
+      sub.textContent = (rf.stale ? '전일 기준 · ' : '') + base;
 
       document.getElementById('marketBreadth').innerHTML =
         `<span class="text-red-600">순매수 ${fmtNum(ms.net_buy_etf_count)}</span> <span class="text-slate-300">/</span> <span class="text-blue-600">순매도 ${fmtNum(ms.net_sell_etf_count)}</span>`;
-      document.getElementById('marketTradeTotal').textContent = fmtEok(ms.total_etf_trade_value_eok, false) + '억원';
     }
 
     function renderViewMode() {
@@ -730,7 +750,10 @@
       const paint = (tbodyId, rows, isBuy) => {
         const tbody = document.getElementById(tbodyId);
         if (!rows.length) {
-          tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">표시할 종목이 없습니다.</td></tr>';
+          const msg = rf.available === false
+            ? (rf.completeness === 'PENDING' ? '당일 개인 수급은 15:45 이후 공표됩니다.' : 'KRX 수급 집계에 실패했습니다.')
+            : '표시할 종목이 없습니다.';
+          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">${msg}</td></tr>`;
           return;
         }
         const maxAbs = Math.max(...rows.map(r => Math.abs(r.net_value_eok || 0)), 1);
@@ -825,6 +848,9 @@
       const dc = v.double_check || {};
       const pc = dc.price_sources || {};
       const rc = dc.retail_aggregate || {};
+      const rf = d.retail_flow || {};
+      const ms = rf.market_summary || {};
+      const fs = rf.fetch_stats || {};
       document.getElementById('auditModalBody').innerHTML = `
         <div class="grid grid-cols-2 gap-3">
           <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
@@ -841,8 +867,10 @@
           <p class="text-xs text-slate-600">검증 종목: <strong>${fmtNum(pc.checked_count || 0)}</strong>종목 · 최대 오차: <strong>${pc.max_diff_pct ?? 0}%</strong> · 불일치: <strong>${pc.mismatch_count ?? 0}</strong>건</p>
         </div>
         <div class="space-y-1.5 pt-1">
-          <div class="font-bold text-slate-900">2. 개인 순매수 전체 합계 검증 (MDCSTAT02401 합 vs MDCSTAT04901)</div>
+          <div class="font-bold text-slate-900">2. 개인 순매수 전체 합계 검증 (MDCSTAT04901 종목합 vs MDCSTAT04801 전체)</div>
           <p class="text-xs text-slate-600">종목 합산: <strong>${fmtEok(rc.summed_net_eok)}억</strong> · 거래소 전체집계: <strong>${fmtEok(rc.krx_aggregate_net_eok)}억</strong> · 차이: <strong>${fmtEok(rc.diff_eok)}억</strong></p>
+          <p class="text-xs text-slate-500">조회 ETF: <strong>${fmtNum(ms.covered_etf_count || 0)}</strong>종목 · 실패: <strong>${fmtNum(fs.failed || 0)}</strong>건 · 소요 <strong>${fs.elapsed_sec ?? '-'}</strong>초 (${escapeHtml(fs.id_mode || '-')} 기준)</p>
+          ${rf.stale ? `<p class="text-xs text-rose-600">전일(${escapeHtml(rf.carried_from_as_of || '-')}) 수급을 표시 중입니다. ${escapeHtml(rf.stale_reason || '')}</p>` : ''}
         </div>
         <div class="space-y-1 pt-2 border-t border-slate-100 text-xs text-slate-500">
           <div>• 상장일 미만 종목 기간수익률 자동 제외: <strong class="text-emerald-700">${v.listing_age_filter ? '적용' : '미적용'}</strong></div>

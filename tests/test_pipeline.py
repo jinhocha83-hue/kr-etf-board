@@ -17,7 +17,7 @@ from fetch_daily_board import (
     is_leveraged_or_inverse,
 )
 from fetch_new_listings import classify_stage, extract_issuer, extract_product_name, is_within_recent_days
-from krx_client import KRXClient, KRXCredentials
+from krx_client import KRXClient, KRXCredentials, normalize_investor_name, parse_investor_flow
 from validate_data import validate_daily_board
 
 
@@ -71,6 +71,97 @@ class TestETFBoardV2(unittest.TestCase):
     def test_retail_aggregate_double_check(self):
         self.assertTrue(double_check_retail_aggregate(500_0000_0000, 500_0000_0000)["passed"])
         self.assertFalse(double_check_retail_aggregate(500_0000_0000, 200_0000_0000)["passed"])
+        # Failed per-ETF queries may explain a small gap against daily turnover.
+        tolerated = double_check_retail_aggregate(
+            500_0000_0000, 400_0000_0000, failed_count=2, total_trade_won=10_0000_0000_0000
+        )
+        self.assertFalse(tolerated["passed"])
+        self.assertTrue(tolerated.get("tolerated"))
+
+    def test_investor_row_parsing_and_ts_prefix(self):
+        self.assertEqual(normalize_investor_name("TS 기관합계"), "기관합계")
+        self.assertEqual(normalize_investor_name(" 개인 "), "개인")
+        row = parse_investor_flow({
+            "ASK_TRDVOL": "1,000", "BID_TRDVOL": "3,000", "NETBID_TRDVOL": "2,000",
+            "ASK_TRDVAL": "10,000", "BID_TRDVAL": "16,000", "NETBID_TRDVAL": "6,000",
+        })
+        self.assertEqual(row["net_volume"], 2000)
+        self.assertEqual(row["net_value"], 6000)
+        self.assertTrue(row["net_value_identity_ok"])
+        odd = parse_investor_flow({"ASK_TRDVAL": "10", "BID_TRDVAL": "16", "NETBID_TRDVAL": "9"})
+        self.assertEqual(odd["net_value"], 6)
+        self.assertFalse(odd["net_value_identity_ok"])
+
+    def test_market_summary_prefers_official_aggregate(self):
+        flows = [
+            {"ticker": "069500", "name": "KODEX 200", "buy_value": 500_0000_0000, "sell_value": 200_0000_0000, "net_value": 300_0000_0000, "net_volume": 1000},
+            {"ticker": "252670", "name": "KODEX 200선물인버스2X", "buy_value": 100_0000_0000, "sell_value": 600_0000_0000, "net_value": -500_0000_0000, "net_volume": -9000},
+        ]
+        prices = {
+            "069500": {"name": "KODEX 200", "change_pct": 1.2, "value": 900_0000_0000, "aum": 60000_0000_0000},
+            "252670": {"name": "KODEX 200선물인버스2X", "change_pct": -2.4, "value": 1500_0000_0000, "aum": 18000_0000_0000},
+        }
+        market_flow = {"retail": {"buy_value": 600_0000_0000, "sell_value": 800_0000_0000, "net_value": -200_0000_0000}}
+        res = build_retail_flow_rankings(flows, prices, top_n=20, market_flow=market_flow, fetch_stats={"failed": 1})
+        ms = res["market_summary"]
+        self.assertEqual(ms["retail_source"], "MDCSTAT04801")
+        self.assertEqual(ms["total_net_value_eok"], -200.0)
+        self.assertEqual(ms["summed_net_value_eok"], -200.0)
+        self.assertEqual(ms["official_net_value_eok"], -200.0)
+        self.assertEqual(res["completeness"], "PARTIAL")
+
+    def test_retail_flow_fetch_batch_skips_nothing_and_reports_stats(self):
+        client = KRXClient(KRXCredentials(login_id="id", login_pw="pw"))
+        client._probe_id_mode = lambda d, items: ("isin", {"chosen": "isin"})  # type: ignore[assignment]
+
+        def fake_item(yyyymmdd: str, code: str):
+            if code == "KR7000000009":
+                raise RuntimeError("never used")
+            return {"retail": {"buy_value": 300, "sell_value": 100, "net_value": 200,
+                               "buy_volume": 3, "sell_volume": 1, "net_volume": 2,
+                               "net_volume_identity_ok": True, "net_value_identity_ok": True},
+                    "total": {"buy_value": 400, "sell_value": 100}}
+
+        client.fetch_etf_retail_item = fake_item  # type: ignore[assignment]
+        items = [
+            {"ticker": "069500", "isin": "KR7069500007", "name": "KODEX 200"},
+            {"ticker": "360750", "isin": "KR7360750002", "name": "TIGER 미국S&P500"},
+        ]
+        out = client.fetch_etf_retail_flows("20261201", items, max_workers=2)
+        self.assertEqual(out["stats"]["succeeded"], 2)
+        self.assertEqual(out["stats"]["failed"], 0)
+        self.assertEqual(out["stats"]["id_mode"], "isin")
+        self.assertEqual(out["rows"][0]["net_value"], 200)
+
+    def test_validation_blocks_zero_retail_and_requires_reason(self):
+        base = {
+            "is_sample": False, "as_of_date": "2026-12-02", "total_etf_count": 900,
+            "data_status": "PROVISIONAL_1540",
+            "validation": {"double_check": {"overall_passed": True, "retail_aggregate": {"enabled": True, "passed": True}}},
+            "returns": {},
+        }
+        zero = dict(base)
+        zero["retail_flow"] = {
+            "available": True,
+            "market_summary": {"total_net_value_eok": 0.0, "total_buy_value_eok": 0.0,
+                               "total_sell_value_eok": 0.0, "retail_source": "MDCSTAT04801"},
+            "top_buy": [], "top_sell": [],
+        }
+        errs = validate_daily_board(zero)
+        self.assertTrue(any("zero gross buy/sell" in e for e in errs))
+        self.assertTrue(any("0 vs 0 fake pass" in e for e in errs))
+
+        unavailable = dict(base)
+        unavailable["retail_flow"] = {"available": False, "market_summary": {}, "top_buy": [], "top_sell": []}
+        self.assertTrue(any("unavailable_reason" in e for e in validate_daily_board(unavailable)))
+
+        explained = dict(base)
+        explained["retail_flow"] = {
+            "available": False, "completeness": "PENDING",
+            "unavailable_reason": "MDCSTAT04801 not published yet", "top_buy": [], "top_sell": [],
+        }
+        retail_errs = [e for e in validate_daily_board(explained) if "retail" in e.lower()]
+        self.assertEqual(retail_errs, [])
 
     def test_recent_7_day_window_and_product_name(self):
         ref = date(2026, 12, 2)
@@ -132,7 +223,12 @@ class TestETFBoardV2(unittest.TestCase):
         bad = {
             "is_sample": False, "as_of_date": "2026-12-02", "total_etf_count": 900,
             "validation": {"double_check": {"overall_passed": False}},
-            "retail_flow": {"market_summary": {"total_net_value_eok": 100.0}, "top_buy": [], "top_sell": []},
+            "retail_flow": {
+                "available": True,
+                "market_summary": {"total_net_value_eok": 100.0, "total_buy_value_eok": 100.0,
+                                   "total_sell_value_eok": 50.0, "retail_source": "MDCSTAT04801"},
+                "top_buy": [], "top_sell": [],
+            },
             "returns": {},
         }
         errs = validate_daily_board(bad, allow_sample=False)
