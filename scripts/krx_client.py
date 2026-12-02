@@ -14,6 +14,7 @@ Sources (strictly official exchange endpoints):
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import time
@@ -113,8 +114,16 @@ class KRXClient:
         resp = self._request_with_retry("GET", OPENAPI_ETF_URL, headers=headers, params={"basDd": yyyymmdd})
         if resp.status_code != 200:
             raise KRXClientError(f"KRX Open API HTTP {resp.status_code}: {resp.text[:200]}")
+        text = resp.text.strip()
+        # KRX sometimes answers with a JSONP wrapper: callback({"OutBlock_1": [...]})
+        if text.startswith("callback"):
+            start, end = text.find("("), text.rfind(")")
+            if start != -1 and end > start:
+                text = text[start + 1 : end].strip()
+            if text.endswith(";"):
+                text = text[:-1].strip()
         try:
-            payload = resp.json()
+            payload = json.loads(text)
         except ValueError as exc:
             # Gateway/error pages come back as HTML with HTTP 200.
             raise KRXClientError(

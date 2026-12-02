@@ -115,6 +115,19 @@ class TestETFBoardV2(unittest.TestCase):
         client.fetch_etf_daily_mdc = lambda d: [{"ticker": "069500", "source": "data_krx"}]  # type: ignore[assignment]
         self.assertEqual(client.fetch_etf_daily_prices("20261201")[0]["source"], "data_krx")
 
+    def test_openapi_jsonp_is_parsed(self):
+        """KRX sometimes wraps the Open API payload in callback(...)."""
+
+        class FakeResp:
+            status_code = 200
+            text = 'callback({"OutBlock_1": [{"ISU_CD": "069500", "ISU_NM": "KODEX 200", "TDD_CLSPRC": "35,000", "FLUC_RT": "1.20"}]});'
+
+        client = KRXClient(KRXCredentials(api_key="k"))
+        client._request_with_retry = lambda *a, **k: FakeResp()  # type: ignore[assignment]
+        rows = client.fetch_etf_daily_openapi("20261201")
+        self.assertEqual(rows[0]["ticker"], "069500")
+        self.assertEqual(rows[0]["close"], 35000)
+
     def test_validation_gate_blocks_failed_double_check(self):
         bad = {
             "is_sample": False, "as_of_date": "2026-12-02", "total_etf_count": 900,
