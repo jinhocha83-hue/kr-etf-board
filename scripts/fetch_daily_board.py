@@ -380,7 +380,7 @@ def collect_retail_flow(
             "fetch_stats": {"requested": len(items), "succeeded": 0, "failed": 0, "missing_id": missing_isin},
         }
 
-    flows = client.fetch_etf_retail_flows(as_of_yyyymmdd, items)
+    flows = client.fetch_etf_retail_flows(as_of_yyyymmdd, items, max_workers=8)
     stats = flows["stats"]
     stats["missing_id"] = stats.get("missing_id", 0) + missing_isin
     stats["universe"] = len(items)
@@ -447,73 +447,6 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
             logger.info("Loaded MDCSTAT04601 metadata for %d ETFs", len(basic_info))
         except Exception as exc:
             logger.warning("Could not load MDCSTAT04601 master metadata: %s", exc)
-
-    # Retail Flow (MDCSTAT04801 market total + MDCSTAT04901 per-ETF) + Double-check 2
-    retail_flow: Dict[str, Any] = {
-        "available": False,
-        "completeness": "UNAVAILABLE",
-        "unavailable_reason": "KRX login unavailable (KRX_LOGIN_ID/KRX_LOGIN_PW not set)",
-        "unavailable_kind": "NO_LOGIN",
-        "market_summary": {},
-        "top_buy": [],
-        "top_sell": [],
-        "core_1x_top_buy": [],
-        "core_1x_top_sell": [],
-        "fetch_stats": {},
-    }
-    retail_double_check: Dict[str, Any] = {"enabled": False, "passed": False}
-
-    if has_login:
-        collected = collect_retail_flow(client, as_of_yyyymmdd, price_map, basic_info, now_kst)
-        if collected.get("available"):
-            retail_flow = collected["retail_flow"]
-            market_flow = collected.get("market_flow")
-            stats = collected.get("fetch_stats") or {}
-            retail_double_check = double_check_retail_aggregate(
-                int(retail_flow["market_summary"].get("summed_net_value", 0)),
-                (market_flow or {}).get("retail", {}).get("net_value") if market_flow else None,
-                tolerance_won=500_000_000,
-                failed_count=int(stats.get("failed", 0)),
-                total_trade_won=int(retail_flow["market_summary"].get("total_etf_trade_value_eok", 0) * 100000000),
-            )
-            logger.info("Retail aggregate double-check: %s", retail_double_check)
-        else:
-            retail_flow = collected
-            logger.warning(
-                "Retail flow unavailable: %s (%s)",
-                collected.get("unavailable_reason"), collected.get("market_error") or "",
-            )
-            previous = load_previous_retail(output_path)
-            if previous:
-                previous.update({
-                    "available": True,
-                    "completeness": "STALE",
-                    "stale_reason": collected.get("unavailable_reason") or "당일 투자자별 거래실적 미제공",
-                    "fetch_stats": collected.get("fetch_stats") or {},
-                })
-                retail_flow = previous
-                logger.warning(
-                    "Carried over previous retail block from %s (marked stale)", previous.get("carried_from_as_of")
-                )
-
-    if retail_flow.get("available") and not retail_flow.get("stale"):
-        data_status = "FINAL_1815" if now_kst.hour >= 18 else "PROVISIONAL_1540"
-        if retail_flow.get("completeness") == "PARTIAL":
-            data_status = f"{data_status}_PARTIAL"
-    elif retail_flow.get("stale"):
-        data_status = "RETAIL_PENDING"
-    elif retail_flow.get("completeness") == "PENDING":
-        data_status = "RETAIL_PENDING"
-    else:
-        data_status = "RETAIL_UNAVAILABLE"
-
-    price_ok = bool(price_double_check.get("passed", True))
-    retail_ok = (
-        (not retail_double_check.get("enabled"))
-        or bool(retail_double_check.get("passed"))
-        or bool(retail_double_check.get("tolerated"))
-    )
-    overall_ok = bool(price_ok and retail_ok)
 
     # Period Returns (1D, 1M, 3M, 6M, 1Y, YTD)
     returns_by_period: Dict[str, Any] = {}
@@ -593,6 +526,73 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
             "method": method_label,
             **build_return_rankings(period_records, top_n=20),
         }
+
+    # Retail Flow (MDCSTAT04801 market total + MDCSTAT04901 per-ETF) + Double-check 2
+    retail_flow: Dict[str, Any] = {
+        "available": False,
+        "completeness": "UNAVAILABLE",
+        "unavailable_reason": "KRX login unavailable (KRX_LOGIN_ID/KRX_LOGIN_PW not set)",
+        "unavailable_kind": "NO_LOGIN",
+        "market_summary": {},
+        "top_buy": [],
+        "top_sell": [],
+        "core_1x_top_buy": [],
+        "core_1x_top_sell": [],
+        "fetch_stats": {},
+    }
+    retail_double_check: Dict[str, Any] = {"enabled": False, "passed": False}
+
+    if has_login:
+        collected = collect_retail_flow(client, as_of_yyyymmdd, price_map, basic_info, now_kst)
+        if collected.get("available"):
+            retail_flow = collected["retail_flow"]
+            market_flow = collected.get("market_flow")
+            stats = collected.get("fetch_stats") or {}
+            retail_double_check = double_check_retail_aggregate(
+                int(retail_flow["market_summary"].get("summed_net_value", 0)),
+                (market_flow or {}).get("retail", {}).get("net_value") if market_flow else None,
+                tolerance_won=500_000_000,
+                failed_count=int(stats.get("failed", 0)),
+                total_trade_won=int(retail_flow["market_summary"].get("total_etf_trade_value_eok", 0) * 100000000),
+            )
+            logger.info("Retail aggregate double-check: %s", retail_double_check)
+        else:
+            retail_flow = collected
+            logger.warning(
+                "Retail flow unavailable: %s (%s)",
+                collected.get("unavailable_reason"), collected.get("market_error") or "",
+            )
+            previous = load_previous_retail(output_path)
+            if previous:
+                previous.update({
+                    "available": True,
+                    "completeness": "STALE",
+                    "stale_reason": collected.get("unavailable_reason") or "당일 투자자별 거래실적 미제공",
+                    "fetch_stats": collected.get("fetch_stats") or {},
+                })
+                retail_flow = previous
+                logger.warning(
+                    "Carried over previous retail block from %s (marked stale)", previous.get("carried_from_as_of")
+                )
+
+    if retail_flow.get("available") and not retail_flow.get("stale"):
+        data_status = "FINAL_1815" if now_kst.hour >= 18 else "PROVISIONAL_1540"
+        if retail_flow.get("completeness") == "PARTIAL":
+            data_status = f"{data_status}_PARTIAL"
+    elif retail_flow.get("stale"):
+        data_status = "RETAIL_PENDING"
+    elif retail_flow.get("completeness") == "PENDING":
+        data_status = "RETAIL_PENDING"
+    else:
+        data_status = "RETAIL_UNAVAILABLE"
+
+    price_ok = bool(price_double_check.get("passed", True))
+    retail_ok = (
+        (not retail_double_check.get("enabled"))
+        or bool(retail_double_check.get("passed"))
+        or bool(retail_double_check.get("tolerated"))
+    )
+    overall_ok = bool(price_ok and retail_ok)
 
     payload = {
         "schema_version": "2.1.0",

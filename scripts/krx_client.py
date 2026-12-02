@@ -86,6 +86,11 @@ def normalize_investor_name(raw: Any) -> str:
     return name
 
 
+def investor_row_name(row: Dict[str, Any]) -> str:
+    """Investor label field differs by bld: 04801 uses INVST_NM, 04901 uses INVST_TP_NM."""
+    return normalize_investor_name(row.get("INVST_NM") or row.get("INVST_TP_NM"))
+
+
 def parse_investor_flow(row: Dict[str, Any]) -> Dict[str, Any]:
     """Parse one investor row (거래량/거래대금 매도·매수·순매수) from 04801/04901."""
     sell_vol = parse_int(row.get("ASK_TRDVOL"), 0) or 0
@@ -400,7 +405,7 @@ class KRXClient:
         )
         investors: Dict[str, Dict[str, Any]] = {}
         for row in data.get("output") or []:
-            name = normalize_investor_name(row.get("INVST_NM"))
+            name = investor_row_name(row)
             if not name:
                 continue
             investors[name] = parse_investor_flow(row)
@@ -441,7 +446,7 @@ class KRXClient:
         )
         investors: Dict[str, Dict[str, Any]] = {}
         for row in data.get("output") or []:
-            name = normalize_investor_name(row.get("INVST_NM"))
+            name = investor_row_name(row)
             if not name:
                 continue
             investors[name] = parse_investor_flow(row)
@@ -610,6 +615,7 @@ class KRXClient:
         # One calmer retry pass for transient 429/5xx/empty responses.
         if failed and len(failed) < len(workable):
             logger.info("Retrying %d failed ETF retail queries with 2 workers", len(failed))
+            time.sleep(20)  # let short-lived KRX throttling subside before the calm retry
             still_failed = run_pass(failed, max(1, min(2, max_workers)))
             stats["retried"] = len(failed)
             stats["failed"] = len(still_failed)

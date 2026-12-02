@@ -137,11 +137,29 @@ class TestETFBoardV2(unittest.TestCase):
         self.assertEqual(out["stats"]["id_mode"], "minimal_single_isin")
         self.assertEqual(out["rows"][0]["net_value"], 200)
 
+    def test_04901_uses_invst_tp_nm_field(self):
+        """KRX returns the investor label as INVST_TP_NM for MDCSTAT04901 (INVST_NM for 04801)."""
+        client = KRXClient(KRXCredentials(login_id="id", login_pw="pw"))
+        client._post_bld = lambda bld, params, session=None, attempts=3: {"output": [
+            {"CONV_OBJ_TP_CD": "", "INVST_TP_NM": "금융투자", "ASK_TRDVOL": "63,502", "BID_TRDVOL": "121,248",
+             "NETBID_TRDVOL": "57,746", "ASK_TRDVAL": "1,671,151,415", "BID_TRDVAL": "3,217,213,125",
+             "NETBID_TRDVAL": "1,546,061,710"},
+            {"CONV_OBJ_TP_CD": "", "INVST_TP_NM": "개인", "ASK_TRDVOL": "1,000", "BID_TRDVOL": "1,500",
+             "NETBID_TRDVOL": "500", "ASK_TRDVAL": "100", "BID_TRDVAL": "300", "NETBID_TRDVAL": "200"},
+            {"CONV_OBJ_TP_CD": "TS", "INVST_TP_NM": "전체", "ASK_TRDVAL": "300", "BID_TRDVAL": "300",
+             "NETBID_TRDVAL": "0"},
+        ]}  # type: ignore[assignment]
+        got = client.fetch_etf_retail_item("20261201", "KR7451060008")
+        self.assertIsNotNone(got)
+        self.assertEqual(got["retail"]["net_value"], 200)
+        self.assertEqual(got["retail"]["net_volume"], 500)
+        self.assertEqual(got["total"]["buy_value"], 300)
+
     def test_probe_shape_prefers_minimal_single_day(self):
         client = KRXClient(KRXCredentials(login_id="id", login_pw="pw"))
         seen = []
 
-        def fake(d, code, minimal=True, strt=None, end=None):
+        def fake(d, code, minimal=True, strt=None, end=None, return_raw=False):
             seen.append((code, minimal, strt, end))
             if code == "KR7069500007" and minimal and strt == end:
                 return {"retail": {"buy_value": 1, "sell_value": 0, "net_value": 1,
