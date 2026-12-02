@@ -360,6 +360,44 @@ def _retail_pending(market_flow: Optional[Dict[str, Any]]) -> bool:
     return (retail.get("buy_value", 0) or 0) == 0 and (retail.get("sell_value", 0) or 0) == 0
 
 
+def retail_status_label(retail_flow: Dict[str, Any], data_status: str) -> str:
+    """Human label for the retail section stamp: says what the numbers actually are."""
+    if retail_flow.get("stale"):
+        return "당일 집계 전 · 전일 수급 표시"
+    if not retail_flow.get("available"):
+        return "KRX 수급 미제공 · 시세만 반영"
+    base = "18:15 KRX 확정" if str(data_status).startswith("FINAL_1815") else "15:40 장마감 잠정"
+    if str(data_status).endswith("_ESTIMATED"):
+        return base + " · 일부 종목 추정 포함"
+    if str(data_status).endswith("_PARTIAL"):
+        return base + " · 일부 종목 누락"
+    return base
+
+
+def build_section_timestamps(
+    now_kst: datetime,
+    as_of_yyyymmdd: str,
+    retail_flow: Dict[str, Any],
+    data_status: str,
+) -> Dict[str, Any]:
+    """Per-section basis stamps so the page can show when each block was actually measured."""
+    board_date = format_iso_date(as_of_yyyymmdd)
+    retail_date = (retail_flow.get("carried_from_as_of") or board_date) if retail_flow.get("stale") else board_date
+    stamp = now_kst.strftime("%Y-%m-%d %H:%M KST")
+    return {
+        "retail_flow": {
+            "as_of_date": retail_date,
+            "updated_at_kst": stamp,
+            "status_label": retail_status_label(retail_flow, data_status),
+        },
+        "returns": {
+            "as_of_date": board_date,
+            "updated_at_kst": stamp,
+            "basis_label": "KRX 정규장 종가(15:30 마감) 기준",
+        },
+    }
+
+
 def collect_retail_flow(
     client: KRXClient,
     as_of_yyyymmdd: str,
@@ -701,6 +739,7 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
         "as_of_date": format_iso_date(as_of_yyyymmdd),
         "data_status": data_status,
         "total_etf_count": len(price_map),
+        "section_timestamps": build_section_timestamps(now_kst, as_of_yyyymmdd, retail_flow, data_status),
         "anchor_dates": anchor_dates,
         "sources": {
             "prices": "KRX Open API (etf_bydd_trd) + MDCSTAT04301 Double-Check",

@@ -97,6 +97,7 @@
             <span class="text-xs font-bold text-indigo-700">1. 표준코드 발급</span>
             <span id="cnt-ISIN_ISSUED" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 tabular-nums">0</span>
           </div>
+          <div id="ts-ISIN_ISSUED" class="text-[11px] text-slate-500 mb-2 tabular-nums">-</div>
           <div id="list-ISIN_ISSUED" class="flex flex-wrap gap-1.5"></div>
         </div>
 
@@ -106,6 +107,7 @@
             <span class="text-xs font-bold text-amber-700">2. DART 일괄신고서</span>
             <span id="cnt-DART_FILING" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 tabular-nums">0</span>
           </div>
+          <div id="ts-DART_FILING" class="text-[11px] text-slate-500 mb-2 tabular-nums">-</div>
           <div id="list-DART_FILING" class="flex flex-wrap gap-1.5"></div>
         </div>
 
@@ -115,6 +117,7 @@
             <span class="text-xs font-bold text-emerald-700">3. KRX 금요일 신규상장</span>
             <span id="cnt-KRX_LISTING" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 tabular-nums">0</span>
           </div>
+          <div id="ts-KRX_LISTING" class="text-[11px] text-slate-500 mb-2 tabular-nums">-</div>
           <div id="list-KRX_LISTING" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
@@ -184,7 +187,10 @@
     <section id="section-retail" class="space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-sm sm:text-base font-extrabold text-slate-900">당일 개인 수급 TOP 20</h2>
-        <span class="text-xs text-slate-500">매일 15:40 잠정 · 18:15 KRX 확정치 반영 (단위: 억원)</span>
+        <span class="flex flex-col sm:flex-row sm:items-center sm:gap-1.5 text-xs text-slate-500 sm:text-right">
+          <span id="ts-retail-flow" class="font-medium text-slate-600 tabular-nums">-</span>
+          <span class="text-slate-400">(단위: 억원)</span>
+        </span>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -208,6 +214,9 @@
               <tbody id="retailBuyBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
             </table>
           </div>
+          <div class="border-t border-slate-100 bg-slate-50/70 px-3 py-1.5 text-center">
+            <button id="toggleRetailBuyBtn" type="button" class="hidden w-full py-1 text-xs font-semibold text-slate-600 hover:text-slate-900 transition">더보기 (11~20위 펼치기) &#9662;</button>
+          </div>
         </div>
 
         <!-- TOP 20 Sell -->
@@ -229,6 +238,9 @@
               </thead>
               <tbody id="retailSellBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
             </table>
+          </div>
+          <div class="border-t border-slate-100 bg-slate-50/70 px-3 py-1.5 text-center">
+            <button id="toggleRetailSellBtn" type="button" class="hidden w-full py-1 text-xs font-semibold text-slate-600 hover:text-slate-900 transition">더보기 (11~20위 펼치기) &#9662;</button>
           </div>
         </div>
       </div>
@@ -254,6 +266,8 @@
           <span id="periodDateWindow" class="font-semibold text-slate-700">-</span>
           <span class="mx-1.5 text-slate-300">|</span>
           <span>대상 <strong id="periodEligibleCount" class="text-slate-800">-</strong>종목</span>
+          <span class="mx-1.5 text-slate-300">|</span>
+          <span id="ts-returns" class="font-medium text-slate-600">-</span>
         </div>
       </div>
 
@@ -277,6 +291,9 @@
               <tbody id="returnsTopBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
             </table>
           </div>
+          <div class="border-t border-slate-100 bg-slate-50/70 px-3 py-1.5 text-center">
+            <button id="toggleReturnsTopBtn" type="button" class="hidden w-full py-1 text-xs font-semibold text-slate-600 hover:text-slate-900 transition">더보기 (11~20위 펼치기) &#9662;</button>
+          </div>
         </div>
 
         <!-- BOTTOM 20 Returns -->
@@ -297,6 +314,9 @@
               </thead>
               <tbody id="returnsBottomBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
             </table>
+          </div>
+          <div class="border-t border-slate-100 bg-slate-50/70 px-3 py-1.5 text-center">
+            <button id="toggleReturnsBottomBtn" type="button" class="hidden w-full py-1 text-xs font-semibold text-slate-600 hover:text-slate-900 transition">더보기 (11~20위 펼치기) &#9662;</button>
           </div>
         </div>
       </div>
@@ -352,12 +372,16 @@
 
   <script>
     const INITIAL_DAILY = {
-      "schema_version": "2.0.0",
+      "schema_version": "2.2.0",
       "is_sample": true,
       "generated_at_kst": "2026-12-02T15:40:00+09:00",
       "as_of_date": "2026-12-02",
       "data_status": "SAMPLE_PREVIEW",
       "total_etf_count": 942,
+      "section_timestamps": {
+        "retail_flow": {"as_of_date": "2026-12-02", "updated_at_kst": "2026-12-02 15:40 KST", "status_label": "15:40 장마감 잠정"},
+        "returns": {"as_of_date": "2026-12-02", "updated_at_kst": "2026-12-02 15:40 KST", "basis_label": "KRX 정규장 종가(15:30 마감) 기준"}
+      },
       "sources": {
         "prices": "KRX Open API (etf_bydd_trd) + MDCSTAT04301 2중 교차검증",
         "retail_flow": "KRX MDCSTAT04801 (ETF 전체 투자자별) + MDCSTAT04901 (ETF 개별종목 투자자별)",
@@ -544,10 +568,15 @@
     };
 
     const INITIAL_LISTINGS = {
-      "schema_version": "2.0.0",
+      "schema_version": "2.1.0",
       "is_sample": true,
       "window_days": 7,
       "generated_at_kst": "2026-12-02T15:40:00+09:00",
+      "section_timestamps": {
+        "ISIN_ISSUED": {"as_of": "2026-12-02", "checked_at_kst": "2026-12-02 15:40 KST", "label": "최근 7일 기준"},
+        "DART_FILING": {"as_of": "2026-12-01", "checked_at_kst": "2026-12-02 15:40 KST", "label": "최근 7일 · 정정최신본"},
+        "KRX_LISTING": {"as_of": "2026-11-27", "checked_at_kst": "2026-12-02 15:40 KST", "is_prev_week_carryover": true, "label": "지난 금요일(11/27) 발표 유지"}
+      },
       "stages": {
         "ISIN_ISSUED": [
           {"id": "s1", "stage": "ISIN_ISSUED", "date": "2026-12-02", "product_name": "KODEX 글로벌AI전력인프라액티브", "title": "[예시] 표준코드 발급 · KODEX 글로벌AI전력인프라액티브", "summary": "최근 7일 내 표준코드(ISIN) 신규 발급 감지 · 기초지수 및 상장 일정 추적 중", "isin": "KR7499000001", "issuer": "삼성자산운용", "is_amended": false, "source": "Telegram @NewETFKR", "url": "https://t.me/NewETFKR"},
@@ -577,6 +606,7 @@
       excludeLev: false,
       searchQuery: '',
       activePeriod: '1D',
+      expanded: { retailBuy: false, retailSell: false, returnsTop: false, returnsBottom: false },
       daily: INITIAL_DAILY,
       listings: INITIAL_LISTINGS
     };
@@ -654,6 +684,13 @@
       ];
 
       ['ISIN_ISSUED', 'DART_FILING', 'KRX_LISTING'].forEach(stageKey => {
+        const tsInfo = (state.listings.section_timestamps || {})[stageKey];
+        const tsEl = document.getElementById('ts-' + stageKey);
+        if (tsEl) {
+          tsEl.textContent = tsInfo
+            ? `기준일 ${tsInfo.as_of} (${tsInfo.label}) · 확인 ${tsInfo.checked_at_kst}`
+            : `확인 ${(state.listings.generated_at_kst || '').replace('T', ' ').slice(0, 16)} KST`;
+        }
         const list = stages[stageKey] || [];
         document.getElementById('cnt-' + stageKey).textContent = list.length;
         const container = document.getElementById('list-' + stageKey);
@@ -743,8 +780,7 @@
     }
 
     function renderRetailTables() {
-      const rf = state.daily.retail_flow || {};
-      const rawBuys = state.excludeLev && rf.core_1x_top_buy ? rf.core_1x_top_buy : (rf.top_buy || []);
+      const rf = state.daily.retail_flow || {};      const rawBuys = state.excludeLev && rf.core_1x_top_buy ? rf.core_1x_top_buy : (rf.top_buy || []);
       const rawSells = state.excludeLev && rf.core_1x_top_sell ? rf.core_1x_top_sell : (rf.top_sell || []);
       const q = state.searchQuery.trim().toLowerCase();
       const filterFn = r => {
@@ -794,8 +830,26 @@
           `;
         }).join('');
       };
-      paint('retailBuyBody', buys, true);
-      paint('retailSellBody', sells, false);
+      const rfTs = state.daily.section_timestamps?.retail_flow;
+      document.getElementById('ts-retail-flow').textContent = rfTs
+        ? `기준일 ${rfTs.as_of_date} · 수집 ${rfTs.updated_at_kst} (${rfTs.status_label})`
+        : `기준일 ${state.daily.as_of_date || '-'} · 갱신 ${(state.daily.generated_at_kst || '').replace('T', ' ').slice(0, 16)} KST`;
+
+      applyFold(buys, 'retailBuy', 'toggleRetailBuyBtn', rows => paint('retailBuyBody', rows, true));
+      applyFold(sells, 'retailSell', 'toggleRetailSellBtn', rows => paint('retailSellBody', rows, false));
+    }
+
+    function applyFold(rows, expKey, btnId, paintFn) {
+      const isExp = !!state.expanded[expKey];
+      paintFn(isExp ? rows : rows.slice(0, 10));
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      if (rows.length > 10) {
+        btn.classList.remove('hidden');
+        btn.textContent = isExp ? '접기 (TOP 10만 보기) \u25B2' : `더보기 (11~${rows.length}위 펼치기) \u25BC`;
+      } else {
+        btn.classList.add('hidden');
+      }
     }
 
     function renderReturnTables() {
@@ -849,8 +903,15 @@
         }).join('');
       };
 
-      paint('returnsTopBody', (bucket.top || []).filter(filterFn));
-      paint('returnsBottomBody', (bucket.bottom || []).filter(filterFn));
+      const rtTs = state.daily.section_timestamps?.returns;
+      document.getElementById('ts-returns').textContent = rtTs
+        ? `종가 기준 ${rtTs.updated_at_kst} (${rtTs.basis_label})`
+        : `갱신 ${(state.daily.generated_at_kst || '').replace('T', ' ').slice(0, 16)} KST`;
+
+      const topFiltered = (bucket.top || []).filter(filterFn);
+      const botFiltered = (bucket.bottom || []).filter(filterFn);
+      applyFold(topFiltered, 'returnsTop', 'toggleReturnsTopBtn', rows => paint('returnsTopBody', rows));
+      applyFold(botFiltered, 'returnsBottom', 'toggleReturnsBottomBtn', rows => paint('returnsBottomBody', rows));
     }
 
     function renderAuditModal() {
@@ -1042,6 +1103,18 @@
       };
       reader.readAsText(file, 'utf-8');
       e.target.value = '';
+    });
+
+    [
+      ['toggleRetailBuyBtn', 'retailBuy', renderRetailTables],
+      ['toggleRetailSellBtn', 'retailSell', renderRetailTables],
+      ['toggleReturnsTopBtn', 'returnsTop', renderReturnTables],
+      ['toggleReturnsBottomBtn', 'returnsBottom', renderReturnTables]
+    ].forEach(([btnId, key, fn]) => {
+      document.getElementById(btnId).addEventListener('click', () => {
+        state.expanded[key] = !state.expanded[key];
+        fn();
+      });
     });
 
     // __BOOT_INIT__

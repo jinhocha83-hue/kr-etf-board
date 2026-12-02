@@ -1,13 +1,17 @@
+import json
 import sys
+import tempfile
 import unittest
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from fetch_daily_board import (
     build_retail_flow_rankings,
     build_return_rankings,
+    build_section_timestamps,
     compute_anchor_target,
     compute_simple_return_pct,
     detect_split_anomaly,
@@ -15,8 +19,16 @@ from fetch_daily_board import (
     double_check_retail_aggregate,
     is_eligible_for_period,
     is_leveraged_or_inverse,
+    retail_status_label,
 )
-from fetch_new_listings import classify_stage, extract_issuer, extract_product_name, is_within_recent_days
+from fetch_new_listings import (
+    classify_stage,
+    extract_issuer,
+    extract_product_name,
+    is_within_recent_days,
+    run_tracker,
+    select_latest_krx_listing_batch,
+)
 from krx_client import KRXClient, KRXCredentials, normalize_investor_name, parse_investor_flow
 from validate_data import validate_daily_board
 
@@ -398,6 +410,93 @@ class TestETFBoardV2(unittest.TestCase):
         }
         errs = validate_daily_board(data)
         self.assertTrue(any("accounting identity failed" in e for e in errs))
+
+    # --- merged from Gemini ZIP v3: KRX Friday batch carry-over + section stamps ---
+
+    def test_krx_listing_prev_week_carryover(self):
+        items = [
+            {"id": "k1", "stage": "KRX_LISTING", "date": "2026-11-27", "product_name": "TIGER 미국AI"},
+            {"id": "k2", "stage": "KRX_LISTING", "date": "2026-11-20", "product_name": "KODEX 구버전"},
+        ]
+        # Wednesday 2026-12-09 (12 days after Nov 27): latest Friday batch is 11/27, a previous week
+        batch, dt, is_prev = select_latest_krx_listing_batch(items, date(2026, 12, 9))
+        self.assertEqual(dt, "2026-11-27")
+        self.assertTrue(is_prev)
+        self.assertEqual(len(batch), 1)
+
+    def test_krx_listing_current_week_is_not_carryover(self):
+        items = [{"id": "k1", "stage": "KRX_LISTING", "date": "2026-12-04", "product_name": "TIGER 신규"}]
+        # Friday itself and the weekend belong to the same week as the announcement
+        for ref in (date(2026, 12, 4), date(2026, 12, 5), date(2026, 12, 6)):
+            _, dt, is_prev = select_latest_krx_listing_batch(items, ref)
+            self.assertEqual(dt, "2026-12-04")
+            self.assertFalse(is_prev, ref)
+        # Monday after that Friday is already a new week -> carried over
+        _, dt, is_prev = select_latest_krx_listing_batch(items, date(2026, 12, 7))
+        self.assertTrue(is_prev)
+
+    def test_run_tracker_keeps_last_krx_batch_when_fetch_finds_none(self):
+        kst = timezone(timedelta(hours=9))
+        today = datetime.now(kst).strftime("%Y-%m-%d")
+        fresh_isin = {
+            "id": "tg:1", "stage": "ISIN_ISSUED", "date": today, "product_name": "KODEX 예시ETF",
+            "title": "표준코드 발급", "summary": "", "isin": "KR7000000001", "issuer": "삼성자산운용",
+            "is_amended": False, "source": "Telegram @NewETFKR", "url": "https://t.me/NewETFKR",
+        }
+        previous = {
+            "schema_version": "2.0.0", "is_sample": False, "window_days": 7,
+            "generated_at_kst": "2026-11-28T09:00:00+09:00",
+            "counts": {"ISIN_ISSUED": 0, "DART_FILING": 0, "KRX_LISTING": 1, "total": 1},
+            "stages": {
+                "ISIN_ISSUED": [], "DART_FILING": [],
+                "KRX_LISTING": [{
+                    "id": "krx_press:1", "stage": "KRX_LISTING", "date": "2026-11-27",
+                    "product_name": "TIGER 미국AI소프트웨어TOP10", "title": "KRX 신규상장", "summary": "",
+                    "isin": "", "issuer": "미래에셋자산운용", "is_amended": False,
+                    "source": "KRX 보도자료", "url": "https://open.krx.co.kr/",
+                }],
+            },
+            "items": [],
+        }
+        with tempfile.TemporaryDirectory() as td:
+            out_path = Path(td) / "new_listings.json"
+            out_path.write_text(json.dumps(previous, ensure_ascii=False), encoding="utf-8")
+            with patch("fetch_new_listings.fetch_krx_press_etf_listings", return_value=[]), \
+                 patch("fetch_new_listings.fetch_dart_etf_filings", return_value=[]), \
+                 patch("fetch_new_listings.fetch_telegram_newetfkr", return_value=[fresh_isin]):
+                out = run_tracker(out_path)
+            written = json.loads(out_path.read_text(encoding="utf-8"))
+
+        self.assertEqual(out["counts"]["KRX_LISTING"], 1)
+        self.assertEqual(out["stages"]["KRX_LISTING"][0]["product_name"], "TIGER 미국AI소프트웨어TOP10")
+        ts = out["section_timestamps"]["KRX_LISTING"]
+        self.assertTrue(ts["is_prev_week_carryover"])
+        self.assertIn("지난 금요일(11/27)", ts["label"])
+        self.assertTrue(str(ts["carryover_source"]).startswith("previous_file"))
+        self.assertEqual(out["counts"]["total"], 2)
+        self.assertEqual(out["schema_version"], "2.1.0")
+        # The file on disk is the new payload, not the old one
+        self.assertEqual(written["schema_version"], "2.1.0")
+
+    def test_daily_section_timestamps_follow_actual_state(self):
+        now = datetime(2026, 12, 2, 18, 20, tzinfo=timezone(timedelta(hours=9)))
+        final = build_section_timestamps(now, "20261202", {"available": True}, "FINAL_1815")
+        self.assertEqual(final["retail_flow"]["as_of_date"], "2026-12-02")
+        self.assertEqual(final["retail_flow"]["status_label"], "18:15 KRX 확정")
+        self.assertIn("종가", final["returns"]["basis_label"])
+
+        partial = build_section_timestamps(now, "20261202", {"available": True}, "PROVISIONAL_1540_ESTIMATED")
+        self.assertIn("추정", partial["retail_flow"]["status_label"])
+        self.assertTrue(partial["retail_flow"]["status_label"].startswith("15:40"))
+
+        stale = build_section_timestamps(
+            now, "20261202", {"available": True, "stale": True, "carried_from_as_of": "2026-12-01"}, "RETAIL_PENDING"
+        )
+        self.assertEqual(stale["retail_flow"]["as_of_date"], "2026-12-01")
+        self.assertIn("전일", stale["retail_flow"]["status_label"])
+
+        unavailable = retail_status_label({"available": False}, "RETAIL_UNAVAILABLE")
+        self.assertIn("미제공", unavailable)
 
 
 if __name__ == "__main__":

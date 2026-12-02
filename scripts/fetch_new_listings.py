@@ -238,6 +238,60 @@ def atomic_write_json(path: Path, payload: Dict[str, Any]) -> None:
     os.replace(tmp, path)
 
 
+def _week_monday(d: date) -> date:
+    return d - timedelta(days=d.weekday())
+
+
+def select_latest_krx_listing_batch(
+    all_items: List[Dict[str, Any]], ref_date: date, max_lookback_days: int = 21
+) -> tuple[List[Dict[str, Any]], str, bool]:
+    """
+    Stage 3 (KRX Friday new-listing press release) is published once a week, so on
+    Mon-Thu this week's batch does not exist yet. Pick the most recent batch within
+    `max_lookback_days` and flag it when it belongs to an earlier week.
+
+    Returns (items, latest_date_str, is_previous_week).
+    """
+    krx_all = [
+        x for x in all_items
+        if x.get("stage") == "KRX_LISTING"
+        and is_within_recent_days(x.get("date", ""), ref_date, days=max_lookback_days)
+    ]
+    if not krx_all:
+        return [], "", False
+    latest_dt = max(x.get("date", "") for x in krx_all)
+    latest_batch = sorted(
+        (x for x in krx_all if x.get("date", "") == latest_dt),
+        key=lambda x: str(x.get("product_name", "")),
+    )
+    try:
+        latest_date = datetime.strptime(latest_dt[:10], "%Y-%m-%d").date()
+    except ValueError:
+        return latest_batch, latest_dt, False
+    return latest_batch, latest_dt, _week_monday(latest_date) < _week_monday(ref_date)
+
+
+def _max_item_date(items: List[Dict[str, Any]]) -> str:
+    return max((str(x.get("date", "")) for x in items), default="")
+
+
+def _month_day(date_str: str) -> str:
+    try:
+        d = datetime.strptime(date_str[:10], "%Y-%m-%d").date()
+        return f"{d.month}/{d.day}"
+    except ValueError:
+        return date_str[:10]
+
+
+def _read_previous(output_path: Path) -> Dict[str, Any]:
+    try:
+        if output_path.exists():
+            return json.loads(output_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        logger.warning("Previous %s is unreadable; starting from this run only", output_path)
+    return {}
+
+
 def run_tracker(output_path: Path, recent_days: int = 7) -> Dict[str, Any]:
     now_kst = datetime.now(KST)
     ref_date = now_kst.date()
@@ -246,28 +300,71 @@ def run_tracker(output_path: Path, recent_days: int = 7) -> Dict[str, Any]:
         + fetch_dart_etf_filings(days=max(recent_days, 14))
         + fetch_telegram_newetfkr(limit=80)
     )
-    if not combined and output_path.exists():
-        return json.loads(output_path.read_text(encoding="utf-8"))
+    previous = _read_previous(output_path)
+    if not combined and previous:
+        return previous
 
     recent = [x for x in combined if is_within_recent_days(x.get("date", ""), ref_date, days=recent_days)]
+    krx_batch, krx_latest_dt, krx_is_prev = select_latest_krx_listing_batch(
+        combined, ref_date, max_lookback_days=21
+    )
+    krx_carryover_source = "fetched"
+    if not krx_batch:
+        # Nothing found this run: keep the last published Friday batch instead of blanking Stage 3.
+        prev_krx = list(((previous.get("stages") or {}).get("KRX_LISTING") or []))
+        if prev_krx:
+            krx_batch = prev_krx
+            krx_latest_dt = _max_item_date(prev_krx)
+            krx_is_prev = True
+            krx_carryover_source = f"previous_file:{previous.get('generated_at_kst', '-')}"
+
     stages = {
         "ISIN_ISSUED": [x for x in recent if x["stage"] == "ISIN_ISSUED"],
         "DART_FILING": [x for x in recent if x["stage"] == "DART_FILING"],
-        "KRX_LISTING": [x for x in recent if x["stage"] == "KRX_LISTING"],
+        "KRX_LISTING": krx_batch,
     }
+    all_displayed = stages["ISIN_ISSUED"] + stages["DART_FILING"] + stages["KRX_LISTING"]
+
+    if not krx_batch:
+        krx_label = f"최근 {max(7, recent_days)}일 내 발표 없음"
+    elif krx_is_prev:
+        krx_label = f"지난 금요일({_month_day(krx_latest_dt)}) 발표 유지"
+    else:
+        krx_label = "금주 금요일 발표"
+    now_hm = now_kst.strftime("%Y-%m-%d %H:%M KST")
+
     payload = {
-        "schema_version": "2.0.0",
+        "schema_version": "2.1.0",
         "is_sample": False,
         "window_days": recent_days,
         "generated_at_kst": now_kst.isoformat(timespec="seconds"),
+        "section_timestamps": {
+            "ISIN_ISSUED": {
+                "as_of": _max_item_date(stages["ISIN_ISSUED"]) or ref_date.isoformat(),
+                "checked_at_kst": now_hm,
+                "label": f"최근 {recent_days}일 기준",
+            },
+            "DART_FILING": {
+                "as_of": _max_item_date(stages["DART_FILING"]) or ref_date.isoformat(),
+                "checked_at_kst": now_hm,
+                "label": f"최근 {recent_days}일 · 정정최신본",
+            },
+            "KRX_LISTING": {
+                "as_of": krx_latest_dt or ref_date.isoformat(),
+                "checked_at_kst": now_hm,
+                "is_prev_week_carryover": krx_is_prev,
+                "carryover_source": krx_carryover_source,
+                "label": krx_label,
+            },
+        },
         "counts": {
             "ISIN_ISSUED": len(stages["ISIN_ISSUED"]),
             "DART_FILING": len(stages["DART_FILING"]),
             "KRX_LISTING": len(stages["KRX_LISTING"]),
-            "total": len(recent),
+            "total": len(all_displayed),
         },
         "stages": stages,
-        "items": recent,
+        "items": all_displayed,
     }
     atomic_write_json(output_path, payload)
     return payload
