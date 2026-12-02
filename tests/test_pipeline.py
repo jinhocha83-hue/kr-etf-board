@@ -337,6 +337,113 @@ class TestETFBoardV2(unittest.TestCase):
             KRXClient.parse_naver_trend_for_date(rows, "20261128", 20000, "360750", "x")
         )
 
+    def test_naver_retail_batch_defaults_are_throttle_friendly(self):
+        """784-item bursts were being refused, so the default lane is slower."""
+        import inspect
+
+        sig = inspect.signature(KRXClient.fetch_etf_retail_flow_batch_naver)
+        self.assertEqual(sig.parameters["max_workers"].default, 3)
+        pace = sig.parameters["min_interval"].default
+        self.assertGreaterEqual(pace, 0.04)
+        self.assertLessEqual(pace + sig.parameters["jitter"].default, 0.12)
+
+    def test_request_pacer_spaces_requests(self):
+        from krx_client import RequestPacer
+
+        clock = {"t": 0.0}
+        slept: list = []
+
+        def fake_sleep(sec):
+            slept.append(round(sec, 3))
+            clock["t"] += sec
+
+        pacer = RequestPacer(0.05, 0.0, clock=lambda: clock["t"], sleep=fake_sleep)
+        pacer.wait()          # first slot is free
+        pacer.wait()          # waits one interval
+        pacer.wait()          # waits another
+        self.assertEqual(slept, [0.05, 0.05])
+
+    def test_naver_batch_paces_then_retries_failures_once(self):
+        """A refused batch is retried single-file instead of staying at 0 rows."""
+        class Resp:
+            def __init__(self, status, payload=None):
+                self.status_code = status
+                self._payload = payload or []
+
+            def json(self):
+                return self._payload
+
+        calls = {"n": 0}
+
+        class Session:
+            def get(self, url, **kwargs):
+                calls["n"] += 1
+                if calls["n"] <= 2:  # whole first pass is throttled
+                    return Resp(429)
+                return Resp(200, [{"bizdate": "20261202", "individualPureBuyQuant": "+1,000",
+                                   "closePrice": "20,000"}])
+
+        client = KRXClient(KRXCredentials())
+        items = [{"ticker": "360750", "name": "TIGER 미국S&P500", "close": 20000},
+                 {"ticker": "069500", "name": "KODEX 200", "close": 20000}]
+        with patch.object(KRXClient, "_thread_session", lambda self: Session()):
+            res = client.fetch_etf_retail_flow_batch_naver(
+                "20261202", items, min_interval=0.01, jitter=0.0, cooldown_sec=0
+            )
+        self.assertEqual(res["stats"]["requested"], 2)
+        self.assertEqual(res["stats"]["succeeded"], 2)
+        self.assertEqual(res["stats"]["failed"], 0)
+        self.assertEqual(res["stats"]["retried"], 2)
+        self.assertEqual([r["ticker"] for r in res["rows"]], ["069500", "360750"])
+
+    def test_naver_batch_calm_retry_aborts_on_a_hard_block(self):
+        class Resp:
+            status_code = 429
+
+            def json(self):
+                return []
+
+        calls = {"n": 0}
+
+        class Session:
+            def get(self, url, **kwargs):
+                calls["n"] += 1
+                return Resp()
+
+        client = KRXClient(KRXCredentials())
+        items = [{"ticker": f"{i:06d}", "name": "x", "close": 10000} for i in range(10)]
+        with patch.object(KRXClient, "_thread_session", lambda self: Session()):
+            res = client.fetch_etf_retail_flow_batch_naver(
+                "20261202", items, min_interval=0.01, jitter=0.0, cooldown_sec=0
+            )
+        self.assertEqual(res["stats"]["succeeded"], 0)
+        self.assertEqual(res["stats"]["failed"], 10)
+        # 10 first-pass calls + at most 6 retry calls before the block is called off
+        self.assertLessEqual(calls["n"], 16)
+        self.assertTrue(res["stats"].get("retry_aborted"))
+
+    def test_retail_rows_carry_fluct_rate(self):
+        flows = [
+            {"ticker": "069500", "name": "KODEX 200", "buy_value": 300, "sell_value": 100,
+             "net_value": 200, "net_volume": 10, "flow_source": "krx_mdcstat04901"},
+            {"ticker": "360750", "name": "TIGER 미국S&P500", "buy_value": 100, "sell_value": 500,
+             "net_value": -400, "net_volume": -20, "flow_source": "krx_mdcstat04901"},
+        ]
+        prices = {
+            "069500": {"name": "KODEX 200", "change_pct": 2.46, "value": 100, "aum": 100},
+            "360750": {"name": "TIGER 미국S&P500", "value": 90, "aum": 80},
+        }
+        res = build_retail_flow_rankings(flows, prices, top_n=20)
+        self.assertEqual(res["top_buy"][0]["fluct_rate"], 2.46)
+        self.assertEqual(res["top_sell"][0]["fluct_rate"], None)
+
+        block = build_retail_period_block(
+            flows, prices, "당일", "20261202", "20261202", None,
+            {"official": 2, "estimated": 0, "universe": 2},
+        )
+        self.assertEqual(block["top_buy"][0]["fluct_rate"], 2.46)
+        self.assertIsNone(block["top_sell"][0]["fluct_rate"])
+
     def test_estimated_rows_are_tagged_and_not_gated(self):
         flows = [
             {"ticker": "069500", "name": "KODEX 200", "buy_value": 300, "sell_value": 100,

@@ -144,6 +144,40 @@ class KRXCredentials:
         )
 
 
+class RequestPacer:
+    """Thread-safe minimum spacing between requests to one endpoint family.
+
+    KRX uses the client-wide `_throttle`; Naver needs its own slower lane so a
+    large fallback batch (hundreds of 784-item calls) never looks like a burst.
+    """
+
+    def __init__(
+        self,
+        min_interval: float,
+        jitter: float = 0.0,
+        clock=time.monotonic,
+        sleep=time.sleep,
+    ):
+        self.min_interval = max(0.0, float(min_interval))
+        self.jitter = max(0.0, float(jitter))
+        self._clock = clock
+        self._sleep = sleep
+        self._lock = threading.Lock()
+        self._next_slot = 0.0
+
+    def wait(self) -> float:
+        """Sleep until this lane's next free slot; return the seconds slept."""
+        with self._lock:
+            now = self._clock()
+            slot = max(self._next_slot, now)
+            gap = self.min_interval + (random.uniform(0.0, self.jitter) if self.jitter else 0.0)
+            self._next_slot = slot + gap
+            delay = slot - now
+        if delay > 0:
+            self._sleep(delay)
+        return delay
+
+
 class KRXClient:
     def __init__(
         self,
@@ -860,12 +894,21 @@ class KRXClient:
         self,
         yyyymmdd: str,
         items: List[Dict[str, Any]],
-        max_workers: int = 6,
+        max_workers: int = 3,
+        min_interval: float = 0.05,
+        jitter: float = 0.03,
+        cooldown_sec: float = 12.0,
     ) -> Dict[str, Any]:
         """Fill ETFs whose MDCSTAT04901 was rejected with Naver Finance investor trend.
 
         `items` entries: {"ticker", "name", "close"}. Rows returned carry
         flow_source="naver_estimated_close_x_qty" (estimate, not exchange data).
+
+        Naver throttles a runner IP when hundreds of calls arrive in a burst
+        (run 46828993053: 0/784 with 6 workers, while a 180-item pass succeeded).
+        The batch therefore runs on its own slow lane (3 workers, 0.05s+ pacing)
+        and retries whatever failed once, single-file, after a short cooldown —
+        aborted early if Naver keeps refusing, so a hard block stays cheap.
         """
         started = time.time()
         stats: Dict[str, Any] = {
@@ -874,17 +917,21 @@ class KRXClient:
             "failed": 0,
             "elapsed_sec": 0.0,
             "errors": [],
+            "workers": max_workers,
+            "min_interval": min_interval,
         }
         if not items:
             return {"rows": [], "stats": stats}
 
         rows: List[Dict[str, Any]] = []
         errors: List[str] = []
+        state = {"aborted": False}
 
-        def fetch_one(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        def fetch_one(item: Dict[str, Any], pacer: "RequestPacer") -> Optional[Dict[str, Any]]:
             ticker = str(item.get("ticker") or "").strip()
             if not ticker:
                 return None
+            pacer.wait()
             self._throttle()
             resp = self._thread_session().get(
                 NAVER_TREND_URL.format(ticker=ticker),
@@ -905,29 +952,86 @@ class KRXClient:
                 trend_rows, yyyymmdd, int(item.get("close") or 0), ticker, item.get("name") or ""
             )
 
-        with ThreadPoolExecutor(max_workers=max_workers) as pool:
-            futures = {pool.submit(fetch_one, it): it for it in items}
-            for fut in as_completed(futures):
-                item = futures[fut]
-                try:
-                    rec = fut.result()
-                except Exception as exc:  # network / JSON / request errors
-                    errors.append(f"{item.get('ticker')}: {exc}"[:160])
-                    stats["failed"] += 1
-                    continue
-                if rec is None:
-                    stats["failed"] += 1
-                    continue
-                rows.append(rec)
+        def run_pass(
+            batch: List[Dict[str, Any]],
+            workers: int,
+            pacer: "RequestPacer",
+            abort_after_consecutive: int = 0,
+        ) -> List[Dict[str, Any]]:
+            failed_items: List[Dict[str, Any]] = []
+            if not batch:
+                return failed_items
+
+            if workers <= 1 and abort_after_consecutive:
+                # Single-file calm pass: stop as soon as the block is clearly still on.
+                streak = 0
+                for idx, it in enumerate(batch):
+                    try:
+                        rec = fetch_one(it, pacer)
+                    except Exception as exc:  # network / JSON / request errors
+                        errors.append(f"{it.get('ticker')}: {exc}"[:160])
+                        rec = None
+                    if rec is None:
+                        failed_items.append(it)
+                        streak += 1
+                        if streak >= abort_after_consecutive:
+                            failed_items.extend(batch[idx + 1:])
+                            state["aborted"] = True
+                            errors.append(
+                                f"calm retry stopped after {streak} consecutive failures"
+                            )
+                            break
+                        continue
+                    streak = 0
+                    rows.append(rec)
+                return failed_items
+
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                futures = {pool.submit(fetch_one, it, pacer): it for it in batch}
+                for fut in as_completed(futures):
+                    item = futures[fut]
+                    try:
+                        rec = fut.result()
+                    except Exception as exc:  # network / JSON / request errors
+                        errors.append(f"{item.get('ticker')}: {exc}"[:160])
+                        failed_items.append(item)
+                        continue
+                    if rec is None:
+                        failed_items.append(item)
+                        continue
+                    rows.append(rec)
+            return failed_items
+
+        failed = run_pass(items, max_workers, RequestPacer(min_interval, jitter))
+        stats["failed"] = len(failed)
+
+        if failed:
+            blocked = len(failed) == len(items)
+            logger.warning(
+                "Naver retail fallback: %d/%d failed — calm retry in %.0fs (1 worker)",
+                len(failed), len(items), cooldown_sec if blocked else min(cooldown_sec, 4.0),
+            )
+            time.sleep(cooldown_sec if blocked else min(cooldown_sec, 4.0))
+            still_failed = run_pass(
+                failed,
+                1,
+                RequestPacer(max(0.08, min_interval * 2), jitter),
+                abort_after_consecutive=6,
+            )
+            stats["retried"] = len(failed)
+            stats["failed"] = len(still_failed)
+            failed = still_failed
 
         stats["succeeded"] = len(rows)
         stats["errors"] = errors[:12]
         stats["error_count"] = len(errors)
+        if state["aborted"]:
+            stats["retry_aborted"] = True
         stats["elapsed_sec"] = round(time.time() - started, 1)
         rows.sort(key=lambda r: r["ticker"])
         logger.info(
-            "Naver retail fallback: %d/%d succeeded in %.1fs",
-            stats["succeeded"], stats["requested"], stats["elapsed_sec"],
+            "Naver retail fallback: %d/%d succeeded in %.1fs (%d workers, %.2fs pace)",
+            stats["succeeded"], stats["requested"], stats["elapsed_sec"], max_workers, min_interval,
         )
         return {"rows": rows, "stats": stats}
 

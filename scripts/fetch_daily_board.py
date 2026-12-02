@@ -259,6 +259,7 @@ def build_retail_flow_rankings(
             "net_volume": row["net_volume"],
             "flow_source": flow_source,
             "change_pct": p.get("change_pct"),
+            "fluct_rate": p.get("change_pct"),
             "trade_value_eok": round((p.get("value", 0)) / 1e8, 2),
             "aum_eok": round((p.get("aum", 0)) / 1e8, 1),
             "is_leveraged_inverse": is_leveraged_or_inverse(name),
@@ -483,6 +484,7 @@ def build_retail_period_block(
             "net_volume": int(row.get("net_volume") or 0),
             "flow_source": source,
             "change_pct": p.get("change_pct"),
+            "fluct_rate": p.get("change_pct"),
             "trade_value_eok": round((p.get("value", 0) or 0) / 1e8, 2),
             "aum_eok": round((p.get("aum", 0) or 0) / 1e8, 1),
             "is_leveraged_inverse": is_leveraged_or_inverse(name),
@@ -755,7 +757,9 @@ def collect_retail_flow(
 
     covered = {r["ticker"] for r in official_rows}
     gap_items = [it for it in items if it["ticker"] not in covered]
-    naver = client.fetch_etf_retail_flow_batch_naver(as_of_yyyymmdd, gap_items, max_workers=6)
+    naver = client.fetch_etf_retail_flow_batch_naver(
+        as_of_yyyymmdd, gap_items, max_workers=3, min_interval=0.05
+    )
     estimated_rows: List[Dict[str, Any]] = naver["rows"]
 
     rows = official_rows + estimated_rows
@@ -768,6 +772,8 @@ def collect_retail_flow(
         "krx_succeeded": len(official_rows),
         "naver_requested": len(gap_items),
         "naver_succeeded": len(estimated_rows),
+        "naver_workers": naver["stats"].get("workers"),
+        "naver_error_samples": (naver["stats"].get("errors") or [])[:5],
         "official_row_count": len(official_rows),
         "estimated_row_count": len(estimated_rows),
         "covered": len(rows),
