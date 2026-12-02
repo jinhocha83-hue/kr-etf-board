@@ -2,24 +2,24 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-02T15:13:57+09:00",
+  "generated_at_kst": "2026-12-02T19:02:56+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
       "as_of": "2026-12-01",
-      "checked_at_kst": "2026-12-02 15:13 KST",
+      "checked_at_kst": "2026-12-02 19:02 KST",
       "label": "최근 7일 기준"
     },
     "DART_FILING": {
       "as_of": "2026-12-02",
-      "checked_at_kst": "2026-12-02 15:13 KST",
+      "checked_at_kst": "2026-12-02 19:02 KST",
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
       "as_of": "2026-11-27",
-      "checked_at_kst": "2026-12-02 15:48 KST",
+      "checked_at_kst": "2026-12-02 19:02 KST",
       "is_prev_week_carryover": true,
-      "carryover_source": "krx_press_browser",
-      "label": "금요일 KRX 보도자료 반영 (11/27 공지)"
+      "carryover_source": "previous_file:2026-12-02T15:13:57+09:00",
+      "label": "지난 금요일(11/27) 발표 유지"
     }
   },
   "counts": {
@@ -283,6 +283,45 @@
       "is_amended": false,
       "source": "Telegram @NewETFKR",
       "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000168"
+    },
+    {
+      "id": "krx:261116055:1",
+      "stage": "KRX_LISTING",
+      "date": "2026-11-27",
+      "product_name": "IBK K-AI반도체코어테크TOP3채권혼합50",
+      "title": "[신규상장 공지] IBK K-AI반도체코어테크TOP3채권혼합50 (상장 2026-12-01)",
+      "summary": "IBK자산운용 · FnGuide K-AI 반도체코어테크 TOP3 채권혼합 지수 · 총보수 0.18% (반도체 시총 상위 3종목 + 국고통안채 5:5)",
+      "isin": "",
+      "issuer": "IBK자산운용",
+      "is_amended": false,
+      "source": "KRX 보도자료",
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116055"
+    },
+    {
+      "id": "krx:261116055:2",
+      "stage": "KRX_LISTING",
+      "date": "2026-11-27",
+      "product_name": "ACE 미국AI TOP6 Plus",
+      "title": "[신규상장 공지] ACE 미국AI TOP6 Plus (상장 2026-12-01)",
+      "summary": "한국투자신탁운용 · Akros U.S. AI TOP6 Plus 지수 · 총보수 0.450% (미국 AI모델 6개사 + AI인프라 4개사 패시브)",
+      "isin": "",
+      "issuer": "한국투자신탁운용",
+      "is_amended": false,
+      "source": "KRX 보도자료",
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116055"
+    },
+    {
+      "id": "krx:261116055:3",
+      "stage": "KRX_LISTING",
+      "date": "2026-11-27",
+      "product_name": "TIGER 미국3개지수액티브",
+      "title": "[신규상장 공지] TIGER 미국3개지수액티브 (상장 2026-12-01)",
+      "summary": "미래에셋자산운용 · S&P 500 비교지수 · 총보수 0.03% (S&P500·나스닥100·다우존스 배당100 재간접 액티브)",
+      "isin": "",
+      "issuer": "미래에셋자산운용",
+      "is_amended": false,
+      "source": "KRX 보도자료",
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116055"
     }
   ]
 }
