@@ -1,7 +1,7 @@
 {
   "schema_version": "2.1.0",
   "is_sample": false,
-  "generated_at_kst": "2026-12-02T14:21:45+09:00",
+  "generated_at_kst": "2026-12-02T14:22:53+09:00",
   "as_of_date": "2026-12-01",
   "data_status": "RETAIL_UNAVAILABLE",
   "total_etf_count": 1194,
@@ -220,7 +220,7 @@
       "errors": [
         "MDCSTAT04901 probe returned no rows for every tested payload ({'plan': 'minimal_single_isin', 'code': 'KR7451060008', 'rows': False}, {'plan': 'full_single_isin', 'code': 'KR7451060008', 'rows': False}, {'plan': 'minimal_range_isin', 'code': 'KR7451060008', 'rows': False}, {'plan': 'minimal_single_ticker', 'code': '451060', 'rows': False}, {'plan': 'minimal_si)"
       ],
-      "elapsed_sec": 1.9,
+      "elapsed_sec": 2.0,
       "probe": {
         "tried": [
           {
@@ -263,7 +263,15 @@
             "code": "0184E0",
             "rows": false
           }
-        ]
+        ],
+        "raw": {
+          "raw_keys": [
+            "output",
+            "CURRENT_DATETIME"
+          ],
+          "raw_rows": 13,
+          "raw_sample": "{\"output\": [{\"CONV_OBJ_TP_CD\": \"\", \"INVST_TP_NM\": \"금융투자\", \"ASK_TRDVOL\": \"63,502\", \"BID_TRDVOL\": \"121,248\", \"NETBID_TRDVOL\": \"57,746\", \"ASK_TRDVAL\": \"1,671,151,415\", \"BID_TRDVAL\": \"3,217,213,125\", \"NETBID_TRDVAL\": \"1,546,061,710\"}, {\"CONV_OBJ_TP_CD\": \"\", \"INVST_TP_NM\": \"보험\", \"ASK_TRDVOL\": \"4,250\", \"BID_TRDVOL\": \"0\", \"NETBID_TRDVOL\": \"-4,250\", \"ASK_TRDVAL\": \"112,712,920\", \"BID_TRDVAL\": \"0\", \"NETBID_"
+        }
       },
       "probe_failed": true,
       "error_count": 1,
