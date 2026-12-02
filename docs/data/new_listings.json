@@ -1,8 +1,27 @@
 {
-  "schema_version": "2.0.0",
+  "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-02T13:39:22+09:00",
+  "generated_at_kst": "2026-12-02T15:13:57+09:00",
+  "section_timestamps": {
+    "ISIN_ISSUED": {
+      "as_of": "2026-12-01",
+      "checked_at_kst": "2026-12-02 15:13 KST",
+      "label": "최근 7일 기준"
+    },
+    "DART_FILING": {
+      "as_of": "2026-12-02",
+      "checked_at_kst": "2026-12-02 15:13 KST",
+      "label": "최근 7일 · 정정최신본"
+    },
+    "KRX_LISTING": {
+      "as_of": "2026-12-02",
+      "checked_at_kst": "2026-12-02 15:13 KST",
+      "is_prev_week_carryover": false,
+      "carryover_source": "fetched",
+      "label": "최근 7일 내 발표 없음"
+    }
+  },
   "counts": {
     "ISIN_ISSUED": 4,
     "DART_FILING": 4,
@@ -122,32 +141,6 @@
   },
   "items": [
     {
-      "id": "tg:NewETFKR/624",
-      "stage": "DART_FILING",
-      "date": "2026-12-02",
-      "product_name": "신한SOL마이크론커버드콜채권혼합증권상장지수투자신탁",
-      "title": "[DART 일괄신고서] 신한SOL마이크론커버드콜채권혼합증권상장지수투자신탁",
-      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000596",
-      "isin": "",
-      "issuer": "신한자산운용",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000596"
-    },
-    {
-      "id": "tg:NewETFKR/623",
-      "stage": "DART_FILING",
-      "date": "2026-12-01",
-      "product_name": "키움KIWOOM미국반도체TOP10커버드콜증권상장지수투자신탁",
-      "title": "[DART 일괄신고서] 키움KIWOOM미국반도체TOP10커버드콜증권상장지수투자신탁",
-      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000812",
-      "isin": "",
-      "issuer": "키움투자자산운용",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000812"
-    },
-    {
       "id": "tg:NewETFKR/622",
       "stage": "ISIN_ISSUED",
       "date": "2026-12-01",
@@ -187,6 +180,45 @@
       "url": "https://t.me/NewETFKR/620"
     },
     {
+      "id": "tg:NewETFKR/617",
+      "stage": "ISIN_ISSUED",
+      "date": "2026-11-25",
+      "product_name": "SOL 미국AI광통신TOP2플러스증권상장지수투자신탁",
+      "title": "[표준코드 발급] 신한 SOL 미국AI광통신TOP2플러스증권상장지수투자신탁[주식]",
+      "summary": "",
+      "isin": "",
+      "issuer": "신한자산운용",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://t.me/NewETFKR/617"
+    },
+    {
+      "id": "tg:NewETFKR/624",
+      "stage": "DART_FILING",
+      "date": "2026-12-02",
+      "product_name": "신한SOL마이크론커버드콜채권혼합증권상장지수투자신탁",
+      "title": "[DART 일괄신고서] 신한SOL마이크론커버드콜채권혼합증권상장지수투자신탁",
+      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000596",
+      "isin": "",
+      "issuer": "신한자산운용",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000596"
+    },
+    {
+      "id": "tg:NewETFKR/623",
+      "stage": "DART_FILING",
+      "date": "2026-12-01",
+      "product_name": "키움KIWOOM미국반도체TOP10커버드콜증권상장지수투자신탁",
+      "title": "[DART 일괄신고서] 키움KIWOOM미국반도체TOP10커버드콜증권상장지수투자신탁",
+      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000812",
+      "isin": "",
+      "issuer": "키움투자자산운용",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000812"
+    },
+    {
       "id": "tg:NewETFKR/619",
       "stage": "DART_FILING",
       "date": "2026-11-25",
@@ -211,19 +243,6 @@
       "is_amended": false,
       "source": "Telegram @NewETFKR",
       "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000168"
-    },
-    {
-      "id": "tg:NewETFKR/617",
-      "stage": "ISIN_ISSUED",
-      "date": "2026-11-25",
-      "product_name": "SOL 미국AI광통신TOP2플러스증권상장지수투자신탁",
-      "title": "[표준코드 발급] 신한 SOL 미국AI광통신TOP2플러스증권상장지수투자신탁[주식]",
-      "summary": "",
-      "isin": "",
-      "issuer": "신한자산운용",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://t.me/NewETFKR/617"
     }
   ]
 }
