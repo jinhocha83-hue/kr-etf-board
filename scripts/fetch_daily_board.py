@@ -635,14 +635,10 @@ def collect_retail_periods(
     return periods
 
 
-def collect_retail_flow(
-    client: KRXClient,
-    as_of_yyyymmdd: str,
-    price_map: Dict[str, Dict[str, Any]],
-    basic_info: Dict[str, Dict[str, Any]],
-    now_kst: datetime,
-) -> Dict[str, Any]:
-    """Build the retail block from KRX (official) plus a tagged Naver estimate for gaps."""
+def build_retail_universe(
+    price_map: Dict[str, Dict[str, Any]], basic_info: Dict[str, Dict[str, Any]]
+) -> tuple[List[Dict[str, Any]], int]:
+    """ETFs that traded on the reference day, with the ISIN MDCSTAT04901 needs."""
     items: List[Dict[str, Any]] = []
     missing_isin = 0
     for ticker, row in price_map.items():
@@ -660,6 +656,18 @@ def collect_retail_flow(
             "close": row.get("close", 0),
             "aum": row.get("aum", 0) or 0,
         })
+    return items, missing_isin
+
+
+def collect_retail_flow(
+    client: KRXClient,
+    as_of_yyyymmdd: str,
+    price_map: Dict[str, Dict[str, Any]],
+    basic_info: Dict[str, Dict[str, Any]],
+    now_kst: datetime,
+) -> Dict[str, Any]:
+    """Build the retail block from KRX (official) plus a tagged Naver estimate for gaps."""
+    items, missing_isin = build_retail_universe(price_map, basic_info)
     logger.info(
         "Retail universe: %d ETFs traded today (of %d listed), %d without ISIN",
         len(items), len(price_map), missing_isin,
@@ -958,6 +966,24 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
                 logger.warning(
                     "Carried over previous retail block from %s (marked stale)", previous.get("carried_from_as_of")
                 )
+                # 기간별 수급은 과거 구간이라 당일 집계가 늦어도 만들 수 있다.
+                # 이월된 기준일(마지막 공표 거래일)까지로 기간 블록을 붙인다.
+                carried_iso = previous.get("carried_from_as_of")
+                if carried_iso:
+                    try:
+                        carried_yyyymmdd = carried_iso.replace("-", "")
+                        universe_items, _ = build_retail_universe(price_map, basic_info)
+                        ordered_universe = sorted(universe_items, key=lambda x: -(x.get("trade_value") or 0))
+                        retail_flow["periods"] = collect_retail_periods(
+                            client,
+                            carried_yyyymmdd,
+                            datetime.strptime(carried_iso, "%Y-%m-%d").date(),
+                            ordered_universe,
+                            price_map,
+                            retail_flow,
+                        )
+                    except Exception as exc:
+                        logger.warning("Retail period blocks (carried day) skipped: %s", exc)
 
     if retail_flow.get("available") and not retail_flow.get("stale"):
         data_status = "FINAL_1815" if now_kst.hour >= 18 else "PROVISIONAL_1540"

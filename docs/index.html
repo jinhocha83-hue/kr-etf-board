@@ -777,12 +777,21 @@
     function renderMarketSummary() {
       const dailyRf = state.daily.retail_flow || {};
       const periodBlock = (dailyRf.periods || {})[state.retailPeriod];
+      const periodMissing = state.retailPeriod !== '1D' && !periodBlock;
       const isPeriodView = state.retailPeriod !== '1D' && !!periodBlock;
       const rf = isPeriodView ? periodBlock : dailyRf;
       const ms = rf.market_summary || {};
       const el = document.getElementById('marketRetailTotal');
       const sub = document.getElementById('marketRetailSub');
       const tradeEl = document.getElementById('marketTradeTotal');
+      if (periodMissing) {
+        el.textContent = '—';
+        el.className = 'text-2xl font-extrabold tabular-nums text-slate-400';
+        sub.textContent = (RETAIL_PERIOD_LABELS[state.retailPeriod] || '해당 기간') + ' 누적 수급은 다음 갱신부터 표시됩니다.';
+        document.getElementById('marketBreadth').textContent = '—';
+        tradeEl.textContent = '—';
+        return;
+      }
       tradeEl.textContent = ms.total_etf_trade_value_eok === undefined
         ? '—'
         : fmtEok(ms.total_etf_trade_value_eok, false) + '억원';
@@ -825,6 +834,8 @@
       document.getElementById('section-returns').classList.toggle('hidden', state.viewMode === 'retail');
     }
 
+    const RETAIL_PERIOD_LABELS = { '1D': '당일', '1W': '1주일', '1M': '한달', '1Y': '1년', 'YTD': 'YTD' };
+
     function renderRetailTables() {
       document.querySelectorAll('.retail-period-pill').forEach(btn => {
         const active = btn.dataset.retailPeriod === state.retailPeriod;
@@ -833,7 +844,7 @@
       });
       const dailyRf = state.daily.retail_flow || {};
       const periodBlock = (dailyRf.periods || {})[state.retailPeriod];
-      if (state.retailPeriod !== '1D' && !periodBlock) state.retailPeriod = '1D';
+      const periodMissing = state.retailPeriod !== '1D' && !periodBlock;
       const isPeriodView = state.retailPeriod !== '1D' && !!periodBlock;
       const rf = isPeriodView ? periodBlock : dailyRf;      const rawBuys = state.excludeLev && rf.core_1x_top_buy ? rf.core_1x_top_buy : (rf.top_buy || []);
       const rawSells = state.excludeLev && rf.core_1x_top_sell ? rf.core_1x_top_sell : (rf.top_sell || []);
@@ -843,15 +854,17 @@
         if (q && !`${r.name} ${r.ticker}`.toLowerCase().includes(q)) return false;
         return true;
       };
-      const buys = rawBuys.filter(filterFn);
-      const sells = rawSells.filter(filterFn);
+      const buys = periodMissing ? [] : rawBuys.filter(filterFn);
+      const sells = periodMissing ? [] : rawSells.filter(filterFn);
 
       const paint = (tbodyId, rows, isBuy) => {
         const tbody = document.getElementById(tbodyId);
         if (!rows.length) {
-          const msg = rf.available === false
-            ? (rf.completeness === 'PENDING' ? '당일 개인 수급은 15:45 이후 공표됩니다.' : 'KRX 수급 집계에 실패했습니다.')
-            : '표시할 종목이 없습니다.';
+          const msg = periodMissing
+            ? (RETAIL_PERIOD_LABELS[state.retailPeriod] || '') + ' 누적 수급 데이터가 아직 없습니다. 다음 자동 갱신(15:40·18:15 KST)부터 반영됩니다.'
+            : rf.available === false
+              ? (rf.completeness === 'PENDING' ? '당일 개인 수급은 15:45 이후 공표됩니다.' : 'KRX 수급 집계에 실패했습니다.')
+              : '표시할 종목이 없습니다.';
           tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">${msg}</td></tr>`;
           return;
         }
@@ -888,7 +901,9 @@
       const rfTs = state.daily.section_timestamps?.retail_flow;
       const stamp = rfTs?.updated_at_kst || `${(state.daily.generated_at_kst || '').replace('T', ' ').slice(0, 16)} KST`;
       const tsEl = document.getElementById('ts-retail-flow');
-      if (isPeriodView) {
+      if (periodMissing) {
+        tsEl.textContent = `${RETAIL_PERIOD_LABELS[state.retailPeriod] || ''} 기간 데이터 준비 중 · 다음 갱신부터 제공`;
+      } else if (isPeriodView) {
         const cov = periodBlock.coverage || {};
         tsEl.textContent = `${periodBlock.start_date} ~ ${periodBlock.end_date} · 수집 ${stamp} `
           + `(${periodBlock.label} 누적 · 공식 ${fmtNum(cov.official || 0)} + 추정 ${fmtNum(cov.estimated || 0)}종목)`;
