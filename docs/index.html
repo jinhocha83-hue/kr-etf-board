@@ -741,11 +741,16 @@
           return;
         }
         const st = STAGE_STYLE[stageKey];
+        const todayKst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
         container.innerHTML = list.map(item => {
           const isSelected = state.selectedListingId === item.id;
           const cls = isSelected ? st.active : st.chip;
           const amendTag = item.is_amended ? '<span class="ml-1 text-[10px] opacity-80">[정정]</span>' : '';
-          return `<button type="button" data-listing-id="${escapeHtml(item.id)}" class="listing-chip inline-flex items-center px-2.5 py-1 rounded-md border text-xs font-semibold transition ${cls}">${escapeHtml(item.product_name || item.title)}${amendTag}</button>`;
+          const isTodayNew = (stageKey === 'ISIN_ISSUED' || stageKey === 'DART_FILING') && item.date === todayKst;
+          const newBadge = isTodayNew
+            ? `<span class="ml-1 px-1 py-0.2 rounded text-[9px] font-extrabold leading-none ${isSelected ? 'bg-white/25 text-white' : 'bg-rose-500 text-white'}">NEW</span>`
+            : '';
+          return `<button type="button" data-listing-id="${escapeHtml(item.id)}" class="listing-chip inline-flex items-center px-2.5 py-1 rounded-md border text-xs font-semibold transition ${cls}">${escapeHtml(item.product_name || item.title)}${amendTag}${newBadge}</button>`;
         }).join('');
       });
 
