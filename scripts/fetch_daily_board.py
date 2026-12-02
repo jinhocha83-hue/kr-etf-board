@@ -630,11 +630,9 @@ def collect_retail_periods(
         naver_stats = naver["stats"]
 
     for key, plan in plans.items():
-        market_flow: Optional[Dict[str, Any]] = None
-        try:
-            market_flow = client.fetch_etf_retail_market_flow(plan["start"], as_of_yyyymmdd)
-        except KRXClientError as exc:
-            logger.warning("Period market aggregate %s unavailable: %s", key, exc)
+        # MDCSTAT04801에 기간을 주면 '기간 합계'가 아니라 일별 행이 오는 것으로 보여
+        # (1주일 합계가 하루치 규모) 시장 총계로 쓰지 않는다. 대신 조회한 종목의
+        # 공식 기간합계를 그대로 더해 '조회 종목 합계'로 표시한다.
         est_rows = naver_periods.get(key) or []
         coverage = {
             "requested": len(plan["candidates"]),
@@ -658,7 +656,7 @@ def collect_retail_periods(
             plan["label"],
             plan["start"],
             as_of_yyyymmdd,
-            market_flow,
+            None,
             coverage,
         )
         logger.info(

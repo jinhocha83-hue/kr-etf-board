@@ -139,7 +139,7 @@
         <!-- Whole-Market Retail Net Buy Total (All ETFs, not TOP 20) -->
         <div class="flex flex-wrap items-center gap-5">
           <div>
-            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">전체 ETF 개인 순매수 합계 (전종목)</div>
+            <div><span id="marketRetailTitle" class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">전체 ETF 개인 순매수 합계 (전종목)</span></div>
             <div class="flex items-baseline gap-2 mt-0.5">
               <span id="marketRetailTotal" class="text-2xl font-extrabold tabular-nums text-red-600">-</span>
               <span id="marketRetailSub" class="text-xs text-slate-500 tabular-nums">-</span>
@@ -812,12 +812,17 @@
       el.className = 'text-2xl font-extrabold tabular-nums ' + (val >= 0 ? 'text-red-600' : 'text-blue-600');
 
       const base = state.excludeLev
-        ? '(1배수 ETF 전체 합계)'
-        : `(매수 ${fmtEok(ms.total_buy_value_eok, false)}억 · 매도 ${fmtEok(ms.total_sell_value_eok, false)}억)`;
+        ? '(1배수 ETF 합계)'
+        : (isPeriodView && !(ms.total_buy_value_eok > 0)
+          ? '(순매수 대금 합계 · 매수/매도 구분 없음)'
+          : `(매수 ${fmtEok(ms.total_buy_value_eok, false)}억 · 매도 ${fmtEok(ms.total_sell_value_eok, false)}억)`);
       const estNote = (ms.estimated_row_count || 0) > 0
         ? ` · 추정 ${fmtNum(ms.estimated_row_count)}종목 포함`
         : '';
       const periodNote = isPeriodView ? `${periodBlock.label} 누적 · ` : '';
+      document.getElementById('marketRetailTitle').textContent = isPeriodView
+        ? `조회 종목 개인 순매수 합계 (${periodBlock.label} 누적)`
+        : '전체 ETF 개인 순매수 합계 (전종목)';
       sub.textContent = periodNote + (rf.stale ? '전일 기준 · ' : '') + base + estNote;
 
       document.getElementById('marketBreadth').innerHTML =

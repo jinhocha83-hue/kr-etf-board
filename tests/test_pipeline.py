@@ -659,7 +659,7 @@ class TestETFBoardV2(unittest.TestCase):
             self.assertEqual(blocks[key]["coverage"]["official"], 0)
             self.assertEqual(blocks[key]["coverage"]["estimated"], len(items))
             self.assertTrue(blocks[key]["top_buy"])
-            self.assertEqual(blocks[key]["market_summary"]["retail_source"], "MDCSTAT04801_PERIOD")
+            self.assertEqual(blocks[key]["market_summary"]["retail_source"], "SUM_04901_PERIOD")
 
 
 if __name__ == "__main__":
