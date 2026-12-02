@@ -1,7 +1,7 @@
 {
   "schema_version": "2.1.0",
   "is_sample": false,
-  "generated_at_kst": "2026-12-02T14:18:38+09:00",
+  "generated_at_kst": "2026-12-02T14:21:45+09:00",
   "as_of_date": "2026-12-01",
   "data_status": "RETAIL_UNAVAILABLE",
   "total_etf_count": 1194,
@@ -60,7 +60,7 @@
   "retail_flow": {
     "available": false,
     "completeness": "UNAVAILABLE",
-    "unavailable_reason": "MDCSTAT04901 probe returned no rows for ISIN or ticker; per-ETF batch skipped (endpoint/parameter mismatch or no permission)",
+    "unavailable_reason": "MDCSTAT04901 probe returned no rows for every tested payload; per-ETF batch skipped (endpoint/parameter mismatch or no permission)",
     "unavailable_kind": "FETCH_ERROR",
     "market_error": null,
     "market_flow": {
@@ -214,47 +214,56 @@
       "failed": 0,
       "failed_ratio": 0.0,
       "missing_id": 0,
-      "id_mode": "isin",
+      "id_mode": "none",
       "workers": 5,
       "identity_mismatch": 0,
       "errors": [
-        "MDCSTAT04901 probe returned no rows for ISIN or ticker ({'mode': 'isin', 'code': 'KR7451060008', 'rows': False}, {'mode': 'isin', 'code': 'KR70184E0006', 'rows': False}, {'mode': 'isin', 'code': 'KR7491610002', 'rows': False}, {'mode': 'ticker', 'code': '451060', 'rows': False}, {'mode': 'ticker', 'code': '0184E0', 'rows': False}, {'mode': 'ticker', 'cod)"
+        "MDCSTAT04901 probe returned no rows for every tested payload ({'plan': 'minimal_single_isin', 'code': 'KR7451060008', 'rows': False}, {'plan': 'full_single_isin', 'code': 'KR7451060008', 'rows': False}, {'plan': 'minimal_range_isin', 'code': 'KR7451060008', 'rows': False}, {'plan': 'minimal_single_ticker', 'code': '451060', 'rows': False}, {'plan': 'minimal_si)"
       ],
-      "elapsed_sec": 1.6,
+      "elapsed_sec": 1.9,
       "probe": {
         "tried": [
           {
-            "mode": "isin",
+            "plan": "minimal_single_isin",
             "code": "KR7451060008",
             "rows": false
           },
           {
-            "mode": "isin",
-            "code": "KR70184E0006",
+            "plan": "full_single_isin",
+            "code": "KR7451060008",
             "rows": false
           },
           {
-            "mode": "isin",
-            "code": "KR7491610002",
+            "plan": "minimal_range_isin",
+            "code": "KR7451060008",
             "rows": false
           },
           {
-            "mode": "ticker",
+            "plan": "minimal_single_ticker",
             "code": "451060",
             "rows": false
           },
           {
-            "mode": "ticker",
-            "code": "0184E0",
+            "plan": "minimal_single_isin",
+            "code": "KR70184E0006",
             "rows": false
           },
           {
-            "mode": "ticker",
-            "code": "491610",
+            "plan": "full_single_isin",
+            "code": "KR70184E0006",
+            "rows": false
+          },
+          {
+            "plan": "minimal_range_isin",
+            "code": "KR70184E0006",
+            "rows": false
+          },
+          {
+            "plan": "minimal_single_ticker",
+            "code": "0184E0",
             "rows": false
           }
-        ],
-        "chosen": "isin"
+        ]
       },
       "probe_failed": true,
       "error_count": 1,
