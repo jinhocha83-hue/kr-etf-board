@@ -418,6 +418,7 @@ class KRXClient:
         minimal: bool = True,
         strt: Optional[str] = None,
         end: Optional[str] = None,
+        return_raw: bool = False,
     ) -> Optional[Dict[str, Any]]:
         """MDCSTAT04901: one ETF's investor trading totals (isuCd = ISIN).
 
@@ -446,6 +447,12 @@ class KRXClient:
             investors[name] = parse_investor_flow(row)
         retail = investors.get(RETAIL_INVESTOR)
         if retail is None:
+            if return_raw:
+                return {
+                    "raw_keys": list(data.keys())[:6],
+                    "raw_rows": len(data.get("output") or []),
+                    "raw_sample": json.dumps(data, ensure_ascii=False)[:400],
+                }
             return None
         return {"retail": retail, "total": investors.get("전체"), "investors": investors}
 
@@ -469,7 +476,14 @@ class KRXClient:
                 if not code:
                     continue
                 try:
-                    got = self.fetch_etf_retail_item(yyyymmdd, code, minimal=minimal, strt=strt, end=end)
+                    if not evidence["tried"]:
+                        raw = self.fetch_etf_retail_item(
+                            yyyymmdd, code, minimal=minimal, strt=strt, end=end, return_raw=True
+                        )
+                        evidence["raw"] = raw if raw and "raw_keys" in raw else "parsed_ok"
+                        got = raw if raw and "retail" in raw else None
+                    else:
+                        got = self.fetch_etf_retail_item(yyyymmdd, code, minimal=minimal, strt=strt, end=end)
                 except KRXClientError as exc:
                     evidence["tried"].append({"plan": label, "code": code, "error": str(exc)[:160]})
                     continue
