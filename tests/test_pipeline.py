@@ -137,6 +137,27 @@ class TestETFBoardV2(unittest.TestCase):
         self.assertEqual(out["stats"]["id_mode"], "minimal_single_isin")
         self.assertEqual(out["rows"][0]["net_value"], 200)
 
+    def test_probe_shape_prefers_minimal_single_day(self):
+        client = KRXClient(KRXCredentials(login_id="id", login_pw="pw"))
+        seen = []
+
+        def fake(d, code, minimal=True, strt=None, end=None):
+            seen.append((code, minimal, strt, end))
+            if code == "KR7069500007" and minimal and strt == end:
+                return {"retail": {"buy_value": 1, "sell_value": 0, "net_value": 1,
+                                   "buy_volume": 1, "sell_volume": 0, "net_volume": 1,
+                                   "net_volume_identity_ok": True, "net_value_identity_ok": True},
+                        "total": None}
+            return None
+
+        client.fetch_etf_retail_item = fake  # type: ignore[assignment]
+        plan, evidence = client._probe_shape("20261201", [{"ticker": "069500", "isin": "KR7069500007"}])
+        self.assertIsNotNone(plan)
+        self.assertEqual(plan["label"], "minimal_single_isin")
+        self.assertEqual(plan["strt"], "20261201")
+        self.assertEqual(seen[0], ("KR7069500007", True, "20261201", "20261201"))
+        self.assertTrue(evidence["tried"])
+
     def test_probe_failure_skips_the_whole_batch(self):
         client = KRXClient(KRXCredentials(login_id="id", login_pw="pw"))
         client._probe_shape = lambda d, items: (None, {"tried": []})  # type: ignore[assignment]
