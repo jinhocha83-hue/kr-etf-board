@@ -174,11 +174,19 @@ class KRXClient:
         return [self._normalize_etf_row(r, source="data_krx") for r in data.get("output", [])]
 
     def fetch_etf_daily_prices(self, yyyymmdd: str) -> List[Dict[str, Any]]:
+        has_login = bool(self.creds.login_id and self.creds.login_pw)
         if self.creds.api_key:
-            rows = self.fetch_etf_daily_openapi(yyyymmdd)
-            if rows:
-                return rows
-        if self.creds.login_id and self.creds.login_pw:
+            try:
+                rows = self.fetch_etf_daily_openapi(yyyymmdd)
+                if rows:
+                    return rows
+            except KRXClientError as exc:
+                if not has_login:
+                    raise
+                logger.warning(
+                    "KRX Open API failed (%s); falling back to KRX Data Marketplace login.", exc
+                )
+        if has_login:
             return self.fetch_etf_daily_mdc(yyyymmdd)
         raise KRXClientError("Set KRX_API_KEY and/or KRX_LOGIN_ID+KRX_LOGIN_PW.")
 
