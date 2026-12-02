@@ -100,6 +100,21 @@ class TestETFBoardV2(unittest.TestCase):
         self.assertEqual(day, "20251230")
         self.assertEqual(len(rows), 1000)
 
+    def test_openapi_non_json_falls_back_to_login(self):
+        """HTTP 200 with an HTML/LOGOUT body must also trigger the MDC fallback, not crash."""
+
+        class FakeResp:
+            status_code = 200
+            text = "<html>error</html>"
+
+            def json(self):
+                raise ValueError("Expecting value")
+
+        client = KRXClient(KRXCredentials(api_key="k", login_id="id", login_pw="pw"))
+        client._request_with_retry = lambda *a, **k: FakeResp()  # type: ignore[assignment]
+        client.fetch_etf_daily_mdc = lambda d: [{"ticker": "069500", "source": "data_krx"}]  # type: ignore[assignment]
+        self.assertEqual(client.fetch_etf_daily_prices("20261201")[0]["source"], "data_krx")
+
     def test_validation_gate_blocks_failed_double_check(self):
         bad = {
             "is_sample": False, "as_of_date": "2026-12-02", "total_etf_count": 900,

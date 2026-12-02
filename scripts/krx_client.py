@@ -113,7 +113,14 @@ class KRXClient:
         resp = self._request_with_retry("GET", OPENAPI_ETF_URL, headers=headers, params={"basDd": yyyymmdd})
         if resp.status_code != 200:
             raise KRXClientError(f"KRX Open API HTTP {resp.status_code}: {resp.text[:200]}")
-        rows = resp.json().get("OutBlock_1", [])
+        try:
+            payload = resp.json()
+        except ValueError as exc:
+            # Gateway/error pages come back as HTML with HTTP 200.
+            raise KRXClientError(
+                f"KRX Open API returned non-JSON response (HTTP {resp.status_code}): {resp.text[:160]}"
+            ) from exc
+        rows = payload.get("OutBlock_1", []) if isinstance(payload, dict) else []
         return [self._normalize_etf_row(r, source="krx_openapi") for r in rows] if isinstance(rows, list) else []
 
     def login_data_krx(self) -> bool:
