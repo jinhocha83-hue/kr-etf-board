@@ -247,6 +247,16 @@ class KRXClient:
             },
         )
         results: List[Dict[str, Any]] = []
+        logger.info("DIAG retail rows=%d sample=%s", len(data.get("output", [])), str(data.get("output", [])[:2])[:900])
+        try:
+            alt = self.post_krx_bld(
+                "dbms/MDC/STAT/standard/MDCSTAT02401",
+                {"mktId": "ALL", "inqTpCd": "2", "etfGubun": "ETF", "trdDd": yyyymmdd,
+                 "share": "1", "money": "1", "csvxls_isNo": "false"},
+            )
+            logger.info("DIAG alt rows=%d sample=%s", len(alt.get("output", [])), str(alt.get("output", [])[:2])[:900])
+        except Exception as exc:
+            logger.info("DIAG alt failed: %s", exc)
         for row in data.get("output", []):
             ticker = str(row.get("ISU_SRT_CD", "")).strip()
             if not ticker or (etf_tickers is not None and ticker not in etf_tickers):
@@ -282,6 +292,7 @@ class KRXClient:
         )
         for row in data.get("output", []):
             inv_nm = str(row.get("INVST_TP_NM", "")).strip()
+            logger.info("DIAG agg row inv=%s netbid=%s bid=%s ask=%s", inv_nm, row.get("NETBID_TRDVAL"), row.get("BID_TRDVAL"), row.get("ASK_TRDVAL"))
             if inv_nm == "개인":
                 sell_v = parse_int(row.get("ASK_TRDVAL"), 0) or 0
                 buy_v = parse_int(row.get("BID_TRDVAL"), 0) or 0
