@@ -52,6 +52,9 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button id="refreshDataBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+          <span>🔄 새로고침</span>
+        </button>
         <label class="cursor-pointer inline-flex items-center px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
           <span>JSON 불러오기</span>
           <input id="jsonUploadInput" type="file" accept=".json" class="hidden" />
@@ -1215,23 +1218,51 @@
     });
 
     // __BOOT_INIT__
-    async function loadLiveGitHubPagesData() {
-      if (window.location.protocol === 'file:') return;
+    async function loadLiveGitHubPagesData(isManual = false) {
+      if (window.location.protocol === 'file:') {
+        if (isManual) showToast('로컬 파일 모드에서는 자동 불러오기가 지원되지 않습니다.');
+        return;
+      }
+      const btn = document.getElementById('refreshDataBtn');
+      if (isManual && btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 불러오는 중...';
+      }
       try {
         const ts = Date.now();
         const [dRes, lRes] = await Promise.allSettled([
           fetch(`./data/daily_board.json?t=${ts}`, { cache: 'no-store' }),
           fetch(`./data/new_listings.json?t=${ts}`, { cache: 'no-store' })
         ]);
-        if (dRes.status === 'fulfilled' && dRes.value.ok) state.daily = await dRes.value.json();
-        if (lRes.status === 'fulfilled' && lRes.value.ok) state.listings = await lRes.value.json();
+        let updated = false;
+        if (dRes.status === 'fulfilled' && dRes.value.ok) {
+          state.daily = await dRes.value.json();
+          updated = true;
+        }
+        if (lRes.status === 'fulfilled' && lRes.value.ok) {
+          state.listings = await lRes.value.json();
+          updated = true;
+        }
         renderAll();
+        if (isManual) {
+          showToast(updated ? '최신 데이터를 불러왔습니다.' : '데이터를 불러오지 못했습니다.');
+        }
       } catch (err) {
         console.warn('Live JSON fetch skipped:', err);
+        if (isManual) showToast('새로고침 중 오류가 발생했습니다.');
+      } finally {
+        if (isManual && btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>🔄 새로고침</span>';
+        }
       }
     }
+    const refreshBtnEl = document.getElementById('refreshDataBtn');
+    if (refreshBtnEl) {
+      refreshBtnEl.addEventListener('click', () => loadLiveGitHubPagesData(true));
+    }
     renderAll();
-    loadLiveGitHubPagesData();
+    loadLiveGitHubPagesData(false);
   </script>
 </body>
 </html>
