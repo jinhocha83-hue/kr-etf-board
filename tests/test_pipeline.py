@@ -15,6 +15,7 @@ from fetch_daily_board import (
     build_retail_period_block,
     build_return_rankings,
     build_section_timestamps,
+    collect_retail_periods,
     compute_anchor_target,
     compute_simple_return_pct,
     detect_split_anomaly,
@@ -623,6 +624,42 @@ class TestETFBoardV2(unittest.TestCase):
                               for k in ("1D", "1M", "3M", "6M", "1Y", "YTD")}
         errs = validate_daily_board(payload)
         self.assertTrue(any("Missing return period: 1W" in e for e in errs))
+
+    def test_periods_fall_back_to_naver_when_krx_is_blocked(self):
+        calls = {"range": 0, "naver": 0}
+
+        class FakeClient:
+            def fetch_etf_retail_flows_range(self, start, end, items, max_workers=8):
+                calls["range"] += 1
+                return {"rows": [], "stats": {"probe_failed": True, "elapsed_sec": 0.1}}
+
+            def fetch_etf_period_flows_naver_multi(self, periods, items, max_workers=6):
+                calls["naver"] += 1
+                rows = {k: [{"ticker": it["ticker"], "name": it["name"], "isin": "", "buy_value": 0,
+                             "sell_value": 0, "net_value": 5000, "buy_volume": 0, "sell_volume": 0,
+                             "net_volume": 1, "flow_source": "naver_period_estimate", "total_trade_value": 0}
+                            for it in items] for k in periods}
+                return {"periods": rows, "stats": {"elapsed_sec": 1.0}}
+
+            def fetch_etf_retail_market_flow(self, start, end=None):
+                return {"retail": {"net_value": 900, "buy_value": 1500, "sell_value": 600}}
+
+        items = [{"ticker": f"{i:06d}", "isin": f"KR7{i:09d}", "name": f"ETF{i}",
+                  "trade_value": 1000 - i, "close": 10000, "aum": i * 1000} for i in range(20)]
+        price_map = {it["ticker"]: {"name": it["name"], "value": it["trade_value"],
+                                     "aum": it["aum"], "change_pct": 0.0} for it in items}
+        rf = {"source": "x", "market_summary": {"official_row_count": 1, "estimated_row_count": 0},
+              "top_buy": [], "top_sell": [], "core_1x_top_buy": [], "core_1x_top_sell": []}
+        blocks = collect_retail_periods(FakeClient(), "20261202", date(2026, 12, 2), items, price_map, rf)
+
+        # KRX was probed once, then abandoned instead of hammered 4 more times
+        self.assertEqual(calls["range"], 1)
+        self.assertEqual(calls["naver"], 1)
+        for key in ("1W", "1M", "1Y", "YTD"):
+            self.assertEqual(blocks[key]["coverage"]["official"], 0)
+            self.assertEqual(blocks[key]["coverage"]["estimated"], len(items))
+            self.assertTrue(blocks[key]["top_buy"])
+            self.assertEqual(blocks[key]["market_summary"]["retail_source"], "MDCSTAT04801_PERIOD")
 
 
 if __name__ == "__main__":

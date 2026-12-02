@@ -1010,6 +1010,102 @@ class KRXClient:
         )
         return {"rows": rows, "stats": stats}
 
+    def _fetch_naver_trend_rows(
+        self, ticker: str, start_yyyymmdd: str, max_pages: int = 7
+    ) -> List[Dict[str, Any]]:
+        """Daily investor-trend rows back to `start_yyyymmdd` (newest first)."""
+        trend_rows: List[Dict[str, Any]] = []
+        for page in range(1, max_pages + 1):
+            self._throttle()
+            resp = self._thread_session().get(
+                NAVER_TREND_URL.format(ticker=ticker),
+                params={"pageSize": NAVER_TREND_PAGE_SIZE, "page": page},
+                headers={"Referer": NAVER_STOCK_REFERER.format(ticker=ticker)},
+                timeout=12,
+            )
+            if resp.status_code != 200:
+                raise KRXClientError(f"naver HTTP {resp.status_code}")
+            payload = resp.json()
+            if isinstance(payload, list):
+                batch = payload
+            elif isinstance(payload, dict):
+                batch = payload.get("result") or payload.get("chartData") or []
+            else:
+                batch = []
+            trend_rows.extend(batch)
+            if len(batch) < NAVER_TREND_PAGE_SIZE:
+                break
+            dates = [str(r.get("bizdate", "")).replace("-", "").replace(".", "").strip() for r in batch]
+            if dates and min(dates) < start_yyyymmdd:
+                break
+        return trend_rows
+
+    def fetch_etf_period_flows_naver_multi(
+        self,
+        periods: Dict[str, Tuple[str, str]],
+        items: List[Dict[str, Any]],
+        max_workers: int = 6,
+        max_pages: int = 7,
+    ) -> Dict[str, Any]:
+        """One Naver pass per ETF fills every period at once (estimates).
+
+        `periods` maps a key to (start_yyyymmdd, end_yyyymmdd). The longest window is
+        fetched once and each period is summed from the same daily rows, so adding
+        periods costs no extra requests.
+        """
+        started = time.time()
+        keys = list(periods)
+        longest_start = min(p[0] for p in periods.values())
+        rows_by_period: Dict[str, List[Dict[str, Any]]] = {k: [] for k in keys}
+        stats: Dict[str, Any] = {
+            "requested": len(items), "succeeded": 0, "failed": 0,
+            "per_period": {k: 0 for k in keys}, "elapsed_sec": 0.0, "errors": [],
+        }
+        if not items or not keys:
+            return {"periods": rows_by_period, "stats": stats}
+
+        def fetch_one(item: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+            ticker = str(item.get("ticker") or "").strip()
+            if not ticker:
+                return {}
+            trend_rows = self._fetch_naver_trend_rows(ticker, longest_start, max_pages=max_pages)
+            out: Dict[str, Dict[str, Any]] = {}
+            for key in keys:
+                start, end = periods[key]
+                rec = self.parse_naver_trend_period(trend_rows, start, end, ticker, item.get("name") or "")
+                if rec:
+                    out[key] = rec
+            return out
+
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futures = {pool.submit(fetch_one, it): it for it in items}
+            for fut in as_completed(futures):
+                item = futures[fut]
+                try:
+                    got = fut.result()
+                except Exception as exc:  # network / JSON / request errors
+                    stats["failed"] += 1
+                    stats["errors"].append(f"{item.get('ticker')}: {exc}"[:160])
+                    continue
+                if not got:
+                    stats["failed"] += 1
+                    continue
+                stats["succeeded"] += 1
+                for key, rec in got.items():
+                    rows_by_period[key].append(rec)
+
+        stats["errors"] = stats["errors"][:12]
+        stats["error_count"] = len(stats["errors"])
+        stats["per_period"] = {k: len(v) for k, v in rows_by_period.items()}
+        stats["elapsed_sec"] = round(time.time() - started, 1)
+        for key in keys:
+            rows_by_period[key].sort(key=lambda r: r["ticker"])
+        logger.info(
+            "Naver multi-period fallback: %d/%d ETFs in %.1fs (%s)",
+            stats["succeeded"], stats["requested"], stats["elapsed_sec"], stats["per_period"],
+        )
+        return {"periods": rows_by_period, "stats": stats}
+
     def resolve_trading_day(
         self, target: date, max_lookback_days: int = 14
     ) -> Tuple[str, List[Dict[str, Any]]]:

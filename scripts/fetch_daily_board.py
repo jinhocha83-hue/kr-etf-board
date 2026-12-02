@@ -573,11 +573,11 @@ def collect_retail_periods(
     candidates_all = ordered_items
     universe = len(candidates_all)
     aum_ranked = sorted(candidates_all, key=lambda x: -((x.get("aum") or 0)))
+    plans: Dict[str, Dict[str, Any]] = {}
     for key, label in RETAIL_PERIOD_SPECS:
         if key == "1D":
             continue
-        start_date = retail_period_window(as_of_date, key)
-        start_yyyymmdd = start_date.strftime("%Y%m%d")
+        start_yyyymmdd = retail_period_window(as_of_date, key).strftime("%Y%m%d")
         limit = RETAIL_PERIOD_CALL_BUDGET.get(key, 120)
         candidates = list(candidates_all[:limit])
         seen = {it["ticker"] for it in candidates}
@@ -585,52 +585,86 @@ def collect_retail_periods(
             if it["ticker"] not in seen:
                 candidates.append(it)
                 seen.add(it["ticker"])
-        flows = client.fetch_etf_retail_flows_range(start_yyyymmdd, as_of_yyyymmdd, candidates, max_workers=8)
-        krx_stats = flows["stats"]
-        covered = {r["ticker"] for r in flows["rows"]}
-        gap_items = [it for it in candidates if it["ticker"] not in covered]
-        naver_rows: List[Dict[str, Any]] = []
-        naver_stats: Dict[str, Any] = {}
-        if gap_items and len(gap_items) <= 120:
-            naver = client.fetch_etf_period_flow_batch_naver(
-                start_yyyymmdd, as_of_yyyymmdd, gap_items, max_workers=6
-            )
-            naver_rows = naver["rows"]
-            naver_stats = naver["stats"]
+        plans[key] = {
+            "label": label,
+            "start": start_yyyymmdd,
+            "limit": limit,
+            "candidates": candidates,
+            "official": [],
+            "krx_stats": {},
+        }
 
+    # KRX 04901은 당일 400건을 연속 호출하면 세션을 잠시 막는다(에러페이지).
+    # 기간 조회는 첫 시도가 막히면 더 두드리지 않고 네이버 일별 합산으로 채운다.
+    krx_blocked = False
+    for key, plan in plans.items():
+        if krx_blocked:
+            break
+        flows = client.fetch_etf_retail_flows_range(
+            plan["start"], as_of_yyyymmdd, plan["candidates"], max_workers=8
+        )
+        plan["official"] = flows["rows"]
+        plan["krx_stats"] = flows["stats"]
+        if flows["stats"].get("probe_failed") or not flows["rows"]:
+            krx_blocked = True
+            logger.warning(
+                "KRX 04901 period calls are blocked this run (%s); using Naver daily sums for all periods",
+                key,
+            )
+
+    # 네이버는 종목당 한 번만 받아(가장 긴 구간) 모든 기간을 합산한다.
+    naver_needed: Dict[str, Dict[str, Any]] = {}
+    for key, plan in plans.items():
+        covered = {r["ticker"] for r in plan["official"]}
+        for it in plan["candidates"]:
+            if it["ticker"] not in covered:
+                naver_needed.setdefault(it["ticker"], it)
+    naver_periods: Dict[str, List[Dict[str, Any]]] = {k: [] for k in plans}
+    naver_stats: Dict[str, Any] = {}
+    if naver_needed:
+        windows = {k: (p["start"], as_of_yyyymmdd) for k, p in plans.items()}
+        naver = client.fetch_etf_period_flows_naver_multi(
+            windows, list(naver_needed.values())[:350], max_workers=6
+        )
+        naver_periods = naver["periods"]
+        naver_stats = naver["stats"]
+
+    for key, plan in plans.items():
         market_flow: Optional[Dict[str, Any]] = None
         try:
-            market_flow = client.fetch_etf_retail_market_flow(start_yyyymmdd, as_of_yyyymmdd)
+            market_flow = client.fetch_etf_retail_market_flow(plan["start"], as_of_yyyymmdd)
         except KRXClientError as exc:
             logger.warning("Period market aggregate %s unavailable: %s", key, exc)
-
+        est_rows = naver_periods.get(key) or []
         coverage = {
-            "requested": len(candidates),
-            "official": len(flows["rows"]),
-            "estimated": len(naver_rows),
+            "requested": len(plan["candidates"]),
+            "official": len(plan["official"]),
+            "estimated": len(est_rows),
             "universe": universe,
-            "krx_failed": int(krx_stats.get("failed") or 0),
+            "krx_failed": int((plan["krx_stats"] or {}).get("failed") or 0),
             "note": (
-                f"거래대금 상위 {limit}종목 + AUM 상위 {RETAIL_PERIOD_AUM_SEED}종목 기준 · "
+                f"거래대금 상위 {plan['limit']}종목 + AUM 상위 {RETAIL_PERIOD_AUM_SEED}종목 기준 · "
                 "표시 순위는 이 범위 안에서 계산(시장 전체 순위 아님)"
             ),
             "elapsed_sec": round(
-                float(krx_stats.get("elapsed_sec") or 0) + float(naver_stats.get("elapsed_sec") or 0), 1
+                float((plan["krx_stats"] or {}).get("elapsed_sec") or 0)
+                + float(naver_stats.get("elapsed_sec") or 0) / max(1, len(plans)),
+                1,
             ),
         }
         periods[key] = build_retail_period_block(
-            flows["rows"] + naver_rows,
+            plan["official"] + est_rows,
             price_map,
-            label,
-            start_yyyymmdd,
+            plan["label"],
+            plan["start"],
             as_of_yyyymmdd,
             market_flow,
             coverage,
         )
         logger.info(
             "Retail period %s (%s~%s): official %d + estimated %d of %d candidates, %.1fs",
-            key, start_yyyymmdd, as_of_yyyymmdd, coverage["official"], coverage["estimated"],
-            len(candidates), coverage["elapsed_sec"],
+            key, plan["start"], as_of_yyyymmdd, coverage["official"], coverage["estimated"],
+            len(plan["candidates"]), coverage["elapsed_sec"],
         )
     return periods
 
