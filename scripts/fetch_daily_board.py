@@ -441,6 +441,7 @@ def collect_retail_flow(
 
     stats: Dict[str, Any] = dict(krx_stats)
     stats.update({
+        "requested": len(items),
         "krx_requested": len(krx_items),
         "krx_succeeded": len(official_rows),
         "naver_requested": len(gap_items),
@@ -478,6 +479,22 @@ def collect_retail_flow(
             "completeness": "UNAVAILABLE",
             "unavailable_reason": reason,
             "unavailable_kind": "FETCH_ERROR",
+            "market_error": market_error,
+            "market_flow": market_flow,
+            "fetch_stats": stats,
+        }
+
+    has_value = any((r.get("buy_value") or 0) + (r.get("sell_value") or 0) for r in official_rows) or any(
+        (r.get("net_value") or 0) for r in estimated_rows
+    )
+    if rows and not has_value:
+        # 장중이나 공표 전에는 MDCSTAT04901이 전종목 0거래로 내려오고 네이버에도 당일치가 없다.
+        # 0뿐인 보드를 발행하지 않고 '집계 전'으로 돌려 전일 수급을 이어받게 한다.
+        return {
+            "available": False,
+            "completeness": "PENDING",
+            "unavailable_reason": "개별종목 투자자별 실적이 아직 공표되지 않았습니다(장중·공표 전).",
+            "unavailable_kind": "PENDING",
             "market_error": market_error,
             "market_flow": market_flow,
             "fetch_stats": stats,
