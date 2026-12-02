@@ -112,7 +112,7 @@ class TestETFBoardV2(unittest.TestCase):
 
     def test_retail_flow_fetch_batch_skips_nothing_and_reports_stats(self):
         client = KRXClient(KRXCredentials(login_id="id", login_pw="pw"))
-        client._probe_id_mode = lambda d, items: ("isin", {"chosen": "isin"})  # type: ignore[assignment]
+        client._probe_id_mode = lambda d, items: ("isin", {"chosen": "isin"}, True)  # type: ignore[assignment]
 
         def fake_item(yyyymmdd: str, code: str):
             if code == "KR7000000009":
@@ -132,6 +132,16 @@ class TestETFBoardV2(unittest.TestCase):
         self.assertEqual(out["stats"]["failed"], 0)
         self.assertEqual(out["stats"]["id_mode"], "isin")
         self.assertEqual(out["rows"][0]["net_value"], 200)
+
+    def test_probe_failure_skips_the_whole_batch(self):
+        client = KRXClient(KRXCredentials(login_id="id", login_pw="pw"))
+        client._probe_id_mode = lambda d, items: ("isin", {"tried": []}, False)  # type: ignore[assignment]
+        calls = []
+        client.fetch_etf_retail_item = lambda d, c: calls.append(c) or None  # type: ignore[assignment]
+        out = client.fetch_etf_retail_flows("20261201", [{"ticker": "069500", "isin": "KR7069500007"}])
+        self.assertTrue(out["stats"]["probe_failed"])
+        self.assertEqual(out["rows"], [])
+        self.assertEqual(calls, [])  # no 1,000-request burst when the endpoint shape is wrong
 
     def test_validation_blocks_zero_retail_and_requires_reason(self):
         base = {

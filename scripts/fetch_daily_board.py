@@ -386,10 +386,17 @@ def collect_retail_flow(
     stats["universe"] = len(items)
 
     if stats.get("succeeded", 0) == 0:
+        if stats.get("probe_failed"):
+            reason = (
+                "MDCSTAT04901 probe returned no rows for ISIN or ticker; "
+                "per-ETF batch skipped (endpoint/parameter mismatch or no permission)"
+            )
+        else:
+            reason = f"MDCSTAT04901 per-ETF fetch returned 0 rows ({stats.get('error_count', 0)} errors)"
         return {
             "available": False,
             "completeness": "UNAVAILABLE",
-            "unavailable_reason": f"MDCSTAT04901 per-ETF fetch returned 0 rows ({stats.get('error_count', 0)} errors)",
+            "unavailable_reason": reason,
             "unavailable_kind": "FETCH_ERROR",
             "market_error": market_error,
             "market_flow": market_flow,

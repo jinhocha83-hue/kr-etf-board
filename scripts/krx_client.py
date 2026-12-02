@@ -433,8 +433,12 @@ class KRXClient:
             return None
         return {"retail": retail, "total": investors.get("전체"), "investors": investors}
 
-    def _probe_id_mode(self, yyyymmdd: str, items: List[Dict[str, Any]]) -> Tuple[str, Dict[str, Any]]:
-        """Find out whether MDCSTAT04901 wants the ISIN or the short ticker code."""
+    def _probe_id_mode(self, yyyymmdd: str, items: List[Dict[str, Any]]) -> Tuple[str, Dict[str, Any], bool]:
+        """Check that MDCSTAT04901 answers for one ETF before spending ~1,200 requests.
+
+        Returns (mode, evidence, ok). `ok` is False when neither the ISIN nor the short
+        ticker code returned a usable response — in that case the batch must be skipped.
+        """
         evidence: Dict[str, Any] = {"tried": []}
         candidates = items[:3]
         for mode in ("isin", "ticker"):
@@ -451,9 +455,9 @@ class KRXClient:
                 if got and got.get("retail"):
                     evidence["chosen"] = mode
                     evidence["sample_code"] = code
-                    return mode, evidence
+                    return mode, evidence, True
         evidence["chosen"] = "isin"
-        return "isin", evidence
+        return "isin", evidence, False
 
     def fetch_etf_retail_flows(
         self,
@@ -486,9 +490,21 @@ class KRXClient:
         if not items:
             return {"rows": [], "stats": stats}
 
-        mode, probe = self._probe_id_mode(yyyymmdd, items)
+        mode, probe, probe_ok = self._probe_id_mode(yyyymmdd, items)
         stats["id_mode"] = mode
         stats["probe"] = probe
+        if not probe_ok:
+            # Never blast KRX with 1,000+ requests when the shape of the endpoint is wrong.
+            stats["probe_failed"] = True
+            stats["error_count"] = 1
+            stats["errors"] = [
+                "MDCSTAT04901 probe returned no rows for ISIN or ticker ("
+                + ", ".join(str(t) for t in probe.get("tried", []))[:300]
+                + ")"
+            ]
+            stats["elapsed_sec"] = round(time.time() - started, 1)
+            logger.error("MDCSTAT04901 probe failed; skipping %d per-ETF requests. Evidence: %s", len(items), probe)
+            return {"rows": [], "stats": stats}
 
         def code_of(item: Dict[str, Any]) -> str:
             return str(item.get(mode) or "").strip()
