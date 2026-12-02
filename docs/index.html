@@ -166,8 +166,27 @@
             <input id="globalExcludeLev" type="checkbox" class="rounded border-slate-400 text-slate-900 focus:ring-slate-900" />
             <span>레버리지 · 인버스 제외 (1배수)</span>
           </label>
-          <input id="globalSearch" type="text" placeholder="종목명·티커 검색..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs w-44 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          <input id="globalSearch" type="text" placeholder="종목명·티커·운용사 검색..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs w-44 focus:outline-none focus:ring-2 focus:ring-slate-900" />
         </div>
+      </div>
+
+      <!-- Quick issuer filter + live match count -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+        <div id="issuerQuickFilters" class="flex flex-wrap items-center gap-1" role="group" aria-label="운용사 빠른 필터">
+          <span class="text-[11px] font-semibold text-slate-500 mr-1">운용사</span>
+          <button type="button" data-issuer="" class="issuer-chip px-2 py-0.5 rounded-md border text-[11px] font-semibold transition">전체</button>
+          <button type="button" data-issuer="KODEX" class="issuer-chip px-2 py-0.5 rounded-md border text-[11px] font-semibold transition">KODEX</button>
+          <button type="button" data-issuer="TIGER" class="issuer-chip px-2 py-0.5 rounded-md border text-[11px] font-semibold transition">TIGER</button>
+          <button type="button" data-issuer="ACE" class="issuer-chip px-2 py-0.5 rounded-md border text-[11px] font-semibold transition">ACE</button>
+          <button type="button" data-issuer="RISE" class="issuer-chip px-2 py-0.5 rounded-md border text-[11px] font-semibold transition">RISE</button>
+          <button type="button" data-issuer="PLUS" class="issuer-chip px-2 py-0.5 rounded-md border text-[11px] font-semibold transition">PLUS</button>
+          <button type="button" data-issuer="SOL" class="issuer-chip px-2 py-0.5 rounded-md border text-[11px] font-semibold transition">SOL</button>
+          <button type="button" data-issuer="KBSTAR" class="issuer-chip px-2 py-0.5 rounded-md border text-[11px] font-semibold transition">KBSTAR</button>
+          <button type="button" data-issuer="HANARO" class="issuer-chip px-2 py-0.5 rounded-md border text-[11px] font-semibold transition">HANARO</button>
+          <button type="button" data-issuer="KOACT" class="issuer-chip px-2 py-0.5 rounded-md border text-[11px] font-semibold transition">KOACT</button>
+          <button type="button" data-issuer="TIMEFOLIO" class="issuer-chip px-2 py-0.5 rounded-md border text-[11px] font-semibold transition">TIMEFOLIO</button>
+        </div>
+        <span id="searchMatchInfo" class="hidden text-[11px] font-semibold text-slate-600 tabular-nums"></span>
       </div>
 
       <!-- Quick View Filter Pills -->
@@ -178,6 +197,7 @@
           <button data-view="returns" type="button" class="view-pill px-3 py-1 rounded-md text-xs font-bold transition">기간별 수익률 TOP 20</button>
         </div>
         <div class="flex items-center gap-2">
+          <button id="summaryCopyBtn" type="button" class="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-700 text-[11px] font-semibold text-white transition">📋 요약 복사</button>
           <button id="copyCurrentBtn" type="button" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">표 복사</button>
           <button id="exportCsvBtn" type="button" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">CSV 내보내기</button>
         </div>
@@ -201,7 +221,7 @@
         </div>
         <span class="flex flex-col sm:flex-row sm:items-center sm:gap-1.5 text-xs text-slate-500 sm:text-right">
           <span id="ts-retail-flow" class="font-medium text-slate-600 tabular-nums">-</span>
-          <span class="text-slate-400">(단위: 억원)</span>
+          <span class="text-slate-400">(단위: 억원 · 등락률 배지 = 당일 종가)</span>
         </span>
       </div>
 
@@ -210,16 +230,18 @@
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-2.5 border-b border-slate-200 bg-red-50/60 flex items-center justify-between">
             <h3 class="text-sm font-bold text-red-700">개인 순매수 TOP 20</h3>
-            <span class="text-[11px] font-medium text-red-600/80">순매수 대금 기준</span>
+            <span class="flex items-center gap-1.5 text-[11px] font-medium text-red-600/80">
+              <span id="buyMatchCount" class="hidden px-1.5 py-0.5 rounded bg-white border border-red-200 text-red-700 font-bold tabular-nums"></span>
+              순매수 대금 기준
+            </span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
                   <th class="py-2 px-3 w-9 text-center">#</th>
-                  <th class="py-2 px-3">종목명</th>
+                  <th class="py-2 px-3">종목명 / 당일 등락률</th>
                   <th class="py-2 px-3 text-right w-28">순매수(억)</th>
-                  <th class="py-2 px-3 text-right w-20">등락률</th>
                   <th class="py-2 px-3 text-right w-20">거래대금</th>
                 </tr>
               </thead>
@@ -235,16 +257,18 @@
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-2.5 border-b border-slate-200 bg-blue-50/60 flex items-center justify-between">
             <h3 class="text-sm font-bold text-blue-700">개인 순매도 TOP 20</h3>
-            <span class="text-[11px] font-medium text-blue-600/80">순매도 대금 기준</span>
+            <span class="flex items-center gap-1.5 text-[11px] font-medium text-blue-600/80">
+              <span id="sellMatchCount" class="hidden px-1.5 py-0.5 rounded bg-white border border-blue-200 text-blue-700 font-bold tabular-nums"></span>
+              순매도 대금 기준
+            </span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
                   <th class="py-2 px-3 w-9 text-center">#</th>
-                  <th class="py-2 px-3">종목명</th>
+                  <th class="py-2 px-3">종목명 / 당일 등락률</th>
                   <th class="py-2 px-3 text-right w-28">순매도(억)</th>
-                  <th class="py-2 px-3 text-right w-20">등락률</th>
                   <th class="py-2 px-3 text-right w-20">거래대금</th>
                 </tr>
               </thead>
@@ -289,7 +313,10 @@
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-2.5 border-b border-slate-200 bg-red-50/60 flex items-center justify-between">
             <h3 class="text-sm font-bold text-red-700"><span id="topReturnTitle">당일</span> 수익률 상위 TOP 20</h3>
-            <span class="text-[11px] text-slate-500">KRX 수정등락률</span>
+            <span class="flex items-center gap-1.5 text-[11px] text-slate-500">
+              <span id="returnTopMatchCount" class="hidden px-1.5 py-0.5 rounded bg-white border border-red-200 text-red-700 font-bold tabular-nums"></span>
+              KRX 수정등락률
+            </span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -313,7 +340,10 @@
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-2.5 border-b border-slate-200 bg-blue-50/60 flex items-center justify-between">
             <h3 class="text-sm font-bold text-blue-700"><span id="bottomReturnTitle">당일</span> 수익률 하위 TOP 20</h3>
-            <span class="text-[11px] text-slate-500">KRX 수정등락률</span>
+            <span class="flex items-center gap-1.5 text-[11px] text-slate-500">
+              <span id="returnBottomMatchCount" class="hidden px-1.5 py-0.5 rounded bg-white border border-blue-200 text-blue-700 font-bold tabular-nums"></span>
+              KRX 수정등락률
+            </span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -649,6 +679,7 @@
       activePeriod: '1D',
       retailPeriod: '1D',
       expanded: { retailBuy: false, retailSell: false, returnsTop: false, returnsBottom: false },
+      matchCounts: { buy: 0, sell: 0, top: 0, bottom: 0 },
       daily: INITIAL_DAILY,
       listings: INITIAL_LISTINGS
     };
@@ -872,6 +903,8 @@
       };
       const buys = periodMissing ? [] : rawBuys.filter(filterFn);
       const sells = periodMissing ? [] : rawSells.filter(filterFn);
+      state.matchCounts.buy = buys.length;
+      state.matchCounts.sell = sells.length;
 
       const paint = (tbodyId, rows, isBuy) => {
         const tbody = document.getElementById(tbodyId);
@@ -881,7 +914,7 @@
             : rf.available === false
               ? (rf.completeness === 'PENDING' ? '당일 개인 수급은 15:45 이후 공표됩니다.' : 'KRX 수급 집계에 실패했습니다.')
               : '표시할 종목이 없습니다.';
-          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">${msg}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-xs text-slate-400">${msg}</td></tr>`;
           return;
         }
         const maxAbs = Math.max(...rows.map(r => Math.abs(r.net_value_eok || 0)), 1);
@@ -889,8 +922,12 @@
           const pctW = Math.min(100, Math.round((Math.abs(r.net_value_eok || 0) / maxAbs) * 100));
           const valCls = isBuy ? 'text-red-600' : 'text-blue-600';
           const barCls = isBuy ? 'bg-red-500' : 'bg-blue-500';
-          const chg = Number(r.change_pct || 0);
-          const chgCls = chg > 0 ? 'text-red-600' : chg < 0 ? 'text-blue-600' : 'text-slate-500';
+          const chgRaw = (r.fluct_rate === undefined || r.fluct_rate === null) ? r.change_pct : r.fluct_rate;
+          const hasChg = chgRaw !== null && chgRaw !== undefined && !Number.isNaN(Number(chgRaw));
+          const chgNum = hasChg ? Number(chgRaw) : 0;
+          const chgBadge = hasChg
+            ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border tabular-nums ${chgNum > 0 ? 'bg-red-50 text-red-600 border-red-200' : chgNum < 0 ? 'bg-blue-50 text-blue-600 border-blue-200' : 'bg-slate-100 text-slate-500 border-slate-200'}">${chgNum > 0 ? '\u25B2' : chgNum < 0 ? '\u25BC' : '\u2013'} ${fmtPct(chgNum)}</span>`
+            : '<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border bg-slate-100 text-slate-400 border-slate-200">등락 -</span>';
           const url = `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.ticker)}`;
           const estBadge = String(r.flow_source || '').startsWith('naver')
             ? '<span class="ml-1 px-1 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-bold align-middle">추정</span>'
@@ -899,8 +936,11 @@
             <tr class="hover:bg-slate-50 transition">
               <td class="py-2 px-3 text-center text-xs font-bold text-slate-400 tabular-nums">${idx + 1}</td>
               <td class="py-2 px-3">
-                <a href="${url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 hover:text-blue-700 hover:underline">${escapeHtml(r.name)}</a>
-                <span class="ml-1.5 text-[11px] font-mono text-slate-400">${escapeHtml(r.ticker)}</span>${estBadge}
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <a href="${url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 hover:text-blue-700 hover:underline">${escapeHtml(r.name)}</a>
+                  <span class="text-[11px] font-mono text-slate-400">${escapeHtml(r.ticker)}</span>${estBadge}
+                </div>
+                <div class="mt-0.5">${chgBadge}</div>
               </td>
               <td class="py-2 px-3 text-right">
                 <div class="font-bold tabular-nums ${valCls}">${fmtEok(r.net_value_eok, true)}</div>
@@ -908,7 +948,6 @@
                   <div class="bar-fill h-full ${barCls} rounded-full" style="width:${pctW}%"></div>
                 </div>
               </td>
-              <td class="py-2 px-3 text-right tabular-nums font-semibold ${chgCls}">${fmtPct(r.change_pct)}</td>
               <td class="py-2 px-3 text-right tabular-nums text-slate-500">${fmtNum(r.trade_value_eok)}</td>
             </tr>
           `;
@@ -931,6 +970,7 @@
 
       applyFold(buys, 'retailBuy', 'toggleRetailBuyBtn', rows => paint('retailBuyBody', rows, true));
       applyFold(sells, 'retailSell', 'toggleRetailSellBtn', rows => paint('retailSellBody', rows, false));
+      paintMatchInfo();
     }
 
     function applyFold(rows, expKey, btnId, paintFn) {
@@ -944,6 +984,54 @@
       } else {
         btn.classList.add('hidden');
       }
+    }
+
+    const ISSUER_PRESETS = ['KODEX', 'TIGER', 'ACE', 'RISE', 'PLUS', 'SOL', 'KBSTAR', 'HANARO', 'KOACT', 'TIMEFOLIO'];
+
+    function paintIssuerChips() {
+      const q = state.searchQuery.trim().toUpperCase();
+      const activeIssuer = ISSUER_PRESETS.includes(q) ? q : '';
+      document.querySelectorAll('.issuer-chip').forEach(btn => {
+        const active = (btn.dataset.issuer || '') === activeIssuer;
+        btn.className = 'issuer-chip px-2 py-0.5 rounded-md border text-[11px] font-semibold transition ' +
+          (active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100');
+      });
+    }
+
+    function paintMatchInfo() {
+      const q = state.searchQuery.trim();
+      const c = state.matchCounts;
+      const info = document.getElementById('searchMatchInfo');
+      if (info) {
+        if (!q) {
+          info.classList.add('hidden');
+          info.textContent = '';
+        } else {
+          info.classList.remove('hidden');
+          info.textContent = `🔎 '${q}' 매칭 — 순매수 ${c.buy} · 순매도 ${c.sell} · 수익률↑ ${c.top} · 수익률↓ ${c.bottom}건`;
+        }
+      }
+      [['buyMatchCount', c.buy], ['sellMatchCount', c.sell], ['returnTopMatchCount', c.top], ['returnBottomMatchCount', c.bottom]]
+        .forEach(([id, n]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (!q) {
+            el.classList.add('hidden');
+            el.textContent = '';
+            return;
+          }
+          el.classList.remove('hidden');
+          el.textContent = `${n}건`;
+        });
+    }
+
+    function setSearchQuery(value) {
+      state.searchQuery = value;
+      const input = document.getElementById('globalSearch');
+      if (input && input.value !== value) input.value = value;
+      paintIssuerChips();
+      renderRetailTables();
+      renderReturnTables();
     }
 
     function renderReturnTables() {
@@ -1004,8 +1092,11 @@
 
       const topFiltered = (bucket.top || []).filter(filterFn);
       const botFiltered = (bucket.bottom || []).filter(filterFn);
+      state.matchCounts.top = topFiltered.length;
+      state.matchCounts.bottom = botFiltered.length;
       applyFold(topFiltered, 'returnsTop', 'toggleReturnsTopBtn', rows => paint('returnsTopBody', rows));
       applyFold(botFiltered, 'returnsBottom', 'toggleReturnsBottomBtn', rows => paint('returnsBottomBody', rows));
+      paintMatchInfo();
     }
 
     function renderAuditModal() {
@@ -1064,6 +1155,56 @@
       return lines;
     }
 
+    function buildSummaryText() {
+      const d = state.daily;
+      const dailyRf = d.retail_flow || {};
+      const rkey = state.retailPeriod;
+      const block = (dailyRf.periods || {})[rkey];
+      const isPeriod = rkey !== '1D' && !!block;
+      const rf = isPeriod ? block : dailyRf;
+      const periodLabel = RETAIL_PERIOD_LABELS[rkey] || '당일';
+      const pdata = (d.returns || {})[state.activePeriod] || {};
+      const rBucket = state.excludeLev ? (pdata.core_1x || {}) : (pdata.all || {});
+      const q = state.searchQuery.trim().toLowerCase();
+      const keep = r => (!q || `${r.name} ${r.ticker}`.toLowerCase().includes(q))
+        && !(state.excludeLev && r.is_leveraged_inverse);
+      const take = (rows, n = 5) => (rows || []).filter(keep).slice(0, n);
+      const chgText = r => {
+        const v = (r.fluct_rate === undefined || r.fluct_rate === null) ? r.change_pct : r.fluct_rate;
+        return (v === null || v === undefined || Number.isNaN(Number(v))) ? '-' : fmtPct(v);
+      };
+      const flowLine = (r, i) => `${i + 1}. ${r.name} (${r.ticker}) ${fmtEok(r.net_value_eok, true)}억 · ${chgText(r)}`;
+      const retLine = (r, i) => `${i + 1}. ${r.name} (${r.ticker}) ${fmtPct(r.return_pct)}`;
+
+      const lines = [`[KR ETF Board] ${d.as_of_date || '-'} 기준`];
+      const ms = rf.market_summary || {};
+      if (rf.available !== false && ms.total_net_value_eok !== undefined && ms.total_net_value_eok !== null) {
+        lines.push(`전체 ETF 개인 순매수 합계(${periodLabel}${isPeriod ? ' 누적' : ''}): ${fmtEok(ms.total_net_value_eok, true)}억원`);
+      }
+      if (q) lines.push(`필터: ${state.searchQuery.trim()}`);
+
+      const buys = take(rf.top_buy);
+      const sells = take(rf.top_sell);
+      const tops = take(rBucket.top);
+
+      lines.push('', `■ 개인 순매수 TOP ${buys.length} (${periodLabel})`);
+      if (buys.length) buys.forEach((r, i) => lines.push(flowLine(r, i)));
+      else lines.push('- 해당 종목 없음');
+
+      lines.push('', `■ 개인 순매도 TOP ${sells.length} (${periodLabel})`);
+      if (sells.length) sells.forEach((r, i) => lines.push(flowLine(r, i)));
+      else lines.push('- 해당 종목 없음');
+
+      lines.push('', `■ 수익률 TOP ${tops.length} (${pdata.label || state.activePeriod})`);
+      if (tops.length) tops.forEach((r, i) => lines.push(retLine(r, i)));
+      else lines.push('- 해당 종목 없음');
+
+      lines.push('',
+        state.excludeLev ? '· 레버리지·인버스 제외 기준' : '· 레버리지·인버스 포함',
+        '· 등락률은 당일 종가 기준 · 출처 KRX (2중 교차검증 통과 데이터)');
+      return lines.join('\n');
+    }
+
     function renderAll() {
       renderHeader();
       renderNewListingsStrip();
@@ -1072,6 +1213,7 @@
       renderRetailTables();
       renderReturnTables();
       renderAuditModal();
+      paintIssuerChips();
     }
 
     // Event Delegation for clickable new-listing product pills
@@ -1099,8 +1241,17 @@
 
     document.getElementById('globalSearch').addEventListener('input', e => {
       state.searchQuery = e.target.value;
+      paintIssuerChips();
       renderRetailTables();
       renderReturnTables();
+    });
+
+    document.querySelectorAll('.issuer-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const issuer = btn.dataset.issuer || '';
+        const same = issuer !== '' && state.searchQuery.trim().toUpperCase() === issuer;
+        setSearchQuery(same ? '' : issuer);
+      });
     });
 
     document.querySelectorAll('.view-pill').forEach(btn => {
@@ -1127,23 +1278,32 @@
       });
     });
 
-    document.getElementById('copyCurrentBtn').addEventListener('click', () => {
-      const text = buildExportRows().map(r => r.join('\t')).join('\n');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('표 데이터를 클립보드에 복사했습니다. (엑셀 바로 붙여넣기 가능)')).catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
+    document.getElementById('summaryCopyBtn').addEventListener('click', () => {
+      copyText(buildSummaryText(), '요약(TOP 5)을 클립보드에 복사했습니다. 카톡·메신저에 바로 붙여넣으세요.');
     });
 
-    function fallbackCopy(text) {
+    document.getElementById('copyCurrentBtn').addEventListener('click', () => {
+      copyText(buildExportRows().map(r => r.join('\t')).join('\n'), '표 데이터를 클립보드에 복사했습니다. (엑셀 바로 붙여넣기 가능)');
+    });
+
+    function copyText(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
       const ta = document.createElement('textarea');
       ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand('copy');
+      try { document.execCommand('copy'); } catch (err) { /* ignore */ }
       document.body.removeChild(ta);
-      showToast('표 데이터를 클립보드에 복사했습니다.');
+      showToast(msg || '클립보드에 복사했습니다.');
     }
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
