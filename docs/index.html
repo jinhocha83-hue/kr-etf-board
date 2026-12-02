@@ -788,7 +788,8 @@
           const newBadge = isTodayNew
             ? `<span class="ml-1 px-1 py-0.2 rounded text-[9px] font-extrabold leading-none ${isSelected ? 'bg-white/25 text-white' : 'bg-rose-500 text-white'}">NEW</span>`
             : '';
-          return `<button type="button" data-listing-id="${escapeHtml(item.id)}" class="listing-chip inline-flex items-center px-2.5 py-1 rounded-md border text-xs font-semibold transition ${cls}">${escapeHtml(item.product_name || item.title)}${amendTag}${newBadge}</button>`;
+          const cleanName = (item.product_name || item.title || '').replace(/\s*(?:증권\s*)?상장지수투자신탁/g, '').trim();
+          return `<button type="button" data-listing-id="${escapeHtml(item.id)}" class="listing-chip inline-flex items-center px-2.5 py-1 rounded-md border text-xs font-semibold transition ${cls}">${escapeHtml(cleanName)}${amendTag}${newBadge}</button>`;
         }).join('');
       });
 
@@ -800,11 +801,12 @@
         return;
       }
       const st = STAGE_STYLE[selected.stage] || STAGE_STYLE.KRX_LISTING;
+      const cleanSelectedName = (selected.product_name || '').replace(/\s*(?:증권\s*)?상장지수투자신탁/g, '').trim();
       detailBox.classList.remove('hidden');
       document.getElementById('listingDetailContent').innerHTML = `
         <div class="flex flex-wrap items-center gap-2">
           <span class="px-2 py-0.5 rounded border text-[11px] font-bold ${st.chip}">${st.label}</span>
-          <span class="text-sm font-extrabold text-slate-900">${escapeHtml(selected.product_name)}</span>
+          <span class="text-sm font-extrabold text-slate-900">${escapeHtml(cleanSelectedName)}</span>
           ${selected.is_amended ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">기재정정 반영</span>' : ''}
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1 text-xs">

@@ -75,16 +75,23 @@ def extract_issuer(text: str) -> str:
     return "기타운용사"
 
 
+def clean_etf_display_name(name: str) -> str:
+    """Remove boilerplate trust suffixes like '증권상장지수투자신탁' from ETF names."""
+    cleaned = re.sub(r"\s*(?:증권\s*)?상장지수투자신탁", "", name)
+    return re.sub(r"\s+", " ", cleaned).strip(" ·-:,")
+
+
 def extract_product_name(title: str, raw_text: str = "") -> str:
     """Extract concise ETF product name for the compact 3-stage top bar."""
     m = BRAND_PRODUCT_RE.search(f"{title} {raw_text}")
     if m:
-        name = re.sub(r"\s+", " ", m.group(1)).strip(" ·-:,")
+        name = clean_etf_display_name(m.group(1))
         return name[:42]
     cleaned = PREFIX_CLEAN_RE.sub("", title).strip()
     cleaned = re.sub(r"^표준코드\s*발급\s*[·:\-]?\s*", "", cleaned).strip()
     cleaned = re.sub(r"KR7[0-9A-Z]{9}", "", cleaned).strip(" ·-:")
-    return (cleaned or title)[:42]
+    cleaned = clean_etf_display_name(cleaned)
+    return (cleaned or clean_etf_display_name(title))[:42]
 
 
 def is_within_recent_days(date_str: str, ref_date: date, days: int = 7) -> bool:
