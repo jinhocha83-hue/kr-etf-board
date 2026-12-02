@@ -367,6 +367,12 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
             "method": method_label,
             **build_return_rankings(period_records, top_n=20),
         }
+        logger.info(
+            "DIAG %s anchor_target=%s start=%s start_rows=%d start_map=%d krx_period_map=%d records=%d ranked=%d basic_info=%d list_dates_sample=%s",
+            pkey, anchor_target, start_yyyymmdd, len(start_rows), len(start_map), len(krx_period_map),
+            len(period_records), returns_by_period[pkey]["eligible_count"], len(basic_info),
+            [m.get("list_date") for m in list(basic_info.values())[:3]],
+        )
 
     payload = {
         "schema_version": "2.0.0",
