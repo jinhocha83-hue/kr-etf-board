@@ -291,8 +291,11 @@ class KRXClient:
             if cur.weekday() < 5:
                 ds = cur.strftime("%Y%m%d")
                 rows = self.fetch_etf_daily_prices(ds)
-                if len(rows) >= 100:
-                    return ds, rows
+                # KRX returns holiday (e.g. 12/31 year-end) responses as full-length rows
+                # with zero/empty prices, so only rows carrying a real close price count.
+                traded = [r for r in rows if str(r.get("ticker") or "").strip() and (r.get("close") or 0) > 0]
+                if len(traded) >= 100:
+                    return ds, traded
             cur -= timedelta(days=1)
         raise KRXClientError(f"No valid KRX trading day within {max_lookback_days} days of {target}.")
 

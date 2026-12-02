@@ -17,6 +17,7 @@ from fetch_daily_board import (
     is_leveraged_or_inverse,
 )
 from fetch_new_listings import classify_stage, extract_issuer, extract_product_name, is_within_recent_days
+from krx_client import KRXClient, KRXCredentials
 from validate_data import validate_daily_board
 
 
@@ -83,6 +84,21 @@ class TestETFBoardV2(unittest.TestCase):
     def test_stage_and_issuer(self):
         self.assertEqual(classify_stage("[기재정정] 일괄신고서(집합투자증권)"), "DART_FILING")
         self.assertEqual(extract_issuer("TIGER 미국배당커버드콜타겟"), "미래에셋자산운용")
+
+    def test_resolve_trading_day_skips_holiday_zero_price_rows(self):
+        """KRX holiday responses (e.g. 12/31 year-end) come back as full-length rows
+        with zero prices; they must not be accepted as a trading day."""
+        holiday_rows = [{"ticker": f"{i:06d}", "name": "x", "close": 0} for i in range(1000)]
+        real_rows = [{"ticker": f"{i:06d}", "name": "x", "close": 10000} for i in range(1000)]
+
+        def fake_fetch(yyyymmdd: str):
+            return holiday_rows if yyyymmdd == "20251231" else real_rows
+
+        client = KRXClient(KRXCredentials())
+        client.fetch_etf_daily_prices = fake_fetch  # type: ignore[assignment]
+        day, rows = client.resolve_trading_day(date(2025, 12, 31))
+        self.assertEqual(day, "20251230")
+        self.assertEqual(len(rows), 1000)
 
     def test_validation_gate_blocks_failed_double_check(self):
         bad = {
