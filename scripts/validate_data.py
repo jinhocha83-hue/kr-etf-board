@@ -10,7 +10,17 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
-REQUIRED_PERIODS = ["1D", "1M", "3M", "6M", "1Y", "YTD"]
+REQUIRED_PERIODS = ["1D", "1W", "1M", "3M", "6M", "1Y", "YTD"]
+RETAIL_PERIODS = ["1D", "1W", "1M", "1Y", "YTD"]
+
+
+def _version_at_least(value: Any, target: tuple) -> bool:
+    """Schema gate for checks that only newer payloads must satisfy."""
+    try:
+        parts = tuple(int(p) for p in str(value or "0").split(".")[:3])
+    except ValueError:
+        return False
+    return parts >= target
 
 
 def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> List[str]:
@@ -109,6 +119,43 @@ def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> Li
                 f"{rc.get('summed_net_eok')}억 vs KRX {rc.get('krx_aggregate_net_eok')}억 "
                 f"(diff {rc.get('diff_eok')}억, failed items {rc.get('failed_count')})"
             )
+
+    if available and not stale and _version_at_least(data.get("schema_version"), (2, 3, 0)):
+        periods = rf.get("periods")
+        if not isinstance(periods, dict) or not periods:
+            errors.append("retail_flow.periods missing (당일/1주일/한달/1년/YTD 기간별 수급).")
+        else:
+            for pkey in RETAIL_PERIODS:
+                block = periods.get(pkey)
+                if not isinstance(block, dict):
+                    errors.append(f"retail_flow.periods.{pkey} missing")
+                    continue
+                for date_key in ("start_date", "end_date"):
+                    if not block.get(date_key):
+                        errors.append(f"retail_flow.periods.{pkey} missing {date_key}")
+                cov = block.get("coverage") or {}
+                if int(cov.get("official") or 0) + int(cov.get("estimated") or 0) <= 0:
+                    errors.append(f"retail_flow.periods.{pkey} covers zero ETFs")
+                if "total_net_value_eok" not in (block.get("market_summary") or {}):
+                    errors.append(f"retail_flow.periods.{pkey}.market_summary missing total_net_value_eok")
+                for key, asc in (("top_buy", False), ("top_sell", True)):
+                    prows = block.get(key) or []
+                    if not prows:
+                        errors.append(f"retail_flow.periods.{pkey}.{key} is empty")
+                    if len(prows) > 20:
+                        errors.append(f"retail_flow.periods.{pkey}.{key} has {len(prows)} rows (max 20)")
+                    prev = None
+                    for idx, row in enumerate(prows, 1):
+                        nv = row.get("net_value")
+                        if nv is None or (not asc and nv <= 0) or (asc and nv >= 0):
+                            errors.append(f"retail_flow.periods.{pkey}.{key}[{idx}] invalid sign: {nv}")
+                        if prev is not None and ((not asc and nv > prev) or (asc and nv < prev)):
+                            errors.append(f"retail_flow.periods.{pkey}.{key} sorting violated at index {idx}")
+                        prev = nv
+                for key in ("core_1x_top_buy", "core_1x_top_sell"):
+                    for idx, row in enumerate(block.get(key) or [], 1):
+                        if row.get("is_leveraged_inverse"):
+                            errors.append(f"retail_flow.periods.{pkey}.{key}[{idx}] leaked leveraged/inverse ETF")
 
     returns = data.get("returns", {})
     for pkey in REQUIRED_PERIODS:

@@ -44,6 +44,7 @@ KRX_LOGIN_JSP = "https://data.krx.co.kr/contents/MDC/COMS/client/view/login.jsp?
 KRX_LOGIN_POST = "https://data.krx.co.kr/contents/MDC/COMS/client/MDCCOMS001D1.cmd"
 KRX_REFERER = "https://data.krx.co.kr/contents/MDC/MDI/outerLoader/index.cmd"
 NAVER_TREND_URL = "https://m.stock.naver.com/api/stock/{ticker}/trend"
+NAVER_TREND_PAGE_SIZE = 50  # Naver rejects pageSize > 50 with HTTP 400
 NAVER_STOCK_REFERER = "https://m.stock.naver.com/domestic/stock/{ticker}/total"
 
 BLD_ETF_DAILY = "dbms/MDC/STAT/standard/MDCSTAT04301"
@@ -162,6 +163,8 @@ class KRXClient:
         self._next_slot = 0.0
         self.min_request_interval = min_request_interval
         self.request_jitter = request_jitter
+        # Payload shape MDCSTAT04901 accepted (discovered once, reused for period calls).
+        self._retail_plan: Optional[Dict[str, Any]] = None
 
     # ------------------------------------------------------------------ HTTP
     def _throttle(self) -> None:
@@ -403,11 +406,16 @@ class KRXClient:
         return out
 
     # --------------------------------------------------- ETF retail flow
-    def fetch_etf_retail_market_flow(self, yyyymmdd: str) -> Dict[str, Any]:
-        """MDCSTAT04801: ETF market-wide investor trading totals for one day."""
+    def fetch_etf_retail_market_flow(self, yyyymmdd: str, end_yyyymmdd: Optional[str] = None) -> Dict[str, Any]:
+        """MDCSTAT04801: ETF market-wide investor trading totals.
+
+        With only `yyyymmdd` it is one day; with `end_yyyymmdd` KRX returns the
+        period aggregate (기간합계) for that range.
+        """
+        end = end_yyyymmdd or yyyymmdd
         data = self._post_bld(
             BLD_ETF_RETAIL_MARKET,
-            {"strtDd": yyyymmdd, "endDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false"},
+            {"strtDd": yyyymmdd, "endDd": end, "share": "1", "money": "1", "csvxls_isNo": "false"},
         )
         investors: Dict[str, Dict[str, Any]] = {}
         for row in data.get("output") or []:
@@ -418,9 +426,9 @@ class KRXClient:
         retail = investors.get(RETAIL_INVESTOR)
         if retail is None:
             raise KRXClientError(
-                f"MDCSTAT04801 for {yyyymmdd} has no 개인 row (investors seen: {list(investors)[:13]})"
+                f"MDCSTAT04801 for {yyyymmdd}~{end} has no 개인 row (investors seen: {list(investors)[:13]})"
             )
-        return {"date": yyyymmdd, "investors": investors, "retail": retail}
+        return {"date": yyyymmdd, "end_date": end, "investors": investors, "retail": retail}
 
     def fetch_etf_retail_item(
         self,
@@ -645,6 +653,128 @@ class KRXClient:
             logger.warning("Retail flow sample failures: %s", stats["errors"][:5])
         return {"rows": rows, "stats": stats}
 
+    def fetch_etf_retail_flows_range(
+        self,
+        start_yyyymmdd: str,
+        end_yyyymmdd: str,
+        items: List[Dict[str, Any]],
+        max_workers: int = 8,
+    ) -> Dict[str, Any]:
+        """Period aggregate retail net flow per ETF (MDCSTAT04901 기간합계).
+
+        One call per ETF returns that ETF's investor totals for strtDd~endDd, so a
+        week/month/year window costs the same as one day. The payload shape is
+        discovered once (and reused for later periods).
+        """
+        started = time.time()
+        stats: Dict[str, Any] = {
+            "requested": len(items),
+            "succeeded": 0,
+            "failed": 0,
+            "failed_ratio": 0.0,
+            "missing_id": 0,
+            "id_mode": None,
+            "workers": max_workers,
+            "identity_mismatch": 0,
+            "errors": [],
+            "elapsed_sec": 0.0,
+            "range": f"{start_yyyymmdd}~{end_yyyymmdd}",
+        }
+        if not items:
+            return {"rows": [], "stats": stats}
+
+        plan = self._retail_plan
+        if plan is None:
+            plan, probe = self._probe_shape(end_yyyymmdd, items)
+            stats["probe"] = probe
+            if plan is None:
+                stats["probe_failed"] = True
+                stats["error_count"] = 1
+                stats["errors"] = ["MDCSTAT04901 probe returned no rows; period batch skipped"]
+                stats["elapsed_sec"] = round(time.time() - started, 1)
+                logger.error("MDCSTAT04901 probe failed for period batch: %s", probe)
+                return {"rows": [], "stats": stats}
+            self._retail_plan = plan
+        stats["id_mode"] = plan.get("label")
+
+        code_key = "ticker" if "ticker" in plan["label"] else "isin"
+
+        def code_of(item: Dict[str, Any]) -> str:
+            return str(item.get(code_key) or "").strip()
+
+        def fetch_one(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+            return self.fetch_etf_retail_item(
+                end_yyyymmdd,
+                code_of(item),
+                minimal=plan["minimal"],
+                strt=start_yyyymmdd,
+                end=end_yyyymmdd,
+            )
+
+        workable = [it for it in items if code_of(it)]
+        stats["missing_id"] = len(items) - len(workable)
+
+        rows: List[Dict[str, Any]] = []
+        errors: List[str] = []
+
+        def run_pass(batch: List[Dict[str, Any]], workers: int) -> List[Dict[str, Any]]:
+            failed_items: List[Dict[str, Any]] = []
+            if not batch:
+                return failed_items
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                futures = {pool.submit(fetch_one, it): it for it in batch}
+                for fut in as_completed(futures):
+                    item = futures[fut]
+                    try:
+                        got = fut.result()
+                    except KRXClientError as exc:
+                        failed_items.append(item)
+                        errors.append(f"{item['ticker']}: {exc}"[:220])
+                        continue
+                    if not got or not got.get("retail"):
+                        failed_items.append(item)
+                        errors.append(f"{item['ticker']}: empty 04901 output for {code_of(item)}")
+                        continue
+                    retail = got["retail"]
+                    if not (retail.get("net_volume_identity_ok", True) and retail.get("net_value_identity_ok", True)):
+                        stats["identity_mismatch"] += 1
+                    rows.append({
+                        "ticker": item["ticker"],
+                        "name": item.get("name") or "",
+                        "isin": item.get("isin") or "",
+                        "buy_value": retail["buy_value"],
+                        "sell_value": retail["sell_value"],
+                        "net_value": retail["net_value"],
+                        "buy_volume": retail["buy_volume"],
+                        "sell_volume": retail["sell_volume"],
+                        "net_volume": retail["net_volume"],
+                        "flow_source": "krx_mdcstat04901",
+                        "total_trade_value": 0,
+                    })
+            return failed_items
+
+        failed = run_pass(workable, max_workers)
+        stats["failed"] = len(failed)
+        if failed and len(failed) < len(workable):
+            logger.info("Retrying %d failed period retail queries with 2 workers", len(failed))
+            time.sleep(10)
+            still_failed = run_pass(failed, 2)
+            stats["retried"] = len(failed)
+            stats["failed"] = len(still_failed)
+        stats["failed_ratio"] = round(stats["failed"] / len(workable), 4) if workable else 0.0
+        stats["succeeded"] = len(rows)
+        stats["errors"] = errors[:12]
+        stats["error_count"] = len(errors)
+        stats["elapsed_sec"] = round(time.time() - started, 1)
+        rows.sort(key=lambda r: r["ticker"])
+        logger.info(
+            "Period retail fetch %s: %d/%d succeeded (%.1f%%), %.1fs",
+            stats["range"], stats["succeeded"], stats["requested"],
+            100.0 * stats["succeeded"] / stats["requested"] if stats["requested"] else 0.0,
+            stats["elapsed_sec"],
+        )
+        return {"rows": rows, "stats": stats}
+
     # --------------------------------------------- Naver Finance retail fallback
     @staticmethod
     def parse_naver_trend_for_date(
@@ -681,6 +811,50 @@ class KRXClient:
                 "total_trade_value": 0,
             }
         return None
+
+    @staticmethod
+    def parse_naver_trend_period(
+        trend_rows: List[Dict[str, Any]],
+        start_yyyymmdd: str,
+        end_yyyymmdd: str,
+        ticker: str,
+        name: str,
+    ) -> Optional[Dict[str, Any]]:
+        """Sum 개인순매수 주수 over [start, end], each day valued at its own close.
+
+        Returns an estimate row tagged flow_source="naver_period_estimate"; the daily
+        close prices are Naver's own, so no single-day price is extrapolated.
+        """
+        total_value = 0
+        total_qty = 0
+        days = 0
+        for row in trend_rows or []:
+            biz = str(row.get("bizdate", "")).replace("-", "").replace(".", "").strip()
+            if not biz or biz < start_yyyymmdd or biz > end_yyyymmdd:
+                continue
+            net_qty = parse_int(row.get("individualPureBuyQuant"))
+            if net_qty is None:
+                continue
+            px = parse_int(row.get("closePrice")) or 0
+            total_value += net_qty * px
+            total_qty += net_qty
+            days += 1
+        if days == 0:
+            return None
+        return {
+            "ticker": ticker,
+            "name": name,
+            "isin": "",
+            "buy_value": 0,
+            "sell_value": 0,
+            "net_value": int(total_value),
+            "buy_volume": 0,
+            "sell_volume": 0,
+            "net_volume": int(total_qty),
+            "flow_source": "naver_period_estimate",
+            "total_trade_value": 0,
+            "days": days,
+        }
 
     def fetch_etf_retail_flow_batch_naver(
         self,
@@ -754,6 +928,85 @@ class KRXClient:
         logger.info(
             "Naver retail fallback: %d/%d succeeded in %.1fs",
             stats["succeeded"], stats["requested"], stats["elapsed_sec"],
+        )
+        return {"rows": rows, "stats": stats}
+
+    def fetch_etf_period_flow_batch_naver(
+        self,
+        start_yyyymmdd: str,
+        end_yyyymmdd: str,
+        items: List[Dict[str, Any]],
+        max_workers: int = 6,
+        max_pages: int = 7,
+    ) -> Dict[str, Any]:
+        """Estimate a period's retail net flow from Naver's daily investor trend.
+
+        Used only for ETFs whose KRX period call failed. Each day's 개인순매수 주수 is
+        valued at that day's close and summed, and the row is tagged
+        flow_source="naver_period_estimate" so it never passes as exchange data.
+        """
+        started = time.time()
+        stats: Dict[str, Any] = {"requested": len(items), "succeeded": 0, "failed": 0, "elapsed_sec": 0.0, "errors": []}
+        if not items:
+            return {"rows": [], "stats": stats}
+        rows: List[Dict[str, Any]] = []
+        errors: List[str] = []
+
+        def fetch_one(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+            ticker = str(item.get("ticker") or "").strip()
+            if not ticker:
+                return None
+            trend_rows: List[Dict[str, Any]] = []
+            for page in range(1, max_pages + 1):
+                self._throttle()
+                resp = self._thread_session().get(
+                    NAVER_TREND_URL.format(ticker=ticker),
+                    params={"pageSize": NAVER_TREND_PAGE_SIZE, "page": page},
+                    headers={"Referer": NAVER_STOCK_REFERER.format(ticker=ticker)},
+                    timeout=12,
+                )
+                if resp.status_code != 200:
+                    raise KRXClientError(f"naver HTTP {resp.status_code}")
+                payload = resp.json()
+                if isinstance(payload, list):
+                    batch = payload
+                elif isinstance(payload, dict):
+                    batch = payload.get("result") or payload.get("chartData") or []
+                else:
+                    batch = []
+                trend_rows.extend(batch)
+                if len(batch) < NAVER_TREND_PAGE_SIZE:
+                    break
+                dates = [str(r.get("bizdate", "")).replace("-", "").replace(".", "").strip() for r in batch]
+                if dates and min(dates) < start_yyyymmdd:
+                    break
+            return self.parse_naver_trend_period(
+                trend_rows, start_yyyymmdd, end_yyyymmdd, ticker, item.get("name") or ""
+            )
+
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futures = {pool.submit(fetch_one, it): it for it in items}
+            for fut in as_completed(futures):
+                item = futures[fut]
+                try:
+                    rec = fut.result()
+                except Exception as exc:  # network / JSON / request errors
+                    errors.append(f"{item.get('ticker')}: {exc}"[:160])
+                    stats["failed"] += 1
+                    continue
+                if rec is None:
+                    stats["failed"] += 1
+                    continue
+                rows.append(rec)
+
+        stats["succeeded"] = len(rows)
+        stats["errors"] = errors[:12]
+        stats["error_count"] = len(errors)
+        stats["elapsed_sec"] = round(time.time() - started, 1)
+        rows.sort(key=lambda r: r["ticker"])
+        logger.info(
+            "Naver period fallback %s~%s: %d/%d succeeded in %.1fs",
+            start_yyyymmdd, end_yyyymmdd, stats["succeeded"], stats["requested"], stats["elapsed_sec"],
         )
         return {"rows": rows, "stats": stats}
 

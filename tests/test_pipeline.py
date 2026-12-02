@@ -9,7 +9,10 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from fetch_daily_board import (
+    PERIOD_SPECS,
+    RETAIL_PERIOD_SPECS,
     build_retail_flow_rankings,
+    build_retail_period_block,
     build_return_rankings,
     build_section_timestamps,
     compute_anchor_target,
@@ -19,6 +22,7 @@ from fetch_daily_board import (
     double_check_retail_aggregate,
     is_eligible_for_period,
     is_leveraged_or_inverse,
+    retail_period_window,
     retail_status_label,
 )
 from fetch_new_listings import (
@@ -497,6 +501,128 @@ class TestETFBoardV2(unittest.TestCase):
 
         unavailable = retail_status_label({"available": False}, "RETAIL_UNAVAILABLE")
         self.assertIn("미제공", unavailable)
+
+    # --- 1주일 수익률 + 개인수급 기간별(당일/1주일/한달/1년/YTD) ---
+
+    def test_returns_1w_anchor_and_specs(self):
+        self.assertIn(("1W", "1주일"), PERIOD_SPECS)
+        self.assertEqual(compute_anchor_target(date(2026, 12, 2), "1W"), date(2026, 11, 25))
+
+    def test_retail_period_windows(self):
+        as_of = date(2026, 12, 2)
+        self.assertEqual(retail_period_window(as_of, "1D"), as_of)
+        self.assertEqual(retail_period_window(as_of, "1W"), date(2026, 11, 25))
+        self.assertEqual(retail_period_window(as_of, "1M"), date(2026, 11, 2))
+        self.assertEqual(retail_period_window(as_of, "1Y"), date(2025, 12, 2))
+        self.assertEqual(retail_period_window(as_of, "YTD"), date(2026, 1, 1))
+        self.assertEqual([k for k, _ in RETAIL_PERIOD_SPECS], ["1D", "1W", "1M", "1Y", "YTD"])
+
+    def test_build_retail_period_block_ranks_and_filters(self):
+        rows = [
+            {"ticker": "360750", "name": "TIGER 미국S&P500", "net_value": 500, "buy_value": 900, "sell_value": 400,
+             "net_volume": 10, "flow_source": "krx_mdcstat04901"},
+            {"ticker": "122630", "name": "KODEX 레버리지", "net_value": 900, "buy_value": 1900, "sell_value": 1000,
+             "net_volume": 30, "flow_source": "krx_mdcstat04901"},
+            {"ticker": "252670", "name": "KODEX 200선물인버스2X", "net_value": -800, "buy_value": 100,
+             "sell_value": 900, "net_volume": -40, "flow_source": "krx_mdcstat04901"},
+            {"ticker": "069500", "name": "KODEX 200", "net_value": -300, "buy_value": 200, "sell_value": 500,
+             "net_volume": -5, "flow_source": "naver_period_estimate"},
+        ]
+        price_map = {
+            "360750": {"name": "TIGER 미국S&P500", "value": 1000, "aum": 2_000, "change_pct": 0.5},
+            "122630": {"name": "KODEX 레버리지", "value": 900, "aum": 1_000, "change_pct": 1.2},
+            "252670": {"name": "KODEX 200선물인버스2X", "value": 800, "aum": 900, "change_pct": -1.0},
+            "069500": {"name": "KODEX 200", "value": 700, "aum": 5_000, "change_pct": -0.3},
+        }
+        market_flow = {"retail": {"net_value": 300, "buy_value": 3100, "sell_value": 2800}}
+        block = build_retail_period_block(
+            rows, price_map, "1주일", "20261125", "20261202", market_flow,
+            {"official": 3, "estimated": 1, "universe": 10},
+        )
+        self.assertEqual(block["label"], "1주일")
+        self.assertEqual(block["start_date"], "2026-11-25")
+        self.assertEqual([r["ticker"] for r in block["top_buy"]], ["122630", "360750"])
+        self.assertEqual([r["ticker"] for r in block["core_1x_top_buy"]], ["360750"])
+        self.assertEqual([r["ticker"] for r in block["top_sell"]], ["252670", "069500"])
+        self.assertEqual([r["ticker"] for r in block["core_1x_top_sell"]], ["069500"])
+        self.assertEqual(block["market_summary"]["retail_source"], "MDCSTAT04801_PERIOD")
+        self.assertEqual(block["market_summary"]["total_net_value_eok"], 0.0)
+        self.assertTrue(block["estimated"])
+        self.assertEqual(block["coverage"]["estimated"], 1)
+
+    def test_parse_naver_trend_period_sums_daily_close_values(self):
+        trend = [
+            {"bizdate": "20261202", "individualPureBuyQuant": "+10", "closePrice": "1,000"},
+            {"bizdate": "20261201", "individualPureBuyQuant": "-4", "closePrice": "500"},
+            {"bizdate": "20261120", "individualPureBuyQuant": "+100", "closePrice": "9,999"},  # outside 1W window
+        ]
+        rec = KRXClient.parse_naver_trend_period(trend, "20261125", "20261202", "069500", "KODEX 200")
+        self.assertIsNotNone(rec)
+        self.assertEqual(rec["net_value"], 10 * 1000 - 4 * 500)
+        self.assertEqual(rec["net_volume"], 6)
+        self.assertEqual(rec["days"], 2)
+        self.assertEqual(rec["flow_source"], "naver_period_estimate")
+
+    def _period_payload(self):
+        def block(key, label, start, buy_tickers, sell_tickers):
+            return {
+                "label": label, "start_date": start, "end_date": "2026-12-02",
+                "market_summary": {"total_net_value_eok": 10.0},
+                "coverage": {"official": 3, "estimated": 0},
+                "top_buy": [{"ticker": t, "net_value": 100 - i * 10, "is_leveraged_inverse": False}
+                            for i, t in enumerate(buy_tickers)],
+                "top_sell": [{"ticker": t, "net_value": -100 + i * 10, "is_leveraged_inverse": False}
+                             for i, t in enumerate(sell_tickers)],
+                "core_1x_top_buy": [], "core_1x_top_sell": [],
+            }
+        return {
+            "schema_version": "2.3.0", "is_sample": False, "as_of_date": "2026-12-02",
+            "total_etf_count": 900,
+            "validation": {"double_check": {"overall_passed": True}},
+            "retail_flow": {
+                "available": True,
+                "market_summary": {
+                    "total_net_value_eok": 100.0, "total_buy_value_eok": 500.0, "total_sell_value_eok": 400.0,
+                    "retail_source": "MDCSTAT04801", "official_row_count": 1, "estimated_row_count": 0,
+                    "covered_etf_count": 1, "net_buy_etf_count": 60, "net_sell_etf_count": 55,
+                },
+                "top_buy": [{"ticker": "360750", "net_value": 100, "net_value_eok": 1.0,
+                             "buy_value": 200, "sell_value": 100}],
+                "top_sell": [],
+                "fetch_stats": {"failed_ratio": 0.0},
+                "periods": {
+                    "1D": block("1D", "당일", "2026-12-02", ["a"], ["b"]),
+                    "1W": block("1W", "1주일", "2026-11-25", ["a"], ["b"]),
+                    "1M": block("1M", "한달", "2026-11-02", ["a"], ["b"]),
+                    "1Y": block("1Y", "1년", "2025-12-02", ["a"], ["b"]),
+                    "YTD": block("YTD", "YTD", "2026-01-01", ["a"], ["b"]),
+                },
+            },
+            "returns": {},
+        }
+
+    def test_validation_accepts_period_blocks(self):
+        errs = [e for e in validate_daily_board(self._period_payload()) if "periods" in e]
+        self.assertEqual(errs, [])
+
+    def test_validation_flags_missing_or_unsorted_period_block(self):
+        payload = self._period_payload()
+        del payload["retail_flow"]["periods"]["1W"]
+        payload["retail_flow"]["periods"]["1M"]["top_buy"] = [
+            {"ticker": "x", "net_value": 10, "is_leveraged_inverse": False},
+            {"ticker": "y", "net_value": 99, "is_leveraged_inverse": False},
+        ]
+        errs = validate_daily_board(payload)
+        self.assertTrue(any("periods.1W missing" in e for e in errs))
+        self.assertTrue(any("periods.1M.top_buy sorting violated" in e for e in errs))
+
+    def test_validation_requires_1w_returns(self):
+        payload = self._period_payload()
+        payload["returns"] = {k: {"label": k, "all": {"top": [], "bottom": []},
+                                 "core_1x": {"top": [], "bottom": []}}
+                              for k in ("1D", "1M", "3M", "6M", "1Y", "YTD")}
+        errs = validate_daily_board(payload)
+        self.assertTrue(any("Missing return period: 1W" in e for e in errs))
 
 
 if __name__ == "__main__":

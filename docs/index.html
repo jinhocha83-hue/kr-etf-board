@@ -185,8 +185,17 @@
     <!-- SECTION 2: 당일 개인 순매수 / 순매도 TOP 20 (현재가 컬럼 제거)       -->
     <!-- ================================================================== -->
     <section id="section-retail" class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm sm:text-base font-extrabold text-slate-900">당일 개인 수급 TOP 20</h2>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 mr-1">개인 수급 TOP 20</h2>
+          <div class="flex flex-wrap items-center gap-1" role="tablist" aria-label="개인 수급 기간 선택">
+            <button data-retail-period="1D" type="button" class="retail-period-pill px-3 py-1 rounded-lg text-xs font-bold transition">당일</button>
+            <button data-retail-period="1W" type="button" class="retail-period-pill px-3 py-1 rounded-lg text-xs font-bold transition">1주일</button>
+            <button data-retail-period="1M" type="button" class="retail-period-pill px-3 py-1 rounded-lg text-xs font-bold transition">한달</button>
+            <button data-retail-period="1Y" type="button" class="retail-period-pill px-3 py-1 rounded-lg text-xs font-bold transition">1년</button>
+            <button data-retail-period="YTD" type="button" class="retail-period-pill px-3 py-1 rounded-lg text-xs font-bold transition">YTD</button>
+          </div>
+        </div>
         <span class="flex flex-col sm:flex-row sm:items-center sm:gap-1.5 text-xs text-slate-500 sm:text-right">
           <span id="ts-retail-flow" class="font-medium text-slate-600 tabular-nums">-</span>
           <span class="text-slate-400">(단위: 억원)</span>
@@ -255,6 +264,7 @@
           <h2 class="text-sm sm:text-base font-extrabold text-slate-900 mr-1">기간별 수익률 TOP 20</h2>
           <div class="flex flex-wrap items-center gap-1" role="tablist" aria-label="수익률 기간 선택">
             <button data-period="1D" type="button" class="period-pill px-3 py-1 rounded-lg text-xs font-bold transition">당일</button>
+            <button data-period="1W" type="button" class="period-pill px-3 py-1 rounded-lg text-xs font-bold transition">1주일</button>
             <button data-period="1M" type="button" class="period-pill px-3 py-1 rounded-lg text-xs font-bold transition">1개월</button>
             <button data-period="3M" type="button" class="period-pill px-3 py-1 rounded-lg text-xs font-bold transition">3개월</button>
             <button data-period="6M" type="button" class="period-pill px-3 py-1 rounded-lg text-xs font-bold transition">6개월</button>
@@ -600,12 +610,41 @@
       ...INITIAL_LISTINGS.stages.KRX_LISTING
     ];
 
+    // 미리보기(오프라인)용: 실제 JSON을 불러오기 전에도 모든 기간 탭이 비어 보이지 않게 한다.
+    // 수치는 예시 값이며 배너로 미리보기임이 표시된다.
+    if (INITIAL_DAILY.is_sample) {
+      const sd = INITIAL_DAILY.as_of_date;
+      if (!INITIAL_DAILY.returns['1W']) {
+        INITIAL_DAILY.returns['1W'] = Object.assign({}, INITIAL_DAILY.returns['1D'], { label: '1주일' });
+      }
+      const srf = INITIAL_DAILY.retail_flow || {};
+      if (!srf.periods) {
+        srf.periods = {};
+        [['1D', '당일'], ['1W', '1주일'], ['1M', '한달'], ['1Y', '1년'], ['YTD', 'YTD']].forEach(([k, label]) => {
+          srf.periods[k] = {
+            label: label,
+            start_date: sd,
+            end_date: sd,
+            source: srf.source,
+            estimated: true,
+            market_summary: srf.market_summary,
+            coverage: { official: 942, estimated: 0, universe: 942 },
+            top_buy: srf.top_buy || [],
+            top_sell: srf.top_sell || [],
+            core_1x_top_buy: srf.core_1x_top_buy || [],
+            core_1x_top_sell: srf.core_1x_top_sell || []
+          };
+        });
+      }
+    }
+
     const state = {
       viewMode: 'all', // 'all' | 'retail' | 'returns'
       selectedListingId: null,
       excludeLev: false,
       searchQuery: '',
       activePeriod: '1D',
+      retailPeriod: '1D',
       expanded: { retailBuy: false, retailSell: false, returnsTop: false, returnsBottom: false },
       daily: INITIAL_DAILY,
       listings: INITIAL_LISTINGS
@@ -736,11 +775,17 @@
     }
 
     function renderMarketSummary() {
-      const rf = state.daily.retail_flow || {};
+      const dailyRf = state.daily.retail_flow || {};
+      const periodBlock = (dailyRf.periods || {})[state.retailPeriod];
+      const isPeriodView = state.retailPeriod !== '1D' && !!periodBlock;
+      const rf = isPeriodView ? periodBlock : dailyRf;
       const ms = rf.market_summary || {};
       const el = document.getElementById('marketRetailTotal');
       const sub = document.getElementById('marketRetailSub');
-      document.getElementById('marketTradeTotal').textContent = fmtEok(ms.total_etf_trade_value_eok, false) + '억원';
+      const tradeEl = document.getElementById('marketTradeTotal');
+      tradeEl.textContent = ms.total_etf_trade_value_eok === undefined
+        ? '—'
+        : fmtEok(ms.total_etf_trade_value_eok, false) + '억원';
 
       if (rf.available === false) {
         el.textContent = rf.completeness === 'PENDING' ? '집계 전' : '집계 실패';
@@ -763,7 +808,8 @@
       const estNote = (ms.estimated_row_count || 0) > 0
         ? ` · 추정 ${fmtNum(ms.estimated_row_count)}종목 포함`
         : '';
-      sub.textContent = (rf.stale ? '전일 기준 · ' : '') + base + estNote;
+      const periodNote = isPeriodView ? `${periodBlock.label} 누적 · ` : '';
+      sub.textContent = periodNote + (rf.stale ? '전일 기준 · ' : '') + base + estNote;
 
       document.getElementById('marketBreadth').innerHTML =
         `<span class="text-red-600">순매수 ${fmtNum(ms.net_buy_etf_count)}</span> <span class="text-slate-300">/</span> <span class="text-blue-600">순매도 ${fmtNum(ms.net_sell_etf_count)}</span>`;
@@ -780,7 +826,16 @@
     }
 
     function renderRetailTables() {
-      const rf = state.daily.retail_flow || {};      const rawBuys = state.excludeLev && rf.core_1x_top_buy ? rf.core_1x_top_buy : (rf.top_buy || []);
+      document.querySelectorAll('.retail-period-pill').forEach(btn => {
+        const active = btn.dataset.retailPeriod === state.retailPeriod;
+        btn.className = 'retail-period-pill px-3 py-1 rounded-lg text-xs font-bold transition ' +
+          (active ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+      });
+      const dailyRf = state.daily.retail_flow || {};
+      const periodBlock = (dailyRf.periods || {})[state.retailPeriod];
+      if (state.retailPeriod !== '1D' && !periodBlock) state.retailPeriod = '1D';
+      const isPeriodView = state.retailPeriod !== '1D' && !!periodBlock;
+      const rf = isPeriodView ? periodBlock : dailyRf;      const rawBuys = state.excludeLev && rf.core_1x_top_buy ? rf.core_1x_top_buy : (rf.top_buy || []);
       const rawSells = state.excludeLev && rf.core_1x_top_sell ? rf.core_1x_top_sell : (rf.top_sell || []);
       const q = state.searchQuery.trim().toLowerCase();
       const filterFn = r => {
@@ -831,9 +886,17 @@
         }).join('');
       };
       const rfTs = state.daily.section_timestamps?.retail_flow;
-      document.getElementById('ts-retail-flow').textContent = rfTs
-        ? `기준일 ${rfTs.as_of_date} · 수집 ${rfTs.updated_at_kst} (${rfTs.status_label})`
-        : `기준일 ${state.daily.as_of_date || '-'} · 갱신 ${(state.daily.generated_at_kst || '').replace('T', ' ').slice(0, 16)} KST`;
+      const stamp = rfTs?.updated_at_kst || `${(state.daily.generated_at_kst || '').replace('T', ' ').slice(0, 16)} KST`;
+      const tsEl = document.getElementById('ts-retail-flow');
+      if (isPeriodView) {
+        const cov = periodBlock.coverage || {};
+        tsEl.textContent = `${periodBlock.start_date} ~ ${periodBlock.end_date} · 수집 ${stamp} `
+          + `(${periodBlock.label} 누적 · 공식 ${fmtNum(cov.official || 0)} + 추정 ${fmtNum(cov.estimated || 0)}종목)`;
+      } else {
+        tsEl.textContent = rfTs
+          ? `기준일 ${rfTs.as_of_date} · 수집 ${rfTs.updated_at_kst} (${rfTs.status_label})`
+          : `기준일 ${state.daily.as_of_date || '-'} · 갱신 ${stamp}`;
+      }
 
       applyFold(buys, 'retailBuy', 'toggleRetailBuyBtn', rows => paint('retailBuyBody', rows, true));
       applyFold(sells, 'retailSell', 'toggleRetailSellBtn', rows => paint('retailSellBody', rows, false));
@@ -955,7 +1018,8 @@
 
     function buildExportRows() {
       const pdata = (state.daily.returns || {})[state.activePeriod];
-      const rf = state.daily.retail_flow || {};
+      const dailyRf = state.daily.retail_flow || {};
+      const rf = (state.retailPeriod !== '1D' && (dailyRf.periods || {})[state.retailPeriod]) || dailyRf;
       const lines = [['구분', '순위', '티커', '종목명', '수치(억원 또는 %)', '거래대금(억원)']];
       const buys = (state.excludeLev && rf.core_1x_top_buy ? rf.core_1x_top_buy : rf.top_buy || []);
       const sells = (state.excludeLev && rf.core_1x_top_sell ? rf.core_1x_top_sell : rf.top_sell || []);
@@ -1019,6 +1083,16 @@
       btn.addEventListener('click', () => {
         state.activePeriod = btn.dataset.period;
         renderReturnTables();
+      });
+    });
+
+    document.querySelectorAll('.retail-period-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.retailPeriod = btn.dataset.retailPeriod;
+        state.expanded.retailBuy = false;
+        state.expanded.retailSell = false;
+        renderMarketSummary();
+        renderRetailTables();
       });
     });
 
