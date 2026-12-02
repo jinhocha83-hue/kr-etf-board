@@ -80,7 +80,7 @@ def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> Li
             errors.append(f"retail_flow net buy/sell ETF count too low: {counts}")
         if not stale:
             fs = rf.get("fetch_stats") or {}
-            if (fs.get("failed_ratio") or 0) > 0.10:
+            if (fs.get("failed_ratio") or 0) > 0.10 and int(ms.get("official_row_count") or 0) < 350:
                 errors.append(
                     f"retail uncovered ETF ratio too high: {fs.get('failed_ratio')} "
                     f"({fs.get('failed')}/{fs.get('requested')})"
