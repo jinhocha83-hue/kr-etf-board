@@ -1,0 +1,108 @@
+"""
+CI Pre-Commit Data Integrity & Double-Check Gate ("절대 수치가 틀리면 안됨").
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+from typing import Any, Dict, List
+
+REQUIRED_PERIODS = ["1D", "1M", "3M", "6M", "1Y", "YTD"]
+
+
+def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> List[str]:
+    errors: List[str] = []
+    if data.get("is_sample") and not allow_sample:
+        errors.append("daily_board.json is still marked is_sample=True.")
+    if not data.get("as_of_date"):
+        errors.append("Missing as_of_date.")
+    if not allow_sample and data.get("total_etf_count", 0) < 500:
+        errors.append(f"total_etf_count too low: {data.get('total_etf_count')}")
+
+    # Double-check verification gate
+    dc = data.get("validation", {}).get("double_check", {})
+    if dc and dc.get("overall_passed") is False:
+        errors.append("Dual-source double-check FAILED (price or retail aggregate mismatch).")
+
+    rf = data.get("retail_flow", {})
+    ms = rf.get("market_summary", {})
+    if "total_net_value_eok" not in ms:
+        errors.append("retail_flow.market_summary missing total_net_value_eok (all-ETF total).")
+
+    for key, asc in (("top_buy", False), ("top_sell", True)):
+        prev = None
+        for idx, row in enumerate(rf.get(key, []), 1):
+            nv, bv, sv = row.get("net_value"), row.get("buy_value"), row.get("sell_value")
+            if nv is None or (not asc and nv <= 0) or (asc and nv >= 0):
+                errors.append(f"retail_flow.{key}[{idx}] invalid sign: {nv}")
+            if bv is not None and sv is not None and nv != (bv - sv):
+                errors.append(f"retail_flow.{key}[{idx}] accounting identity failed: {nv} != {bv} - {sv}")
+            if prev is not None and ((not asc and nv > prev) or (asc and nv < prev)):
+                errors.append(f"retail_flow.{key} sorting violated at index {idx}")
+            prev = nv
+
+    returns = data.get("returns", {})
+    for pkey in REQUIRED_PERIODS:
+        if pkey not in returns:
+            errors.append(f"Missing return period: {pkey}")
+            continue
+        pblock = returns[pkey]
+        for bucket in ("all", "core_1x"):
+            for side, asc in (("top", False), ("bottom", True)):
+                rows = pblock.get(bucket, {}).get(side, [])
+                if not allow_sample and len(rows) == 0:
+                    errors.append(f"Empty {pkey}.{bucket}.{side}")
+                prev = None
+                for idx, r in enumerate(rows, 1):
+                    val = r.get("return_pct")
+                    if val is None or not math.isfinite(val):
+                        errors.append(f"{pkey}.{bucket}.{side}[{idx}] invalid return_pct: {val}")
+                    elif prev is not None and ((not asc and val > prev) or (asc and val < prev)):
+                        errors.append(f"{pkey}.{bucket}.{side} sorting violated at {idx}")
+                    if bucket == "core_1x" and r.get("is_leveraged_inverse"):
+                        errors.append(f"{pkey}.core_1x.{side}[{idx}] leaked leveraged/inverse ETF")
+                    prev = val
+    return errors
+
+
+def validate_new_listings(data: Dict[str, Any]) -> List[str]:
+    errors: List[str] = []
+    if "stages" not in data or "items" not in data:
+        return ["new_listings.json missing 'stages' or 'items'."]
+    for stage in ("ISIN_ISSUED", "DART_FILING", "KRX_LISTING"):
+        if stage not in data["stages"]:
+            errors.append(f"new_listings.json missing stage: {stage}")
+    for idx, it in enumerate(data.get("items", []), 1):
+        if not it.get("product_name"):
+            errors.append(f"new_listings.items[{idx}] missing product_name")
+    return errors
+
+
+def main() -> int:
+    allow_sample = "--allow-sample" in sys.argv
+    errors: List[str] = []
+    daily_p = Path("docs/data/daily_board.json")
+    listings_p = Path("docs/data/new_listings.json")
+    if daily_p.exists():
+        errors.extend(validate_daily_board(json.loads(daily_p.read_text(encoding="utf-8")), allow_sample=allow_sample))
+    else:
+        errors.append(f"Missing {daily_p}")
+    if listings_p.exists():
+        errors.extend(validate_new_listings(json.loads(listings_p.read_text(encoding="utf-8"))))
+    else:
+        errors.append(f"Missing {listings_p}")
+
+    if errors:
+        print("VALIDATION FAILED:")
+        for e in errors:
+            print("  -", e)
+        return 1
+    print("VALIDATION PASSED: All numerical, accounting, and double-check gates succeeded.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

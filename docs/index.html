@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KR ETF Board · 신규상장(7일) · 개인수급 · 기간별 수익률</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .bar-fill { transition: width 0.3s ease; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Sample Mode Banner -->
+  <div id="sampleBanner" class="bg-amber-50 border-b border-amber-200 px-4 py-1.5 text-xs text-amber-950">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="px-1.5 py-0.5 rounded font-bold bg-amber-200 text-amber-950 text-[11px]">미리보기</span>
+        <span>UI·스키마 시연용 예시 데이터입니다. GitHub 배포 후 매일 <strong>15:40 (잠정) · 18:15 (확정) KST</strong>에 KRX·OpenDART 실데이터가 자동 반영됩니다.</span>
+      </div>
+      <button id="openGuideTopBtn" type="button" class="underline font-semibold hover:text-amber-700">배포 가이드</button>
+    </div>
+  </div>
+
+  <!-- Compact Sticky Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center font-extrabold text-xs tracking-tight">ETF</div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">KR ETF Board</h1>
+            <span id="doubleCheckBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span id="doubleCheckText">2중 교차검증 통과</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">
+            기준일 <strong id="asOfDate" class="text-slate-800 tabular-nums">-</strong>
+            · 상장 ETF <strong id="totalEtfCount" class="text-slate-800 tabular-nums">-</strong>종목
+            · 갱신 <span id="updatedAt" class="tabular-nums">-</span> KST
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="cursor-pointer inline-flex items-center px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+          <span>JSON 불러오기</span>
+          <input id="jsonUploadInput" type="file" accept=".json" class="hidden" />
+        </label>
+        <button id="openAuditBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+          더블체크 리포트
+        </button>
+        <button id="openGuideBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-white transition">
+          GitHub 설정
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-5">
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-lg shadow-lg"></div>
+
+    <!-- ================================================================== -->
+    <!-- SECTION 1 (COMPACT TOP STRIP): 신규상장 ETF 파이프라인 (최근 1주일) -->
+    <!-- ================================================================== -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-xs sm:text-sm font-bold text-slate-900">신규상장 ETF 파이프라인</h2>
+          <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 text-[11px] font-semibold">최근 7일</span>
+          <span class="text-[11px] text-slate-500 hidden sm:inline">종목명을 클릭하면 아래에 상세 공시가 펼쳐집니다</span>
+        </div>
+        <div class="flex items-center gap-2.5 text-[11px] text-slate-500">
+          <a href="https://t.me/NewETFKR" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">@NewETFKR</a>
+          <span>·</span>
+          <a href="https://opendart.fss.or.kr/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">OpenDART</a>
+          <span>·</span>
+          <a href="https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">KRX 보도자료</a>
+        </div>
+      </div>
+
+      <!-- 3 Compact Stage Columns (Product Names Only) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+        <!-- Stage 1 -->
+        <div class="p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-indigo-700">1. 표준코드 발급</span>
+            <span id="cnt-ISIN_ISSUED" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 tabular-nums">0</span>
+          </div>
+          <div id="list-ISIN_ISSUED" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Stage 2 -->
+        <div class="p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-amber-700">2. DART 일괄신고서</span>
+            <span id="cnt-DART_FILING" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 tabular-nums">0</span>
+          </div>
+          <div id="list-DART_FILING" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Stage 3 -->
+        <div class="p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-emerald-700">3. KRX 금요일 신규상장</span>
+            <span id="cnt-KRX_LISTING" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 tabular-nums">0</span>
+          </div>
+          <div id="list-KRX_LISTING" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Expandable Clicked ETF Detail Drawer -->
+      <div id="listingDetailBox" class="hidden border-t border-slate-200 bg-slate-50/90 px-4 py-3.5">
+        <div class="flex items-start justify-between gap-3">
+          <div id="listingDetailContent" class="space-y-1.5 flex-1"></div>
+          <button id="closeListingDetailBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-900 px-2 py-1 rounded hover:bg-slate-200/70">닫기 &times;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- GLOBAL MARKET SUMMARY & CONTROLS BAR                               -->
+    <!-- ================================================================== -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <!-- Whole-Market Retail Net Buy Total (All ETFs, not TOP 20) -->
+        <div class="flex flex-wrap items-center gap-5">
+          <div>
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">전체 ETF 개인 순매수 합계 (전종목)</div>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="marketRetailTotal" class="text-2xl font-extrabold tabular-nums text-red-600">-</span>
+              <span id="marketRetailSub" class="text-xs text-slate-500 tabular-nums">-</span>
+            </div>
+          </div>
+          <div class="h-9 w-px bg-slate-200 hidden sm:block"></div>
+          <div>
+            <div class="text-[11px] font-semibold text-slate-500">개인 수급 종목 분포</div>
+            <div id="marketBreadth" class="text-sm font-bold text-slate-800 mt-0.5 tabular-nums">-</div>
+          </div>
+          <div class="h-9 w-px bg-slate-200 hidden sm:block"></div>
+          <div>
+            <div class="text-[11px] font-semibold text-slate-500">전체 ETF 거래대금</div>
+            <div id="marketTradeTotal" class="text-sm font-bold text-slate-800 mt-0.5 tabular-nums">-</div>
+          </div>
+        </div>
+
+        <!-- Global View Mode + Leveraged/Inverse Filter + Search -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-xs font-semibold text-slate-800 cursor-pointer select-none transition">
+            <input id="globalExcludeLev" type="checkbox" class="rounded border-slate-400 text-slate-900 focus:ring-slate-900" />
+            <span>레버리지 · 인버스 제외 (1배수)</span>
+          </label>
+          <input id="globalSearch" type="text" placeholder="종목명·티커 검색..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs w-44 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+        </div>
+      </div>
+
+      <!-- Quick View Filter Pills -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+        <div class="flex items-center gap-1.5">
+          <button data-view="all" type="button" class="view-pill px-3 py-1 rounded-md text-xs font-bold transition">한눈에 보기</button>
+          <button data-view="retail" type="button" class="view-pill px-3 py-1 rounded-md text-xs font-bold transition">개인 수급 TOP 20</button>
+          <button data-view="returns" type="button" class="view-pill px-3 py-1 rounded-md text-xs font-bold transition">기간별 수익률 TOP 20</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="copyCurrentBtn" type="button" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">표 복사</button>
+          <button id="exportCsvBtn" type="button" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">CSV 내보내기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SECTION 2: 당일 개인 순매수 / 순매도 TOP 20 (현재가 컬럼 제거)       -->
+    <!-- ================================================================== -->
+    <section id="section-retail" class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm sm:text-base font-extrabold text-slate-900">당일 개인 수급 TOP 20</h2>
+        <span class="text-xs text-slate-500">매일 15:40 잠정 · 18:15 KRX 확정치 반영 (단위: 억원)</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- TOP 20 Buy -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-200 bg-red-50/60 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-red-700">개인 순매수 TOP 20</h3>
+            <span class="text-[11px] font-medium text-red-600/80">순매수 대금 기준</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                  <th class="py-2 px-3 w-9 text-center">#</th>
+                  <th class="py-2 px-3">종목명</th>
+                  <th class="py-2 px-3 text-right w-28">순매수(억)</th>
+                  <th class="py-2 px-3 text-right w-20">등락률</th>
+                  <th class="py-2 px-3 text-right w-20">거래대금</th>
+                </tr>
+              </thead>
+              <tbody id="retailBuyBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TOP 20 Sell -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-200 bg-blue-50/60 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-blue-700">개인 순매도 TOP 20</h3>
+            <span class="text-[11px] font-medium text-blue-600/80">순매도 대금 기준</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                  <th class="py-2 px-3 w-9 text-center">#</th>
+                  <th class="py-2 px-3">종목명</th>
+                  <th class="py-2 px-3 text-right w-28">순매도(억)</th>
+                  <th class="py-2 px-3 text-right w-20">등락률</th>
+                  <th class="py-2 px-3 text-right w-20">거래대금</th>
+                </tr>
+              </thead>
+              <tbody id="retailSellBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SECTION 3: 기간별 수익률 상위 / 하위 TOP 20 (현재가 컬럼 제거)       -->
+    <!-- ================================================================== -->
+    <section id="section-returns" class="space-y-3">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 mr-1">기간별 수익률 TOP 20</h2>
+          <div class="flex flex-wrap items-center gap-1" role="tablist" aria-label="수익률 기간 선택">
+            <button data-period="1D" type="button" class="period-pill px-3 py-1 rounded-lg text-xs font-bold transition">당일</button>
+            <button data-period="1M" type="button" class="period-pill px-3 py-1 rounded-lg text-xs font-bold transition">1개월</button>
+            <button data-period="3M" type="button" class="period-pill px-3 py-1 rounded-lg text-xs font-bold transition">3개월</button>
+            <button data-period="6M" type="button" class="period-pill px-3 py-1 rounded-lg text-xs font-bold transition">6개월</button>
+            <button data-period="1Y" type="button" class="period-pill px-3 py-1 rounded-lg text-xs font-bold transition">1년</button>
+            <button data-period="YTD" type="button" class="period-pill px-3 py-1 rounded-lg text-xs font-bold transition">YTD</button>
+          </div>
+        </div>
+        <div class="text-xs text-slate-500 tabular-nums">
+          <span id="periodDateWindow" class="font-semibold text-slate-700">-</span>
+          <span class="mx-1.5 text-slate-300">|</span>
+          <span>대상 <strong id="periodEligibleCount" class="text-slate-800">-</strong>종목</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- TOP 20 Returns -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-200 bg-red-50/60 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-red-700"><span id="topReturnTitle">당일</span> 수익률 상위 TOP 20</h3>
+            <span class="text-[11px] text-slate-500">KRX 수정등락률</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                  <th class="py-2 px-3 w-9 text-center">#</th>
+                  <th class="py-2 px-3">종목명</th>
+                  <th class="py-2 px-3 text-right w-28">수익률</th>
+                  <th class="py-2 px-3 text-right w-24">거래대금(억)</th>
+                </tr>
+              </thead>
+              <tbody id="returnsTopBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BOTTOM 20 Returns -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-200 bg-blue-50/60 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-blue-700"><span id="bottomReturnTitle">당일</span> 수익률 하위 TOP 20</h3>
+            <span class="text-[11px] text-slate-500">KRX 수정등락률</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                  <th class="py-2 px-3 w-9 text-center">#</th>
+                  <th class="py-2 px-3">종목명</th>
+                  <th class="py-2 px-3 text-right w-28">수익률</th>
+                  <th class="py-2 px-3 text-right w-24">거래대금(억)</th>
+                </tr>
+              </thead>
+              <tbody id="returnsBottomBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Double-Check Audit Modal -->
+  <div id="auditModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-bold text-slate-900">2중 교차검증 (Double-Check) 리포트</h3>
+        <button data-close-modal="auditModal" type="button" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">&times;</button>
+      </div>
+      <div id="auditModalBody" class="p-5 space-y-3 text-xs sm:text-sm text-slate-700"></div>
+    </div>
+  </div>
+
+  <!-- GitHub Guide Modal -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-bold text-slate-900">GitHub Pages + Actions 배포 가이드</h3>
+        <button data-close-modal="guideModal" type="button" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">&times;</button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs sm:text-sm text-slate-700 max-h-[75vh] overflow-y-auto">
+        <div>
+          <div class="font-bold text-slate-900">1. 저장소 업로드 &amp; Pages 설정</div>
+          <p class="text-slate-600 mt-0.5"><code class="bg-slate-100 px-1.5 py-0.5 rounded">kr-etf-board.zip</code> 압축 해제 후 GitHub <code class="bg-slate-100 px-1.5 py-0.5 rounded">main</code> 브랜치에 푸시하고, <strong>Settings → Pages</strong>에서 Branch <code class="bg-slate-100 px-1 rounded">main</code> / 폴더 <code class="bg-slate-100 px-1 rounded">/docs</code>를 선택합니다.</p>
+        </div>
+        <div>
+          <div class="font-bold text-slate-900">2. GitHub Secrets 등록 (Settings → Secrets → Actions)</div>
+          <ul class="list-disc pl-5 mt-1 space-y-1 text-slate-600">
+            <li><code class="bg-slate-100 px-1 py-0.5 rounded font-semibold">KRX_API_KEY</code>: KRX Open API 인증키 (시세·NAV 공식 원천 + 더블체크)</li>
+            <li><code class="bg-slate-100 px-1 py-0.5 rounded font-semibold">KRX_LOGIN_ID</code> / <code class="bg-slate-100 px-1 py-0.5 rounded font-semibold">KRX_LOGIN_PW</code>: data.krx.co.kr 계정 (개인순매수·기간수익률·전체합계 교차검증 필수)</li>
+            <li><code class="bg-slate-100 px-1 py-0.5 rounded font-semibold">DART_API_KEY</code>: OpenDART 무료 인증키 (일괄신고서·기재정정 추적)</li>
+          </ul>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1">
+          <div class="font-bold text-slate-900">자동 리프레쉬 스케줄 (KST)</div>
+          <p class="text-slate-600">• 데일리 수급·수익률: 평일 <strong>15:40</strong> (장마감 잠정) + <strong>18:15</strong> (KRX 확정치 자동 보정)</p>
+          <p class="text-slate-600">• 신규상장 파이프라인 (최근 7일): 평일 09:00 · 12:30 · 16:30 · 18:30 + <strong>금요일 15:00 · 16:00 · 17:00</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <span>KR ETF Board · GitHub Actions + Official KRX / OpenDART Dual-Check Pipeline</span>
+      <span>모든 수치는 KRX 공식 공시 기준이며 2중 교차검증 통과 데이터만 배포됩니다.</span>
+    </div>
+  </footer>
+
+  <script>
+    const INITIAL_DAILY = {
+      "schema_version": "2.0.0",
+      "is_sample": true,
+      "generated_at_kst": "2026-12-02T15:40:00+09:00",
+      "as_of_date": "2026-12-02",
+      "data_status": "SAMPLE_PREVIEW",
+      "total_etf_count": 942,
+      "sources": {
+        "prices": "KRX Open API (etf_bydd_trd) + MDCSTAT04301 2중 교차검증",
+        "retail_flow": "KRX MDCSTAT02401 (전종목) + MDCSTAT04901 (전체합계 교차검증)",
+        "period_returns": "KRX MDCSTAT04401 (거래소 수정등락률) + NAV 교차검증"
+      },
+      "validation": {
+        "listing_age_filter": true,
+        "accounting_identity_verified": true,
+        "anomalies_excluded_count": 0,
+        "double_check": {
+          "price_sources": { "enabled": true, "checked_count": 942, "max_diff_pct": 0.0, "mismatch_count": 0, "passed": true },
+          "retail_aggregate": { "enabled": true, "summed_net_eok": 1248.5, "krx_aggregate_net_eok": 1248.5, "diff_eok": 0.0, "passed": true },
+          "overall_passed": true
+        }
+      },
+      "retail_flow": {
+        "market_summary": {
+          "total_net_value": 124850000000,
+          "total_net_value_eok": 1248.5,
+          "total_buy_value_eok": 18420.0,
+          "total_sell_value_eok": 17171.5,
+          "net_buy_etf_count": 538,
+          "net_sell_etf_count": 371,
+          "total_etf_trade_value_eok": 42680.0,
+          "core_1x_net_value_eok": 1412.0
+        },
+        "top_buy": [
+          {"ticker": "360750", "name": "[예시] TIGER 미국S&P500", "net_value": 42800000000, "net_value_eok": 428.0, "change_pct": 0.65, "trade_value_eok": 1192.0, "is_leveraged_inverse": false},
+          {"ticker": "133690", "name": "[예시] TIGER 미국나스닥100", "net_value": 31500000000, "net_value_eok": 315.0, "change_pct": 0.92, "trade_value_eok": 965.0, "is_leveraged_inverse": false},
+          {"ticker": "069500", "name": "[예시] KODEX 200", "net_value": 24100000000, "net_value_eok": 241.0, "change_pct": -0.42, "trade_value_eok": 1199.0, "is_leveraged_inverse": false},
+          {"ticker": "122630", "name": "[예시] KODEX 레버리지", "net_value": 18600000000, "net_value_eok": 186.0, "change_pct": -0.84, "trade_value_eok": 1694.0, "is_leveraged_inverse": true},
+          {"ticker": "458730", "name": "[예시] TIGER 미국배당다우존스", "net_value": 14200000000, "net_value_eok": 142.0, "change_pct": 0.35, "trade_value_eok": 438.0, "is_leveraged_inverse": false}
+        ],
+        "top_sell": [
+          {"ticker": "252670", "name": "[예시] KODEX 200선물인버스2X", "net_value": -36200000000, "net_value_eok": -362.0, "change_pct": 0.88, "trade_value_eok": 1382.0, "is_leveraged_inverse": true},
+          {"ticker": "357870", "name": "[예시] TIGER CD금리투자KIS(합성)", "net_value": -22400000000, "net_value_eok": -224.0, "change_pct": 0.01, "trade_value_eok": 904.0, "is_leveraged_inverse": false},
+          {"ticker": "459580", "name": "[예시] KODEX CD금리액티브(합성)", "net_value": -17900000000, "net_value_eok": -179.0, "change_pct": 0.01, "trade_value_eok": 739.0, "is_leveraged_inverse": false},
+          {"ticker": "233740", "name": "[예시] KODEX 코스닥150레버리지", "net_value": -13100000000, "net_value_eok": -131.0, "change_pct": 2.45, "trade_value_eok": 971.0, "is_leveraged_inverse": true},
+          {"ticker": "091160", "name": "[예시] KODEX 반도체", "net_value": -9800000000, "net_value_eok": -98.0, "change_pct": 1.82, "trade_value_eok": 518.0, "is_leveraged_inverse": false}
+        ]
+      },
+      "returns": {
+        "1D": {
+          "label": "당일", "start_date": "2026-12-02", "end_date": "2026-12-02", "eligible_count": 942,
+          "all": {
+            "top": [
+              {"ticker": "233740", "name": "[예시] KODEX 코스닥150레버리지", "return_pct": 2.95, "trade_value_eok": 971.0, "is_leveraged_inverse": true},
+              {"ticker": "381170", "name": "[예시] TIGER 미국테크TOP10 INDXX", "return_pct": 2.10, "trade_value_eok": 485.0, "is_leveraged_inverse": false},
+              {"ticker": "091160", "name": "[예시] KODEX 반도체", "return_pct": 1.82, "trade_value_eok": 518.0, "is_leveraged_inverse": false},
+              {"ticker": "466920", "name": "[예시] SOL 조선TOP3플러스", "return_pct": 1.48, "trade_value_eok": 312.0, "is_leveraged_inverse": false}
+            ],
+            "bottom": [
+              {"ticker": "251340", "name": "[예시] KODEX 코스닥150선물인버스", "return_pct": -2.40, "trade_value_eok": 420.0, "is_leveraged_inverse": true},
+              {"ticker": "305720", "name": "[예시] KODEX 2차전지산업", "return_pct": -1.75, "trade_value_eok": 290.0, "is_leveraged_inverse": false},
+              {"ticker": "228790", "name": "[예시] TIGER 화장품", "return_pct": -1.20, "trade_value_eok": 115.0, "is_leveraged_inverse": false},
+              {"ticker": "364980", "name": "[예시] TIGER 2차전지테마", "return_pct": -0.95, "trade_value_eok": 240.0, "is_leveraged_inverse": false}
+            ]
+          },
+          "core_1x": {
+            "top": [
+              {"ticker": "381170", "name": "[예시] TIGER 미국테크TOP10 INDXX", "return_pct": 2.10, "trade_value_eok": 485.0, "is_leveraged_inverse": false},
+              {"ticker": "091160", "name": "[예시] KODEX 반도체", "return_pct": 1.82, "trade_value_eok": 518.0, "is_leveraged_inverse": false},
+              {"ticker": "466920", "name": "[예시] SOL 조선TOP3플러스", "return_pct": 1.48, "trade_value_eok": 312.0, "is_leveraged_inverse": false}
+            ],
+            "bottom": [
+              {"ticker": "305720", "name": "[예시] KODEX 2차전지산업", "return_pct": -1.75, "trade_value_eok": 290.0, "is_leveraged_inverse": false},
+              {"ticker": "228790", "name": "[예시] TIGER 화장품", "return_pct": -1.20, "trade_value_eok": 115.0, "is_leveraged_inverse": false},
+              {"ticker": "364980", "name": "[예시] TIGER 2차전지테마", "return_pct": -0.95, "trade_value_eok": 240.0, "is_leveraged_inverse": false}
+            ]
+          }
+        },
+        "1M": {
+          "label": "1개월", "start_date": "2026-11-02", "end_date": "2026-12-02", "eligible_count": 900,
+          "all": {
+            "top": [
+              {"ticker": "233740", "name": "[예시] KODEX 코스닥150레버리지", "return_pct": 10.32, "trade_value_eok": 971.0, "is_leveraged_inverse": true},
+              {"ticker": "381170", "name": "[예시] TIGER 미국테크TOP10 INDXX", "return_pct": 7.35, "trade_value_eok": 485.0, "is_leveraged_inverse": false},
+              {"ticker": "091160", "name": "[예시] KODEX 반도체", "return_pct": 6.37, "trade_value_eok": 518.0, "is_leveraged_inverse": false}
+            ],
+            "bottom": [
+              {"ticker": "251340", "name": "[예시] KODEX 코스닥150선물인버스", "return_pct": -8.40, "trade_value_eok": 420.0, "is_leveraged_inverse": true},
+              {"ticker": "305720", "name": "[예시] KODEX 2차전지산업", "return_pct": -6.12, "trade_value_eok": 290.0, "is_leveraged_inverse": false},
+              {"ticker": "228790", "name": "[예시] TIGER 화장품", "return_pct": -4.20, "trade_value_eok": 115.0, "is_leveraged_inverse": false}
+            ]
+          },
+          "core_1x": {
+            "top": [
+              {"ticker": "381170", "name": "[예시] TIGER 미국테크TOP10 INDXX", "return_pct": 7.35, "trade_value_eok": 485.0, "is_leveraged_inverse": false},
+              {"ticker": "091160", "name": "[예시] KODEX 반도체", "return_pct": 6.37, "trade_value_eok": 518.0, "is_leveraged_inverse": false}
+            ],
+            "bottom": [
+              {"ticker": "305720", "name": "[예시] KODEX 2차전지산업", "return_pct": -6.12, "trade_value_eok": 290.0, "is_leveraged_inverse": false},
+              {"ticker": "228790", "name": "[예시] TIGER 화장품", "return_pct": -4.20, "trade_value_eok": 115.0, "is_leveraged_inverse": false}
+            ]
+          }
+        },
+        "3M": {
+          "label": "3개월", "start_date": "2026-09-02", "end_date": "2026-12-02", "eligible_count": 870,
+          "all": {
+            "top": [
+              {"ticker": "233740", "name": "[예시] KODEX 코스닥150레버리지", "return_pct": 17.70, "trade_value_eok": 971.0, "is_leveraged_inverse": true},
+              {"ticker": "381170", "name": "[예시] TIGER 미국테크TOP10 INDXX", "return_pct": 12.60, "trade_value_eok": 485.0, "is_leveraged_inverse": false},
+              {"ticker": "091160", "name": "[예시] KODEX 반도체", "return_pct": 10.92, "trade_value_eok": 518.0, "is_leveraged_inverse": false}
+            ],
+            "bottom": [
+              {"ticker": "251340", "name": "[예시] KODEX 코스닥150선물인버스", "return_pct": -14.40, "trade_value_eok": 420.0, "is_leveraged_inverse": true},
+              {"ticker": "305720", "name": "[예시] KODEX 2차전지산업", "return_pct": -10.50, "trade_value_eok": 290.0, "is_leveraged_inverse": false}
+            ]
+          },
+          "core_1x": {
+            "top": [
+              {"ticker": "381170", "name": "[예시] TIGER 미국테크TOP10 INDXX", "return_pct": 12.60, "trade_value_eok": 485.0, "is_leveraged_inverse": false},
+              {"ticker": "091160", "name": "[예시] KODEX 반도체", "return_pct": 10.92, "trade_value_eok": 518.0, "is_leveraged_inverse": false}
+            ],
+            "bottom": [
+              {"ticker": "305720", "name": "[예시] KODEX 2차전지산업", "return_pct": -10.50, "trade_value_eok": 290.0, "is_leveraged_inverse": false}
+            ]
+          }
+        },
+        "6M": {
+          "label": "6개월", "start_date": "2026-06-02", "end_date": "2026-12-02", "eligible_count": 828,
+          "all": {
+            "top": [
+              {"ticker": "233740", "name": "[예시] KODEX 코스닥150레버리지", "return_pct": 28.02, "trade_value_eok": 971.0, "is_leveraged_inverse": true},
+              {"ticker": "381170", "name": "[예시] TIGER 미국테크TOP10 INDXX", "return_pct": 19.95, "trade_value_eok": 485.0, "is_leveraged_inverse": false}
+            ],
+            "bottom": [
+              {"ticker": "251340", "name": "[예시] KODEX 코스닥150선물인버스", "return_pct": -22.80, "trade_value_eok": 420.0, "is_leveraged_inverse": true},
+              {"ticker": "305720", "name": "[예시] KODEX 2차전지산업", "return_pct": -16.62, "trade_value_eok": 290.0, "is_leveraged_inverse": false}
+            ]
+          },
+          "core_1x": {
+            "top": [
+              {"ticker": "381170", "name": "[예시] TIGER 미국테크TOP10 INDXX", "return_pct": 19.95, "trade_value_eok": 485.0, "is_leveraged_inverse": false}
+            ],
+            "bottom": [
+              {"ticker": "305720", "name": "[예시] KODEX 2차전지산업", "return_pct": -16.62, "trade_value_eok": 290.0, "is_leveraged_inverse": false}
+            ]
+          }
+        },
+        "1Y": {
+          "label": "1년", "start_date": "2025-12-02", "end_date": "2026-12-02", "eligible_count": 774,
+          "all": {
+            "top": [
+              {"ticker": "233740", "name": "[예시] KODEX 코스닥150레버리지", "return_pct": 41.30, "trade_value_eok": 971.0, "is_leveraged_inverse": true},
+              {"ticker": "381170", "name": "[예시] TIGER 미국테크TOP10 INDXX", "return_pct": 29.40, "trade_value_eok": 485.0, "is_leveraged_inverse": false}
+            ],
+            "bottom": [
+              {"ticker": "251340", "name": "[예시] KODEX 코스닥150선물인버스", "return_pct": -33.60, "trade_value_eok": 420.0, "is_leveraged_inverse": true},
+              {"ticker": "305720", "name": "[예시] KODEX 2차전지산업", "return_pct": -24.50, "trade_value_eok": 290.0, "is_leveraged_inverse": false}
+            ]
+          },
+          "core_1x": {
+            "top": [
+              {"ticker": "381170", "name": "[예시] TIGER 미국테크TOP10 INDXX", "return_pct": 29.40, "trade_value_eok": 485.0, "is_leveraged_inverse": false}
+            ],
+            "bottom": [
+              {"ticker": "305720", "name": "[예시] KODEX 2차전지산업", "return_pct": -24.50, "trade_value_eok": 290.0, "is_leveraged_inverse": false}
+            ]
+          }
+        },
+        "YTD": {
+          "label": "YTD", "start_date": "2025-12-30", "end_date": "2026-12-02", "eligible_count": 792,
+          "all": {
+            "top": [
+              {"ticker": "233740", "name": "[예시] KODEX 코스닥150레버리지", "return_pct": 36.88, "trade_value_eok": 971.0, "is_leveraged_inverse": true},
+              {"ticker": "381170", "name": "[예시] TIGER 미국테크TOP10 INDXX", "return_pct": 26.25, "trade_value_eok": 485.0, "is_leveraged_inverse": false}
+            ],
+            "bottom": [
+              {"ticker": "251340", "name": "[예시] KODEX 코스닥150선물인버스", "return_pct": -30.00, "trade_value_eok": 420.0, "is_leveraged_inverse": true},
+              {"ticker": "305720", "name": "[예시] KODEX 2차전지산업", "return_pct": -21.88, "trade_value_eok": 290.0, "is_leveraged_inverse": false}
+            ]
+          },
+          "core_1x": {
+            "top": [
+              {"ticker": "381170", "name": "[예시] TIGER 미국테크TOP10 INDXX", "return_pct": 26.25, "trade_value_eok": 485.0, "is_leveraged_inverse": false}
+            ],
+            "bottom": [
+              {"ticker": "305720", "name": "[예시] KODEX 2차전지산업", "return_pct": -21.88, "trade_value_eok": 290.0, "is_leveraged_inverse": false}
+            ]
+          }
+        }
+      }
+    };
+
+    const INITIAL_LISTINGS = {
+      "schema_version": "2.0.0",
+      "is_sample": true,
+      "window_days": 7,
+      "generated_at_kst": "2026-12-02T15:40:00+09:00",
+      "stages": {
+        "ISIN_ISSUED": [
+          {"id": "s1", "stage": "ISIN_ISSUED", "date": "2026-12-02", "product_name": "KODEX 글로벌AI전력인프라액티브", "title": "[예시] 표준코드 발급 · KODEX 글로벌AI전력인프라액티브", "summary": "최근 7일 내 표준코드(ISIN) 신규 발급 감지 · 기초지수 및 상장 일정 추적 중", "isin": "KR7499000001", "issuer": "삼성자산운용", "is_amended": false, "source": "Telegram @NewETFKR", "url": "https://t.me/NewETFKR"},
+          {"id": "s2", "stage": "ISIN_ISSUED", "date": "2026-12-01", "product_name": "TIGER 미국배당커버드콜타겟", "title": "[예시] 표준코드 발급 · TIGER 미국배당커버드콜타겟", "summary": "최근 7일 내 표준코드(ISIN) 신규 발급 감지", "isin": "KR7499000002", "issuer": "미래에셋자산운용", "is_amended": false, "source": "Telegram @NewETFKR", "url": "https://t.me/NewETFKR"}
+        ],
+        "DART_FILING": [
+          {"id": "s3", "stage": "DART_FILING", "date": "2026-12-01", "product_name": "ACE 미국빅테크핵심", "title": "[예시] [한국투자신탁운용] 일괄신고서(집합투자증권-신탁형) · ACE 미국빅테크핵심", "summary": "OpenDART 펀드공시(pblntf_ty=G) 일괄신고서 제출 · 효력발생 후 상장 예정", "isin": "", "issuer": "한국투자신탁운용", "is_amended": false, "source": "OpenDART 공식공시", "url": "https://opendart.fss.or.kr/"},
+          {"id": "s4", "stage": "DART_FILING", "date": "2026-11-30", "product_name": "RISE 국고채10년액티브", "title": "[예시] [KB자산운용] [기재정정] 일괄신고서 · RISE 국고채10년액티브", "summary": "OpenDART 기재정정 최신본 자동 반영", "isin": "", "issuer": "KB자산운용", "is_amended": true, "source": "OpenDART 공식공시", "url": "https://opendart.fss.or.kr/"}
+        ],
+        "KRX_LISTING": [
+          {"id": "s5", "stage": "KRX_LISTING", "date": "2026-11-27", "product_name": "TIGER 미국AI소프트웨어TOP10", "title": "[예시] KRX 신규상장 보도자료 · TIGER 미국AI소프트웨어TOP10", "summary": "금요일 오후 한국거래소(OPN05000000) 신규상장 확정 공지 · 차주 상장 예정", "isin": "KR7498110001", "issuer": "미래에셋자산운용", "is_amended": false, "source": "KRX 보도자료 (OPN05000000)", "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1"},
+          {"id": "s6", "stage": "KRX_LISTING", "date": "2026-11-27", "product_name": "ACE 글로벌우주방산", "title": "[예시] KRX 신규상장 보도자료 · ACE 글로벌우주방산", "summary": "금요일 오후 한국거래소(OPN05000000) 신규상장 확정 공지", "isin": "KR7498110002", "issuer": "한국투자신탁운용", "is_amended": false, "source": "KRX 보도자료 (OPN05000000)", "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1"},
+          {"id": "s7", "stage": "KRX_LISTING", "date": "2026-11-27", "product_name": "IBK 단기통안채액티브", "title": "[예시] KRX 신규상장 보도자료 · IBK 단기통안채액티브", "summary": "금요일 오후 한국거래소(OPN05000000) 신규상장 확정 공지", "isin": "KR7498110003", "issuer": "IBK자산운용", "is_amended": false, "source": "KRX 보도자료 (OPN05000000)", "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1"}
+        ]
+      },
+      "items": []
+    };
+    INITIAL_LISTINGS.items = [
+      ...INITIAL_LISTINGS.stages.ISIN_ISSUED,
+      ...INITIAL_LISTINGS.stages.DART_FILING,
+      ...INITIAL_LISTINGS.stages.KRX_LISTING
+    ];
+
+    const state = {
+      viewMode: 'all', // 'all' | 'retail' | 'returns'
+      selectedListingId: null,
+      excludeLev: false,
+      searchQuery: '',
+      activePeriod: '1D',
+      daily: INITIAL_DAILY,
+      listings: INITIAL_LISTINGS
+    };
+
+    const STAGE_STYLE = {
+      ISIN_ISSUED: { label: '1. 표준코드 발급', chip: 'bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100', active: 'bg-indigo-600 text-white border-indigo-600' },
+      DART_FILING: { label: '2. DART 일괄신고서', chip: 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100', active: 'bg-amber-600 text-white border-amber-600' },
+      KRX_LISTING: { label: '3. KRX 신규상장 확정', chip: 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100', active: 'bg-emerald-600 text-white border-emerald-600' }
+    };
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function fmtNum(n) {
+      if (n === null || n === undefined || Number.isNaN(Number(n))) return '-';
+      return Number(n).toLocaleString('ko-KR');
+    }
+    function fmtPct(n) {
+      if (n === null || n === undefined || Number.isNaN(Number(n))) return '-';
+      const v = Number(n);
+      return (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+    }
+    function fmtEok(n, signed = true) {
+      if (n === null || n === undefined || Number.isNaN(Number(n))) return '-';
+      const v = Number(n);
+      const prefix = signed && v > 0 ? '+' : '';
+      return prefix + v.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function renderHeader() {
+      const d = state.daily;
+      document.getElementById('asOfDate').textContent = d.as_of_date || '-';
+      document.getElementById('totalEtfCount').textContent = fmtNum(d.total_etf_count);
+      document.getElementById('updatedAt').textContent = (d.generated_at_kst || '').replace('T', ' ').slice(0, 16);
+
+      const banner = document.getElementById('sampleBanner');
+      banner.classList.toggle('hidden', !(d.is_sample || state.listings.is_sample));
+
+      const dcPassed = d.validation?.double_check?.overall_passed !== false;
+      const statusLabel = d.data_status === 'FINAL_1815'
+        ? '18:15 확정 · 2중검증 통과'
+        : d.data_status === 'PROVISIONAL_1540'
+          ? '15:40 잠정 · 2중검증 통과'
+          : dcPassed ? '2중 교차검증 통과' : '검증 주의';
+      document.getElementById('doubleCheckText').textContent = statusLabel;
+    }
+
+    function renderNewListingsStrip() {
+      const stages = state.listings.stages || { ISIN_ISSUED: [], DART_FILING: [], KRX_LISTING: [] };
+      const allItems = [
+        ...(stages.ISIN_ISSUED || []),
+        ...(stages.DART_FILING || []),
+        ...(stages.KRX_LISTING || [])
+      ];
+
+      ['ISIN_ISSUED', 'DART_FILING', 'KRX_LISTING'].forEach(stageKey => {
+        const list = stages[stageKey] || [];
+        document.getElementById('cnt-' + stageKey).textContent = list.length;
+        const container = document.getElementById('list-' + stageKey);
+        if (!list.length) {
+          container.innerHTML = '<span class="text-xs text-slate-400">최근 7일 내 신규 건 없음</span>';
+          return;
+        }
+        const st = STAGE_STYLE[stageKey];
+        container.innerHTML = list.map(item => {
+          const isSelected = state.selectedListingId === item.id;
+          const cls = isSelected ? st.active : st.chip;
+          const amendTag = item.is_amended ? '<span class="ml-1 text-[10px] opacity-80">[정정]</span>' : '';
+          return `<button type="button" data-listing-id="${escapeHtml(item.id)}" class="listing-chip inline-flex items-center px-2.5 py-1 rounded-md border text-xs font-semibold transition ${cls}">${escapeHtml(item.product_name || item.title)}${amendTag}</button>`;
+        }).join('');
+      });
+
+      // Detail Drawer
+      const detailBox = document.getElementById('listingDetailBox');
+      const selected = allItems.find(x => x.id === state.selectedListingId);
+      if (!selected) {
+        detailBox.classList.add('hidden');
+        return;
+      }
+      const st = STAGE_STYLE[selected.stage] || STAGE_STYLE.KRX_LISTING;
+      detailBox.classList.remove('hidden');
+      document.getElementById('listingDetailContent').innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded border text-[11px] font-bold ${st.chip}">${st.label}</span>
+          <span class="text-sm font-extrabold text-slate-900">${escapeHtml(selected.product_name)}</span>
+          ${selected.is_amended ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">기재정정 반영</span>' : ''}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1 text-xs">
+          <div><span class="text-slate-500">일자:</span> <strong class="text-slate-800 tabular-nums">${escapeHtml(selected.date || '-')}</strong></div>
+          <div><span class="text-slate-500">운용사:</span> <strong class="text-slate-800">${escapeHtml(selected.issuer || '-')}</strong></div>
+          <div><span class="text-slate-500">표준코드:</span> <strong class="font-mono text-slate-800">${escapeHtml(selected.isin || '발급 대기')}</strong></div>
+          <div><span class="text-slate-500">출처:</span> <strong class="text-slate-800">${escapeHtml(selected.source || '-')}</strong></div>
+        </div>
+        <div class="text-xs text-slate-600 pt-0.5">${escapeHtml(selected.summary || selected.title)}</div>
+        <div class="pt-1">
+          <a href="${escapeHtml(selected.url || '#')}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-700 transition">원문 공시 보기 &rarr;</a>
+        </div>
+      `;
+    }
+
+    function renderMarketSummary() {
+      const ms = state.daily.retail_flow?.market_summary || {};
+      const val = state.excludeLev && ms.core_1x_net_value_eok !== undefined
+        ? ms.core_1x_net_value_eok
+        : (ms.total_net_value_eok ?? 0);
+
+      const el = document.getElementById('marketRetailTotal');
+      el.textContent = fmtEok(val, true) + '억원';
+      el.className = 'text-2xl font-extrabold tabular-nums ' + (val >= 0 ? 'text-red-600' : 'text-blue-600');
+
+      const subText = state.excludeLev
+        ? '(1배수 ETF 전체 합계)'
+        : `(매수 ${fmtEok(ms.total_buy_value_eok, false)}억 · 매도 ${fmtEok(ms.total_sell_value_eok, false)}억)`;
+      document.getElementById('marketRetailSub').textContent = subText;
+
+      document.getElementById('marketBreadth').innerHTML =
+        `<span class="text-red-600">순매수 ${fmtNum(ms.net_buy_etf_count)}</span> <span class="text-slate-300">/</span> <span class="text-blue-600">순매도 ${fmtNum(ms.net_sell_etf_count)}</span>`;
+      document.getElementById('marketTradeTotal').textContent = fmtEok(ms.total_etf_trade_value_eok, false) + '억원';
+    }
+
+    function renderViewMode() {
+      document.querySelectorAll('.view-pill').forEach(btn => {
+        const active = btn.dataset.view === state.viewMode;
+        btn.className = 'view-pill px-3 py-1 rounded-md text-xs font-bold transition ' +
+          (active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+      });
+      document.getElementById('section-retail').classList.toggle('hidden', state.viewMode === 'returns');
+      document.getElementById('section-returns').classList.toggle('hidden', state.viewMode === 'retail');
+    }
+
+    function renderRetailTables() {
+      const rf = state.daily.retail_flow || {};
+      const rawBuys = state.excludeLev && rf.core_1x_top_buy ? rf.core_1x_top_buy : (rf.top_buy || []);
+      const rawSells = state.excludeLev && rf.core_1x_top_sell ? rf.core_1x_top_sell : (rf.top_sell || []);
+      const q = state.searchQuery.trim().toLowerCase();
+      const filterFn = r => {
+        if (state.excludeLev && r.is_leveraged_inverse) return false;
+        if (q && !`${r.name} ${r.ticker}`.toLowerCase().includes(q)) return false;
+        return true;
+      };
+      const buys = rawBuys.filter(filterFn);
+      const sells = rawSells.filter(filterFn);
+
+      const paint = (tbodyId, rows, isBuy) => {
+        const tbody = document.getElementById(tbodyId);
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">표시할 종목이 없습니다.</td></tr>';
+          return;
+        }
+        const maxAbs = Math.max(...rows.map(r => Math.abs(r.net_value_eok || 0)), 1);
+        tbody.innerHTML = rows.map((r, idx) => {
+          const pctW = Math.min(100, Math.round((Math.abs(r.net_value_eok || 0) / maxAbs) * 100));
+          const valCls = isBuy ? 'text-red-600' : 'text-blue-600';
+          const barCls = isBuy ? 'bg-red-500' : 'bg-blue-500';
+          const chg = Number(r.change_pct || 0);
+          const chgCls = chg > 0 ? 'text-red-600' : chg < 0 ? 'text-blue-600' : 'text-slate-500';
+          const url = `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.ticker)}`;
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-2 px-3 text-center text-xs font-bold text-slate-400 tabular-nums">${idx + 1}</td>
+              <td class="py-2 px-3">
+                <a href="${url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 hover:text-blue-700 hover:underline">${escapeHtml(r.name)}</a>
+                <span class="ml-1.5 text-[11px] font-mono text-slate-400">${escapeHtml(r.ticker)}</span>
+              </td>
+              <td class="py-2 px-3 text-right">
+                <div class="font-bold tabular-nums ${valCls}">${fmtEok(r.net_value_eok, true)}</div>
+                <div class="mt-0.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                  <div class="bar-fill h-full ${barCls} rounded-full" style="width:${pctW}%"></div>
+                </div>
+              </td>
+              <td class="py-2 px-3 text-right tabular-nums font-semibold ${chgCls}">${fmtPct(r.change_pct)}</td>
+              <td class="py-2 px-3 text-right tabular-nums text-slate-500">${fmtNum(r.trade_value_eok)}</td>
+            </tr>
+          `;
+        }).join('');
+      };
+      paint('retailBuyBody', buys, true);
+      paint('retailSellBody', sells, false);
+    }
+
+    function renderReturnTables() {
+      document.querySelectorAll('.period-pill').forEach(btn => {
+        const active = btn.dataset.period === state.activePeriod;
+        btn.className = 'period-pill px-3 py-1 rounded-lg text-xs font-bold transition ' +
+          (active ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+      });
+
+      const pdata = (state.daily.returns || {})[state.activePeriod];
+      if (!pdata) return;
+
+      document.getElementById('topReturnTitle').textContent = pdata.label;
+      document.getElementById('bottomReturnTitle').textContent = pdata.label;
+      document.getElementById('periodDateWindow').textContent = `${pdata.start_date} ~ ${pdata.end_date}`;
+      document.getElementById('periodEligibleCount').textContent = fmtNum(pdata.eligible_count);
+
+      const bucket = state.excludeLev ? pdata.core_1x : pdata.all;
+      const q = state.searchQuery.trim().toLowerCase();
+      const filterFn = r => !q || `${r.name} ${r.ticker}`.toLowerCase().includes(q);
+
+      const paint = (tbodyId, rows) => {
+        const tbody = document.getElementById(tbodyId);
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-xs text-slate-400">표시할 종목이 없습니다.</td></tr>';
+          return;
+        }
+        const maxAbs = Math.max(...rows.map(r => Math.abs(r.return_pct || 0)), 1);
+        tbody.innerHTML = rows.map((r, idx) => {
+          const pctW = Math.min(100, Math.round((Math.abs(r.return_pct || 0) / maxAbs) * 100));
+          const val = Number(r.return_pct || 0);
+          const valCls = val > 0 ? 'text-red-600' : val < 0 ? 'text-blue-600' : 'text-slate-600';
+          const barCls = val >= 0 ? 'bg-red-500' : 'bg-blue-500';
+          const url = `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.ticker)}`;
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-2 px-3 text-center text-xs font-bold text-slate-400 tabular-nums">${idx + 1}</td>
+              <td class="py-2 px-3">
+                <a href="${url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 hover:text-blue-700 hover:underline">${escapeHtml(r.name)}</a>
+                <span class="ml-1.5 text-[11px] font-mono text-slate-400">${escapeHtml(r.ticker)}</span>
+              </td>
+              <td class="py-2 px-3 text-right">
+                <div class="font-bold tabular-nums ${valCls}">${fmtPct(r.return_pct)}</div>
+                <div class="mt-0.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                  <div class="bar-fill h-full ${barCls} rounded-full" style="width:${pctW}%"></div>
+                </div>
+              </td>
+              <td class="py-2 px-3 text-right tabular-nums text-slate-500">${fmtNum(r.trade_value_eok)}</td>
+            </tr>
+          `;
+        }).join('');
+      };
+
+      paint('returnsTopBody', (bucket.top || []).filter(filterFn));
+      paint('returnsBottomBody', (bucket.bottom || []).filter(filterFn));
+    }
+
+    function renderAuditModal() {
+      const d = state.daily;
+      const v = d.validation || {};
+      const dc = v.double_check || {};
+      const pc = dc.price_sources || {};
+      const rc = dc.retail_aggregate || {};
+      document.getElementById('auditModalBody').innerHTML = `
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="text-[11px] text-slate-500">기준 영업일</div>
+            <div class="font-bold text-slate-900 tabular-nums mt-0.5">${escapeHtml(d.as_of_date)}</div>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="text-[11px] text-slate-500">2중 교차검증 결과</div>
+            <div class="font-bold ${dc.overall_passed !== false ? 'text-emerald-700' : 'text-rose-600'} mt-0.5">${dc.overall_passed !== false ? 'PASS (전 항목 통과)' : 'FAIL (배포 차단)'}</div>
+          </div>
+        </div>
+        <div class="space-y-1.5 pt-1">
+          <div class="font-bold text-slate-900">1. 시세·수익률 2중 교차검증 (Open API vs MDCSTAT04301)</div>
+          <p class="text-xs text-slate-600">검증 종목: <strong>${fmtNum(pc.checked_count || 0)}</strong>종목 · 최대 오차: <strong>${pc.max_diff_pct ?? 0}%</strong> · 불일치: <strong>${pc.mismatch_count ?? 0}</strong>건</p>
+        </div>
+        <div class="space-y-1.5 pt-1">
+          <div class="font-bold text-slate-900">2. 개인 순매수 전체 합계 검증 (MDCSTAT02401 합 vs MDCSTAT04901)</div>
+          <p class="text-xs text-slate-600">종목 합산: <strong>${fmtEok(rc.summed_net_eok)}억</strong> · 거래소 전체집계: <strong>${fmtEok(rc.krx_aggregate_net_eok)}억</strong> · 차이: <strong>${fmtEok(rc.diff_eok)}억</strong></p>
+        </div>
+        <div class="space-y-1 pt-2 border-t border-slate-100 text-xs text-slate-500">
+          <div>• 상장일 미만 종목 기간수익률 자동 제외: <strong class="text-emerald-700">${v.listing_age_filter ? '적용' : '미적용'}</strong></div>
+          <div>• 액면분할/병합 이상치 차단: <strong class="text-slate-800">${fmtNum(v.anomalies_excluded_count || 0)}건</strong></div>
+        </div>
+      `;
+    }
+
+    function buildExportRows() {
+      const pdata = (state.daily.returns || {})[state.activePeriod];
+      const rf = state.daily.retail_flow || {};
+      const lines = [['구분', '순위', '티커', '종목명', '수치(억원 또는 %)', '거래대금(억원)']];
+      const buys = (state.excludeLev && rf.core_1x_top_buy ? rf.core_1x_top_buy : rf.top_buy || []);
+      const sells = (state.excludeLev && rf.core_1x_top_sell ? rf.core_1x_top_sell : rf.top_sell || []);
+      buys.forEach((r, i) => lines.push(['개인순매수', i + 1, r.ticker, r.name, r.net_value_eok, r.trade_value_eok]));
+      sells.forEach((r, i) => lines.push(['개인순매도', i + 1, r.ticker, r.name, r.net_value_eok, r.trade_value_eok]));
+      if (pdata) {
+        const b = state.excludeLev ? pdata.core_1x : pdata.all;
+        (b.top || []).forEach((r, i) => lines.push([`${pdata.label}수익률상위`, i + 1, r.ticker, r.name, `${r.return_pct}%`, r.trade_value_eok]));
+        (b.bottom || []).forEach((r, i) => lines.push([`${pdata.label}수익률하위`, i + 1, r.ticker, r.name, `${r.return_pct}%`, r.trade_value_eok]));
+      }
+      return lines;
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderNewListingsStrip();
+      renderMarketSummary();
+      renderViewMode();
+      renderRetailTables();
+      renderReturnTables();
+      renderAuditModal();
+    }
+
+    // Event Delegation for clickable new-listing product pills
+    ['list-ISIN_ISSUED', 'list-DART_FILING', 'list-KRX_LISTING'].forEach(id => {
+      document.getElementById(id).addEventListener('click', e => {
+        const btn = e.target.closest('[data-listing-id]');
+        if (!btn) return;
+        const clickedId = btn.dataset.listingId;
+        state.selectedListingId = state.selectedListingId === clickedId ? null : clickedId;
+        renderNewListingsStrip();
+      });
+    });
+
+    document.getElementById('closeListingDetailBtn').addEventListener('click', () => {
+      state.selectedListingId = null;
+      renderNewListingsStrip();
+    });
+
+    document.getElementById('globalExcludeLev').addEventListener('change', e => {
+      state.excludeLev = e.target.checked;
+      renderMarketSummary();
+      renderRetailTables();
+      renderReturnTables();
+    });
+
+    document.getElementById('globalSearch').addEventListener('input', e => {
+      state.searchQuery = e.target.value;
+      renderRetailTables();
+      renderReturnTables();
+    });
+
+    document.querySelectorAll('.view-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.viewMode = btn.dataset.view;
+        renderViewMode();
+      });
+    });
+
+    document.querySelectorAll('.period-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activePeriod = btn.dataset.period;
+        renderReturnTables();
+      });
+    });
+
+    document.getElementById('copyCurrentBtn').addEventListener('click', () => {
+      const text = buildExportRows().map(r => r.join('\t')).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('표 데이터를 클립보드에 복사했습니다. (엑셀 바로 붙여넣기 가능)')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('표 데이터를 클립보드에 복사했습니다.');
+    }
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const csv = '\uFEFF' + buildExportRows().map(row => row.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kr_etf_board_${state.daily.as_of_date || 'export'}_${state.activePeriod}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV 파일을 다운로드했습니다.');
+    });
+
+    document.getElementById('openAuditBtn').addEventListener('click', () => {
+      renderAuditModal();
+      document.getElementById('auditModal').classList.remove('hidden');
+    });
+
+    ['openGuideBtn', 'openGuideTopBtn'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => {
+        document.getElementById('guideModal').classList.remove('hidden');
+      });
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.closeModal).classList.add('hidden');
+      });
+    });
+
+    ['auditModal', 'guideModal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', e => {
+        if (e.target.id === id) document.getElementById(id).classList.add('hidden');
+      });
+    });
+
+    document.getElementById('jsonUploadInput').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(String(ev.target.result));
+          if (parsed.retail_flow && parsed.returns) {
+            state.daily = parsed;
+            renderAll();
+            showToast(`daily_board.json 로드 완료 (${parsed.as_of_date})`);
+          } else if (parsed.stages && parsed.items) {
+            state.listings = parsed;
+            state.selectedListingId = null;
+            renderAll();
+            showToast(`new_listings.json 로드 완료 (${parsed.items.length}건)`);
+          } else {
+            showToast('지원하지 않는 JSON 형식입니다.');
+          }
+        } catch (err) {
+          showToast('JSON 파싱 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    });
+
+    // __BOOT_INIT__
+    async function loadLiveGitHubPagesData() {
+      if (window.location.protocol === 'file:') return;
+      try {
+        const ts = Date.now();
+        const [dRes, lRes] = await Promise.allSettled([
+          fetch(`./data/daily_board.json?t=${ts}`, { cache: 'no-store' }),
+          fetch(`./data/new_listings.json?t=${ts}`, { cache: 'no-store' })
+        ]);
+        if (dRes.status === 'fulfilled' && dRes.value.ok) state.daily = await dRes.value.json();
+        if (lRes.status === 'fulfilled' && lRes.value.ok) state.listings = await lRes.value.json();
+        renderAll();
+      } catch (err) {
+        console.warn('Live JSON fetch skipped:', err);
+      }
+    }
+    renderAll();
+    loadLiveGitHubPagesData();
+  </script>
+</body>
+</html>

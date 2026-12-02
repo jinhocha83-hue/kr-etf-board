@@ -1,0 +1,70 @@
+# KR ETF Board (깃허브 기반 국내 ETF 데일리 & 신규상장 보드)
+
+GitHub Actions + GitHub Pages를 활용해 **매일 자동 갱신**되는 국내 ETF 전문 대시보드입니다.  
+수치 오류를 원천 차단하기 위해 **KRX 공식 API · KRX 정보데이터시스템 · OpenDART 공식 공시**만 사용하며, 커밋 전 자동 데이터 무결성 검증 게이트(`scripts/validate_data.py`)를 통과한 데이터만 배포합니다.
+
+---
+
+## 주요 기능
+
+1. **신규상장 ETF 3단계 트래킹 (`new_etf_tracker.yml`)**
+   - **1단계 · 표준코드 발급**: `KR7...` 표준코드 발급 감지 (`@NewETFKR` 연동)
+   - **2단계 · DART 일괄신고서**: 금융감독원 OpenDART API (`pblntf_ty=G` 펀드공시) 자동 수집
+   - **3단계 · KRX 신규상장 보도자료**: 금요일 오후 `open.krx.co.kr` (OPN05000000) ETF 신규상장 공지 자동 정리
+2. **당일 개인 순매수 / 순매도 TOP 20 (`daily_etf_board.yml`)**
+   - 평일 **15:40 KST** (장 마감 직후 잠정치) + **18:15 KST** (KRX 투자자별 확정치 재갱신)
+   - `순매수 = 매수 - 매도` 회계 항등식 및 단조 정렬 자동 검증
+3. **기간별 수익률 상위 / 하위 TOP 20**
+   - **당일(1D) · 1개월(1M) · 3개월(3M) · 6개월(6M) · 1년(1Y) · YTD** 전환
+   - **레버리지 / 인버스 제외(1배수만 보기)** 토글 기본 지원
+   - 기간 시작일 이후 신규상장된 ETF 자동 제외 + 액면분할/병합 이상치 자동 차단
+
+---
+
+## 수치 정확성 보장 원칙 (Zero-Error Guardrails)
+
+| 검증 항목 | 적용 방식 |
+| :--- | :--- |
+| **KRX 2026년 로그인 정책 대응** | 2026년 2월 변경된 `data.krx.co.kr` 세션 인증(`MDCCOMS001D1.cmd` + `CD011` 중복 로그인 처리) 기본 내장 |
+| **공식 API 우선 사용** | KRX Open API (`etf_bydd_trd`) 및 `MDCSTAT04401`(거래소 수정등락률) 우선 활용 |
+| **15:40 잠정 + 18:15 확정 2회 갱신** | KRX 투자자별 매매실적 최종 확정 시점(18:00 이후)에 자동 덮어쓰기 |
+| **상장일 미만 종목 제외** | `MDCSTAT04601` 상장일(`LIST_DD`) 기준으로 기간 시작일 이후 상장 종목을 기간 수익률 랭킹에서 제외 |
+| **휴장일 자동 롤백** | 공휴일·주말에는 직전 영업일을 자동 탐색하며, 비정상 응답 시 기존 정상 JSON을 절대 덮어쓰지 않음 |
+| **커밋 전 CI 검증 게이트** | `validate_data.py`에서 스키마, `NaN/Inf`, 항등식, 정렬 순서를 검증하고 실패 시 배포 중단 |
+
+---
+
+## 5분 배포 가이드 (GitHub Pages + Actions)
+
+### 1. 저장소 생성 및 업로드
+```bash
+git init
+git add .
+git commit -m "feat: initial KR ETF Board"
+git branch -M main
+git remote add origin https://github.com/<YOUR_ID>/kr-etf-board.git
+git push -u origin main
+```
+
+### 2. GitHub Secrets 등록 (`Settings → Secrets and variables → Actions`)
+| Secret 이름 | 발급처 / 용도 | 필수 여부 |
+| :--- | :--- | :--- |
+| `KRX_API_KEY` | [KRX Open API](https://openapi.krx.co.kr/) 회원가입 후 `ETF 일별매매정보(etf_bydd_trd)` 신청 | 권장 (시세·NAV 공식 API) |
+| `KRX_LOGIN_ID` | [KRX 정보데이터시스템](https://data.krx.co.kr/) 계정 아이디 | **필수** (개인 순매수·기간 등락률) |
+| `KRX_LOGIN_PW` | KRX 정보데이터시스템 계정 비밀번호 | **필수** |
+| `DART_API_KEY` | [OpenDART](https://opendart.fss.or.kr/) 무료 인증키 | 권장 (미설정 시 `@NewETFKR` 기준 수집) |
+
+### 3. GitHub Pages 활성화
+1. 저장소 **Settings → Pages** 이동
+2. **Source**: `Deploy from a branch`
+3. **Branch**: `main` / 폴더: `/docs` 선택 후 **Save**
+4. **Actions** 탭에서 `Daily ETF Board Update` 및 `New ETF Listing Pipeline Tracker` 워크플로우를 **Run workflow**로 1회 수동 실행하면 즉시 실데이터가 반영됩니다.
+
+---
+
+## 로컬 테스트 실행
+```bash
+pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python scripts/validate_data.py --allow-sample
+```

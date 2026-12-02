@@ -1,0 +1,99 @@
+import sys
+import unittest
+from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from fetch_daily_board import (
+    build_retail_flow_rankings,
+    build_return_rankings,
+    compute_anchor_target,
+    compute_simple_return_pct,
+    detect_split_anomaly,
+    double_check_price_sources,
+    double_check_retail_aggregate,
+    is_eligible_for_period,
+    is_leveraged_or_inverse,
+)
+from fetch_new_listings import classify_stage, extract_issuer, extract_product_name, is_within_recent_days
+from validate_data import validate_daily_board
+
+
+class TestETFBoardV2(unittest.TestCase):
+    def test_simple_return_precision(self):
+        self.assertEqual(compute_simple_return_pct(10000, 11234), 12.34)
+        self.assertEqual(compute_simple_return_pct(10000, 9500), -5.0)
+        self.assertIsNone(compute_simple_return_pct(0, 10000))
+
+    def test_anchor_dates(self):
+        d = date(2026, 12, 2)
+        self.assertEqual(compute_anchor_target(d, "1M"), date(2026, 11, 2))
+        self.assertEqual(compute_anchor_target(d, "3M"), date(2026, 9, 2))
+        self.assertEqual(compute_anchor_target(d, "6M"), date(2026, 6, 2))
+        self.assertEqual(compute_anchor_target(d, "1Y"), date(2025, 12, 2))
+        self.assertEqual(compute_anchor_target(d, "YTD"), date(2025, 12, 31))
+
+    def test_listing_age_exclusion(self):
+        self.assertTrue(is_eligible_for_period("20240101", "20251202"))
+        self.assertFalse(is_eligible_for_period("20260501", "20251202"))
+
+    def test_split_anomaly_detector(self):
+        self.assertFalse(detect_split_anomaly(10000, 11000, 10000, 11020))
+        self.assertTrue(detect_split_anomaly(20000, 10000, 20000, 20400))
+
+    def test_market_wide_retail_total_and_core_1x(self):
+        flows = [
+            {"ticker": "069500", "name": "KODEX 200", "buy_value": 500_0000_0000, "sell_value": 200_0000_0000, "net_value": 300_0000_0000, "net_volume": 1000},
+            {"ticker": "360750", "name": "TIGER 미국S&P500", "buy_value": 800_0000_0000, "sell_value": 100_0000_0000, "net_value": 700_0000_0000, "net_volume": 2000},
+            {"ticker": "252670", "name": "KODEX 200선물인버스2X", "buy_value": 100_0000_0000, "sell_value": 600_0000_0000, "net_value": -500_0000_0000, "net_volume": -9000},
+        ]
+        prices = {
+            "069500": {"name": "KODEX 200", "close": 35000, "change_pct": 1.2, "value": 900_0000_0000, "aum": 60000_0000_0000},
+            "360750": {"name": "TIGER 미국S&P500", "close": 21000, "change_pct": 0.8, "value": 1200_0000_0000, "aum": 50000_0000_0000},
+            "252670": {"name": "KODEX 200선물인버스2X", "close": 2200, "change_pct": -2.4, "value": 1500_0000_0000, "aum": 18000_0000_0000},
+        }
+        res = build_retail_flow_rankings(flows, prices, top_n=20)
+        # Market total = +300 + 700 - 500 = +500억
+        self.assertEqual(res["market_summary"]["total_net_value_eok"], 500.0)
+        self.assertEqual(res["market_summary"]["core_1x_net_value_eok"], 1000.0)
+        self.assertEqual(res["market_summary"]["net_buy_etf_count"], 2)
+        self.assertEqual(res["market_summary"]["net_sell_etf_count"], 1)
+
+    def test_price_double_check_pass_and_fail(self):
+        p1 = {"069500": {"name": "KODEX 200", "change_pct": 1.25}}
+        p2_ok = {"069500": {"name": "KODEX 200", "change_pct": 1.25}}
+        p2_bad = {"069500": {"name": "KODEX 200", "change_pct": 2.10}}
+        self.assertTrue(double_check_price_sources(p1, p2_ok)["passed"])
+        self.assertFalse(double_check_price_sources(p1, p2_bad)["passed"])
+
+    def test_retail_aggregate_double_check(self):
+        self.assertTrue(double_check_retail_aggregate(500_0000_0000, 500_0000_0000)["passed"])
+        self.assertFalse(double_check_retail_aggregate(500_0000_0000, 200_0000_0000)["passed"])
+
+    def test_recent_7_day_window_and_product_name(self):
+        ref = date(2026, 12, 2)
+        self.assertTrue(is_within_recent_days("2026-11-26", ref, days=7))
+        self.assertFalse(is_within_recent_days("2026-11-20", ref, days=7))
+        self.assertEqual(
+            extract_product_name("[표준코드 발급] KR7499000001 KODEX 글로벌AI전력인프라액티브"),
+            "KODEX 글로벌AI전력인프라액티브",
+        )
+
+    def test_stage_and_issuer(self):
+        self.assertEqual(classify_stage("[기재정정] 일괄신고서(집합투자증권)"), "DART_FILING")
+        self.assertEqual(extract_issuer("TIGER 미국배당커버드콜타겟"), "미래에셋자산운용")
+
+    def test_validation_gate_blocks_failed_double_check(self):
+        bad = {
+            "is_sample": False, "as_of_date": "2026-12-02", "total_etf_count": 900,
+            "validation": {"double_check": {"overall_passed": False}},
+            "retail_flow": {"market_summary": {"total_net_value_eok": 100.0}, "top_buy": [], "top_sell": []},
+            "returns": {},
+        }
+        errs = validate_daily_board(bad, allow_sample=False)
+        self.assertTrue(any("double-check FAILED" in e for e in errs))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,204 @@
+{
+  "schema_version": "2.0.0",
+  "is_sample": true,
+  "window_days": 7,
+  "generated_at_kst": "2026-12-02T15:40:00+09:00",
+  "counts": {
+    "ISIN_ISSUED": 2,
+    "DART_FILING": 2,
+    "KRX_LISTING": 3,
+    "total": 7
+  },
+  "stages": {
+    "ISIN_ISSUED": [
+      {
+        "id": "s1",
+        "stage": "ISIN_ISSUED",
+        "date": "2026-12-02",
+        "product_name": "KODEX 글로벌AI전력인프라액티브",
+        "title": "[예시] 표준코드 발급 · KODEX 글로벌AI전력인프라액티브",
+        "summary": "최근 7일 내 표준코드(ISIN) 신규 발급 감지 · 기초지수 및 상장예정 일정 추적 중",
+        "isin": "KR7499000001",
+        "issuer": "삼성자산운용",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://t.me/NewETFKR"
+      },
+      {
+        "id": "s2",
+        "stage": "ISIN_ISSUED",
+        "date": "2026-12-01",
+        "product_name": "TIGER 미국배당커버드콜타겟",
+        "title": "[예시] 표준코드 발급 · TIGER 미국배당커버드콜타겟",
+        "summary": "최근 7일 내 표준코드(ISIN) 신규 발급 감지",
+        "isin": "KR7499000002",
+        "issuer": "미래에셋자산운용",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://t.me/NewETFKR"
+      }
+    ],
+    "DART_FILING": [
+      {
+        "id": "s3",
+        "stage": "DART_FILING",
+        "date": "2026-12-01",
+        "product_name": "ACE 미국빅테크핵심",
+        "title": "[예시] [한국투자신탁운용] 일괄신고서(집합투자증권-신탁형) · ACE 미국빅테크핵심",
+        "summary": "OpenDART 펀드공시(pblntf_ty=G) 일괄신고서 제출 · 효력발생 후 상장 예정",
+        "isin": "",
+        "issuer": "한국투자신탁운용",
+        "is_amended": false,
+        "source": "OpenDART 공식공시",
+        "url": "https://opendart.fss.or.kr/"
+      },
+      {
+        "id": "s4",
+        "stage": "DART_FILING",
+        "date": "2026-11-30",
+        "product_name": "RISE 국고채10년액티브",
+        "title": "[예시] [KB자산운용] [기재정정] 일괄신고서 · RISE 국고채10년액티브",
+        "summary": "OpenDART 펀드공시 기재정정 반영 (최신 정정본 기준)",
+        "isin": "",
+        "issuer": "KB자산운용",
+        "is_amended": true,
+        "source": "OpenDART 공식공시",
+        "url": "https://opendart.fss.or.kr/"
+      }
+    ],
+    "KRX_LISTING": [
+      {
+        "id": "s5",
+        "stage": "KRX_LISTING",
+        "date": "2026-11-27",
+        "product_name": "TIGER 미국AI소프트웨어TOP10",
+        "title": "[예시] KRX 신규상장 보도자료 · TIGER 미국AI소프트웨어TOP10",
+        "summary": "금요일 오후 한국거래소(OPN05000000) 신규상장 확정 공지 · 차주 화요일 상장 예정",
+        "isin": "KR7498110001",
+        "issuer": "미래에셋자산운용",
+        "is_amended": false,
+        "source": "KRX 보도자료 (OPN05000000)",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1"
+      },
+      {
+        "id": "s6",
+        "stage": "KRX_LISTING",
+        "date": "2026-11-27",
+        "product_name": "ACE 글로벌우주방산",
+        "title": "[예시] KRX 신규상장 보도자료 · ACE 글로벌우주방산",
+        "summary": "금요일 오후 한국거래소(OPN05000000) 신규상장 확정 공지",
+        "isin": "KR7498110002",
+        "issuer": "한국투자신탁운용",
+        "is_amended": false,
+        "source": "KRX 보도자료 (OPN05000000)",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1"
+      },
+      {
+        "id": "s7",
+        "stage": "KRX_LISTING",
+        "date": "2026-11-27",
+        "product_name": "IBK 단기통안채액티브",
+        "title": "[예시] KRX 신규상장 보도자료 · IBK 단기통안채액티브",
+        "summary": "금요일 오후 한국거래소(OPN05000000) 신규상장 확정 공지",
+        "isin": "KR7498110003",
+        "issuer": "IBK자산운용",
+        "is_amended": false,
+        "source": "KRX 보도자료 (OPN05000000)",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "s5",
+      "stage": "KRX_LISTING",
+      "date": "2026-11-27",
+      "product_name": "TIGER 미국AI소프트웨어TOP10",
+      "title": "[예시] KRX 신규상장 보도자료 · TIGER 미국AI소프트웨어TOP10",
+      "summary": "금요일 오후 한국거래소(OPN05000000) 신규상장 확정 공지 · 차주 화요일 상장 예정",
+      "isin": "KR7498110001",
+      "issuer": "미래에셋자산운용",
+      "is_amended": false,
+      "source": "KRX 보도자료 (OPN05000000)",
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1"
+    },
+    {
+      "id": "s6",
+      "stage": "KRX_LISTING",
+      "date": "2026-11-27",
+      "product_name": "ACE 글로벌우주방산",
+      "title": "[예시] KRX 신규상장 보도자료 · ACE 글로벌우주방산",
+      "summary": "금요일 오후 한국거래소(OPN05000000) 신규상장 확정 공지",
+      "isin": "KR7498110002",
+      "issuer": "한국투자신탁운용",
+      "is_amended": false,
+      "source": "KRX 보도자료 (OPN05000000)",
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1"
+    },
+    {
+      "id": "s7",
+      "stage": "KRX_LISTING",
+      "date": "2026-11-27",
+      "product_name": "IBK 단기통안채액티브",
+      "title": "[예시] KRX 신규상장 보도자료 · IBK 단기통안채액티브",
+      "summary": "금요일 오후 한국거래소(OPN05000000) 신규상장 확정 공지",
+      "isin": "KR7498110003",
+      "issuer": "IBK자산운용",
+      "is_amended": false,
+      "source": "KRX 보도자료 (OPN05000000)",
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1"
+    },
+    {
+      "id": "s3",
+      "stage": "DART_FILING",
+      "date": "2026-12-01",
+      "product_name": "ACE 미국빅테크핵심",
+      "title": "[예시] [한국투자신탁운용] 일괄신고서(집합투자증권-신탁형) · ACE 미국빅테크핵심",
+      "summary": "OpenDART 펀드공시(pblntf_ty=G) 일괄신고서 제출 · 효력발생 후 상장 예정",
+      "isin": "",
+      "issuer": "한국투자신탁운용",
+      "is_amended": false,
+      "source": "OpenDART 공식공시",
+      "url": "https://opendart.fss.or.kr/"
+    },
+    {
+      "id": "s4",
+      "stage": "DART_FILING",
+      "date": "2026-11-30",
+      "product_name": "RISE 국고채10년액티브",
+      "title": "[예시] [KB자산운용] [기재정정] 일괄신고서 · RISE 국고채10년액티브",
+      "summary": "OpenDART 펀드공시 기재정정 반영 (최신 정정본 기준)",
+      "isin": "",
+      "issuer": "KB자산운용",
+      "is_amended": true,
+      "source": "OpenDART 공식공시",
+      "url": "https://opendart.fss.or.kr/"
+    },
+    {
+      "id": "s1",
+      "stage": "ISIN_ISSUED",
+      "date": "2026-12-02",
+      "product_name": "KODEX 글로벌AI전력인프라액티브",
+      "title": "[예시] 표준코드 발급 · KODEX 글로벌AI전력인프라액티브",
+      "summary": "최근 7일 내 표준코드(ISIN) 신규 발급 감지 · 기초지수 및 상장예정 일정 추적 중",
+      "isin": "KR7499000001",
+      "issuer": "삼성자산운용",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://t.me/NewETFKR"
+    },
+    {
+      "id": "s2",
+      "stage": "ISIN_ISSUED",
+      "date": "2026-12-01",
+      "product_name": "TIGER 미국배당커버드콜타겟",
+      "title": "[예시] 표준코드 발급 · TIGER 미국배당커버드콜타겟",
+      "summary": "최근 7일 내 표준코드(ISIN) 신규 발급 감지",
+      "isin": "KR7499000002",
+      "issuer": "미래에셋자산운용",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://t.me/NewETFKR"
+    }
+  ]
+}

@@ -1,0 +1,946 @@
+{
+  "schema_version": "2.0.0",
+  "is_sample": true,
+  "generated_at_kst": "2026-12-02T15:40:00+09:00",
+  "as_of_date": "2026-12-02",
+  "data_status": "SAMPLE_PREVIEW",
+  "total_etf_count": 942,
+  "sources": {
+    "prices": "KRX Open API (etf_bydd_trd) + MDCSTAT04301 2중 교차검증",
+    "retail_flow": "KRX MDCSTAT02401 (전종목) + MDCSTAT04901 (전체합계 교차검증)",
+    "period_returns": "KRX MDCSTAT04401 (거래소 수정등락률) + NAV 교차검증"
+  },
+  "validation": {
+    "listing_age_filter": true,
+    "accounting_identity_verified": true,
+    "anomalies_excluded_count": 0,
+    "double_check": {
+      "price_sources": {
+        "enabled": true,
+        "checked_count": 942,
+        "max_diff_pct": 0.0,
+        "mismatch_count": 0,
+        "passed": true
+      },
+      "retail_aggregate": {
+        "enabled": true,
+        "summed_net_eok": 1248.5,
+        "krx_aggregate_net_eok": 1248.5,
+        "diff_eok": 0.0,
+        "passed": true
+      },
+      "overall_passed": true
+    }
+  },
+  "retail_flow": {
+    "market_summary": {
+      "total_net_value": 124850000000,
+      "total_net_value_eok": 1248.5,
+      "total_buy_value_eok": 18420.0,
+      "total_sell_value_eok": 17171.5,
+      "net_buy_etf_count": 538,
+      "net_sell_etf_count": 371,
+      "total_etf_trade_value_eok": 42680.0,
+      "core_1x_net_value_eok": 1412.0
+    },
+    "top_buy": [
+      {
+        "ticker": "360750",
+        "name": "[예시] TIGER 미국S&P500",
+        "net_value": 42800000000,
+        "net_value_eok": 428.0,
+        "buy_value": 81000000000,
+        "sell_value": 38200000000,
+        "change_pct": 0.65,
+        "trade_value_eok": 1192.0,
+        "is_leveraged_inverse": false
+      },
+      {
+        "ticker": "133690",
+        "name": "[예시] TIGER 미국나스닥100",
+        "net_value": 31500000000,
+        "net_value_eok": 315.0,
+        "buy_value": 64000000000,
+        "sell_value": 32500000000,
+        "change_pct": 0.92,
+        "trade_value_eok": 965.0,
+        "is_leveraged_inverse": false
+      },
+      {
+        "ticker": "069500",
+        "name": "[예시] KODEX 200",
+        "net_value": 24100000000,
+        "net_value_eok": 241.0,
+        "buy_value": 72000000000,
+        "sell_value": 47900000000,
+        "change_pct": -0.42,
+        "trade_value_eok": 1199.0,
+        "is_leveraged_inverse": false
+      },
+      {
+        "ticker": "122630",
+        "name": "[예시] KODEX 레버리지",
+        "net_value": 18600000000,
+        "net_value_eok": 186.0,
+        "buy_value": 94000000000,
+        "sell_value": 75400000000,
+        "change_pct": -0.84,
+        "trade_value_eok": 1694.0,
+        "is_leveraged_inverse": true
+      },
+      {
+        "ticker": "458730",
+        "name": "[예시] TIGER 미국배당다우존스",
+        "net_value": 14200000000,
+        "net_value_eok": 142.0,
+        "buy_value": 29000000000,
+        "sell_value": 14800000000,
+        "change_pct": 0.35,
+        "trade_value_eok": 438.0,
+        "is_leveraged_inverse": false
+      }
+    ],
+    "top_sell": [
+      {
+        "ticker": "252670",
+        "name": "[예시] KODEX 200선물인버스2X",
+        "net_value": -36200000000,
+        "net_value_eok": -362.0,
+        "buy_value": 51000000000,
+        "sell_value": 87200000000,
+        "change_pct": 0.88,
+        "trade_value_eok": 1382.0,
+        "is_leveraged_inverse": true
+      },
+      {
+        "ticker": "357870",
+        "name": "[예시] TIGER CD금리투자KIS(합성)",
+        "net_value": -22400000000,
+        "net_value_eok": -224.0,
+        "buy_value": 34000000000,
+        "sell_value": 56400000000,
+        "change_pct": 0.01,
+        "trade_value_eok": 904.0,
+        "is_leveraged_inverse": false
+      },
+      {
+        "ticker": "459580",
+        "name": "[예시] KODEX CD금리액티브(합성)",
+        "net_value": -17900000000,
+        "net_value_eok": -179.0,
+        "buy_value": 28000000000,
+        "sell_value": 45900000000,
+        "change_pct": 0.01,
+        "trade_value_eok": 739.0,
+        "is_leveraged_inverse": false
+      },
+      {
+        "ticker": "233740",
+        "name": "[예시] KODEX 코스닥150레버리지",
+        "net_value": -13100000000,
+        "net_value_eok": -131.0,
+        "buy_value": 42000000000,
+        "sell_value": 55100000000,
+        "change_pct": 2.45,
+        "trade_value_eok": 971.0,
+        "is_leveraged_inverse": true
+      },
+      {
+        "ticker": "091160",
+        "name": "[예시] KODEX 반도체",
+        "net_value": -9800000000,
+        "net_value_eok": -98.0,
+        "buy_value": 21000000000,
+        "sell_value": 30800000000,
+        "change_pct": 1.82,
+        "trade_value_eok": 518.0,
+        "is_leveraged_inverse": false
+      }
+    ],
+    "core_1x_top_buy": [
+      {
+        "ticker": "360750",
+        "name": "[예시] TIGER 미국S&P500",
+        "net_value": 42800000000,
+        "net_value_eok": 428.0,
+        "buy_value": 81000000000,
+        "sell_value": 38200000000,
+        "change_pct": 0.65,
+        "trade_value_eok": 1192.0,
+        "is_leveraged_inverse": false
+      },
+      {
+        "ticker": "133690",
+        "name": "[예시] TIGER 미국나스닥100",
+        "net_value": 31500000000,
+        "net_value_eok": 315.0,
+        "buy_value": 64000000000,
+        "sell_value": 32500000000,
+        "change_pct": 0.92,
+        "trade_value_eok": 965.0,
+        "is_leveraged_inverse": false
+      },
+      {
+        "ticker": "069500",
+        "name": "[예시] KODEX 200",
+        "net_value": 24100000000,
+        "net_value_eok": 241.0,
+        "buy_value": 72000000000,
+        "sell_value": 47900000000,
+        "change_pct": -0.42,
+        "trade_value_eok": 1199.0,
+        "is_leveraged_inverse": false
+      },
+      {
+        "ticker": "458730",
+        "name": "[예시] TIGER 미국배당다우존스",
+        "net_value": 14200000000,
+        "net_value_eok": 142.0,
+        "buy_value": 29000000000,
+        "sell_value": 14800000000,
+        "change_pct": 0.35,
+        "trade_value_eok": 438.0,
+        "is_leveraged_inverse": false
+      }
+    ],
+    "core_1x_top_sell": [
+      {
+        "ticker": "357870",
+        "name": "[예시] TIGER CD금리투자KIS(합성)",
+        "net_value": -22400000000,
+        "net_value_eok": -224.0,
+        "buy_value": 34000000000,
+        "sell_value": 56400000000,
+        "change_pct": 0.01,
+        "trade_value_eok": 904.0,
+        "is_leveraged_inverse": false
+      },
+      {
+        "ticker": "459580",
+        "name": "[예시] KODEX CD금리액티브(합성)",
+        "net_value": -17900000000,
+        "net_value_eok": -179.0,
+        "buy_value": 28000000000,
+        "sell_value": 45900000000,
+        "change_pct": 0.01,
+        "trade_value_eok": 739.0,
+        "is_leveraged_inverse": false
+      },
+      {
+        "ticker": "091160",
+        "name": "[예시] KODEX 반도체",
+        "net_value": -9800000000,
+        "net_value_eok": -98.0,
+        "buy_value": 21000000000,
+        "sell_value": 30800000000,
+        "change_pct": 1.82,
+        "trade_value_eok": 518.0,
+        "is_leveraged_inverse": false
+      }
+    ]
+  },
+  "returns": {
+    "1D": {
+      "label": "당일",
+      "start_date": "2026-12-02",
+      "end_date": "2026-12-02",
+      "method": "KRX Official Daily FLUC_RT",
+      "eligible_count": 942,
+      "all": {
+        "top": [
+          {
+            "ticker": "233740",
+            "name": "[예시] KODEX 코스닥150레버리지",
+            "return_pct": 2.95,
+            "trade_value_eok": 971.0,
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "381170",
+            "name": "[예시] TIGER 미국테크TOP10 INDXX",
+            "return_pct": 2.1,
+            "trade_value_eok": 485.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "091160",
+            "name": "[예시] KODEX 반도체",
+            "return_pct": 1.82,
+            "trade_value_eok": 518.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "466920",
+            "name": "[예시] SOL 조선TOP3플러스",
+            "return_pct": 1.48,
+            "trade_value_eok": 312.0,
+            "is_leveraged_inverse": false
+          }
+        ],
+        "bottom": [
+          {
+            "ticker": "251340",
+            "name": "[예시] KODEX 코스닥150선물인버스",
+            "return_pct": -2.4,
+            "trade_value_eok": 420.0,
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "305720",
+            "name": "[예시] KODEX 2차전지산업",
+            "return_pct": -1.75,
+            "trade_value_eok": 290.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "228790",
+            "name": "[예시] TIGER 화장품",
+            "return_pct": -1.2,
+            "trade_value_eok": 115.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "364980",
+            "name": "[예시] TIGER 2차전지테마",
+            "return_pct": -0.95,
+            "trade_value_eok": 240.0,
+            "is_leveraged_inverse": false
+          }
+        ]
+      },
+      "core_1x": {
+        "top": [
+          {
+            "ticker": "381170",
+            "name": "[예시] TIGER 미국테크TOP10 INDXX",
+            "return_pct": 2.1,
+            "trade_value_eok": 485.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "091160",
+            "name": "[예시] KODEX 반도체",
+            "return_pct": 1.82,
+            "trade_value_eok": 518.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "466920",
+            "name": "[예시] SOL 조선TOP3플러스",
+            "return_pct": 1.48,
+            "trade_value_eok": 312.0,
+            "is_leveraged_inverse": false
+          }
+        ],
+        "bottom": [
+          {
+            "ticker": "305720",
+            "name": "[예시] KODEX 2차전지산업",
+            "return_pct": -1.75,
+            "trade_value_eok": 290.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "228790",
+            "name": "[예시] TIGER 화장품",
+            "return_pct": -1.2,
+            "trade_value_eok": 115.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "364980",
+            "name": "[예시] TIGER 2차전지테마",
+            "return_pct": -0.95,
+            "trade_value_eok": 240.0,
+            "is_leveraged_inverse": false
+          }
+        ]
+      }
+    },
+    "1M": {
+      "label": "1개월",
+      "start_date": "2026-11-02",
+      "end_date": "2026-12-02",
+      "method": "KRX Official MDCSTAT04401 (Exchange-Adjusted)",
+      "eligible_count": 900,
+      "all": {
+        "top": [
+          {
+            "ticker": "233740",
+            "name": "[예시] KODEX 코스닥150레버리지",
+            "return_pct": 10.33,
+            "trade_value_eok": 971.0,
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "381170",
+            "name": "[예시] TIGER 미국테크TOP10 INDXX",
+            "return_pct": 7.35,
+            "trade_value_eok": 485.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "091160",
+            "name": "[예시] KODEX 반도체",
+            "return_pct": 6.37,
+            "trade_value_eok": 518.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "466920",
+            "name": "[예시] SOL 조선TOP3플러스",
+            "return_pct": 5.18,
+            "trade_value_eok": 312.0,
+            "is_leveraged_inverse": false
+          }
+        ],
+        "bottom": [
+          {
+            "ticker": "251340",
+            "name": "[예시] KODEX 코스닥150선물인버스",
+            "return_pct": -8.4,
+            "trade_value_eok": 420.0,
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "305720",
+            "name": "[예시] KODEX 2차전지산업",
+            "return_pct": -6.12,
+            "trade_value_eok": 290.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "228790",
+            "name": "[예시] TIGER 화장품",
+            "return_pct": -4.2,
+            "trade_value_eok": 115.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "364980",
+            "name": "[예시] TIGER 2차전지테마",
+            "return_pct": -3.32,
+            "trade_value_eok": 240.0,
+            "is_leveraged_inverse": false
+          }
+        ]
+      },
+      "core_1x": {
+        "top": [
+          {
+            "ticker": "381170",
+            "name": "[예시] TIGER 미국테크TOP10 INDXX",
+            "return_pct": 7.35,
+            "trade_value_eok": 485.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "091160",
+            "name": "[예시] KODEX 반도체",
+            "return_pct": 6.37,
+            "trade_value_eok": 518.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "466920",
+            "name": "[예시] SOL 조선TOP3플러스",
+            "return_pct": 5.18,
+            "trade_value_eok": 312.0,
+            "is_leveraged_inverse": false
+          }
+        ],
+        "bottom": [
+          {
+            "ticker": "305720",
+            "name": "[예시] KODEX 2차전지산업",
+            "return_pct": -6.12,
+            "trade_value_eok": 290.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "228790",
+            "name": "[예시] TIGER 화장품",
+            "return_pct": -4.2,
+            "trade_value_eok": 115.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "364980",
+            "name": "[예시] TIGER 2차전지테마",
+            "return_pct": -3.32,
+            "trade_value_eok": 240.0,
+            "is_leveraged_inverse": false
+          }
+        ]
+      }
+    },
+    "3M": {
+      "label": "3개월",
+      "start_date": "2026-09-02",
+      "end_date": "2026-12-02",
+      "method": "KRX Official MDCSTAT04401 (Exchange-Adjusted)",
+      "eligible_count": 870,
+      "all": {
+        "top": [
+          {
+            "ticker": "233740",
+            "name": "[예시] KODEX 코스닥150레버리지",
+            "return_pct": 17.7,
+            "trade_value_eok": 971.0,
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "381170",
+            "name": "[예시] TIGER 미국테크TOP10 INDXX",
+            "return_pct": 12.6,
+            "trade_value_eok": 485.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "091160",
+            "name": "[예시] KODEX 반도체",
+            "return_pct": 10.92,
+            "trade_value_eok": 518.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "466920",
+            "name": "[예시] SOL 조선TOP3플러스",
+            "return_pct": 8.88,
+            "trade_value_eok": 312.0,
+            "is_leveraged_inverse": false
+          }
+        ],
+        "bottom": [
+          {
+            "ticker": "251340",
+            "name": "[예시] KODEX 코스닥150선물인버스",
+            "return_pct": -14.4,
+            "trade_value_eok": 420.0,
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "305720",
+            "name": "[예시] KODEX 2차전지산업",
+            "return_pct": -10.5,
+            "trade_value_eok": 290.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "228790",
+            "name": "[예시] TIGER 화장품",
+            "return_pct": -7.2,
+            "trade_value_eok": 115.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "364980",
+            "name": "[예시] TIGER 2차전지테마",
+            "return_pct": -5.7,
+            "trade_value_eok": 240.0,
+            "is_leveraged_inverse": false
+          }
+        ]
+      },
+      "core_1x": {
+        "top": [
+          {
+            "ticker": "381170",
+            "name": "[예시] TIGER 미국테크TOP10 INDXX",
+            "return_pct": 12.6,
+            "trade_value_eok": 485.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "091160",
+            "name": "[예시] KODEX 반도체",
+            "return_pct": 10.92,
+            "trade_value_eok": 518.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "466920",
+            "name": "[예시] SOL 조선TOP3플러스",
+            "return_pct": 8.88,
+            "trade_value_eok": 312.0,
+            "is_leveraged_inverse": false
+          }
+        ],
+        "bottom": [
+          {
+            "ticker": "305720",
+            "name": "[예시] KODEX 2차전지산업",
+            "return_pct": -10.5,
+            "trade_value_eok": 290.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "228790",
+            "name": "[예시] TIGER 화장품",
+            "return_pct": -7.2,
+            "trade_value_eok": 115.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "364980",
+            "name": "[예시] TIGER 2차전지테마",
+            "return_pct": -5.7,
+            "trade_value_eok": 240.0,
+            "is_leveraged_inverse": false
+          }
+        ]
+      }
+    },
+    "6M": {
+      "label": "6개월",
+      "start_date": "2026-06-02",
+      "end_date": "2026-12-02",
+      "method": "KRX Official MDCSTAT04401 (Exchange-Adjusted)",
+      "eligible_count": 828,
+      "all": {
+        "top": [
+          {
+            "ticker": "233740",
+            "name": "[예시] KODEX 코스닥150레버리지",
+            "return_pct": 28.03,
+            "trade_value_eok": 971.0,
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "381170",
+            "name": "[예시] TIGER 미국테크TOP10 INDXX",
+            "return_pct": 19.95,
+            "trade_value_eok": 485.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "091160",
+            "name": "[예시] KODEX 반도체",
+            "return_pct": 17.29,
+            "trade_value_eok": 518.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "466920",
+            "name": "[예시] SOL 조선TOP3플러스",
+            "return_pct": 14.06,
+            "trade_value_eok": 312.0,
+            "is_leveraged_inverse": false
+          }
+        ],
+        "bottom": [
+          {
+            "ticker": "251340",
+            "name": "[예시] KODEX 코스닥150선물인버스",
+            "return_pct": -22.8,
+            "trade_value_eok": 420.0,
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "305720",
+            "name": "[예시] KODEX 2차전지산업",
+            "return_pct": -16.62,
+            "trade_value_eok": 290.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "228790",
+            "name": "[예시] TIGER 화장품",
+            "return_pct": -11.4,
+            "trade_value_eok": 115.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "364980",
+            "name": "[예시] TIGER 2차전지테마",
+            "return_pct": -9.03,
+            "trade_value_eok": 240.0,
+            "is_leveraged_inverse": false
+          }
+        ]
+      },
+      "core_1x": {
+        "top": [
+          {
+            "ticker": "381170",
+            "name": "[예시] TIGER 미국테크TOP10 INDXX",
+            "return_pct": 19.95,
+            "trade_value_eok": 485.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "091160",
+            "name": "[예시] KODEX 반도체",
+            "return_pct": 17.29,
+            "trade_value_eok": 518.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "466920",
+            "name": "[예시] SOL 조선TOP3플러스",
+            "return_pct": 14.06,
+            "trade_value_eok": 312.0,
+            "is_leveraged_inverse": false
+          }
+        ],
+        "bottom": [
+          {
+            "ticker": "305720",
+            "name": "[예시] KODEX 2차전지산업",
+            "return_pct": -16.62,
+            "trade_value_eok": 290.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "228790",
+            "name": "[예시] TIGER 화장품",
+            "return_pct": -11.4,
+            "trade_value_eok": 115.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "364980",
+            "name": "[예시] TIGER 2차전지테마",
+            "return_pct": -9.03,
+            "trade_value_eok": 240.0,
+            "is_leveraged_inverse": false
+          }
+        ]
+      }
+    },
+    "1Y": {
+      "label": "1년",
+      "start_date": "2025-12-02",
+      "end_date": "2026-12-02",
+      "method": "KRX Official MDCSTAT04401 (Exchange-Adjusted)",
+      "eligible_count": 774,
+      "all": {
+        "top": [
+          {
+            "ticker": "233740",
+            "name": "[예시] KODEX 코스닥150레버리지",
+            "return_pct": 41.3,
+            "trade_value_eok": 971.0,
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "381170",
+            "name": "[예시] TIGER 미국테크TOP10 INDXX",
+            "return_pct": 29.4,
+            "trade_value_eok": 485.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "091160",
+            "name": "[예시] KODEX 반도체",
+            "return_pct": 25.48,
+            "trade_value_eok": 518.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "466920",
+            "name": "[예시] SOL 조선TOP3플러스",
+            "return_pct": 20.72,
+            "trade_value_eok": 312.0,
+            "is_leveraged_inverse": false
+          }
+        ],
+        "bottom": [
+          {
+            "ticker": "251340",
+            "name": "[예시] KODEX 코스닥150선물인버스",
+            "return_pct": -33.6,
+            "trade_value_eok": 420.0,
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "305720",
+            "name": "[예시] KODEX 2차전지산업",
+            "return_pct": -24.5,
+            "trade_value_eok": 290.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "228790",
+            "name": "[예시] TIGER 화장품",
+            "return_pct": -16.8,
+            "trade_value_eok": 115.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "364980",
+            "name": "[예시] TIGER 2차전지테마",
+            "return_pct": -13.3,
+            "trade_value_eok": 240.0,
+            "is_leveraged_inverse": false
+          }
+        ]
+      },
+      "core_1x": {
+        "top": [
+          {
+            "ticker": "381170",
+            "name": "[예시] TIGER 미국테크TOP10 INDXX",
+            "return_pct": 29.4,
+            "trade_value_eok": 485.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "091160",
+            "name": "[예시] KODEX 반도체",
+            "return_pct": 25.48,
+            "trade_value_eok": 518.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "466920",
+            "name": "[예시] SOL 조선TOP3플러스",
+            "return_pct": 20.72,
+            "trade_value_eok": 312.0,
+            "is_leveraged_inverse": false
+          }
+        ],
+        "bottom": [
+          {
+            "ticker": "305720",
+            "name": "[예시] KODEX 2차전지산업",
+            "return_pct": -24.5,
+            "trade_value_eok": 290.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "228790",
+            "name": "[예시] TIGER 화장품",
+            "return_pct": -16.8,
+            "trade_value_eok": 115.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "364980",
+            "name": "[예시] TIGER 2차전지테마",
+            "return_pct": -13.3,
+            "trade_value_eok": 240.0,
+            "is_leveraged_inverse": false
+          }
+        ]
+      }
+    },
+    "YTD": {
+      "label": "YTD",
+      "start_date": "2025-12-30",
+      "end_date": "2026-12-02",
+      "method": "KRX Official MDCSTAT04401 (Exchange-Adjusted)",
+      "eligible_count": 792,
+      "all": {
+        "top": [
+          {
+            "ticker": "233740",
+            "name": "[예시] KODEX 코스닥150레버리지",
+            "return_pct": 36.88,
+            "trade_value_eok": 971.0,
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "381170",
+            "name": "[예시] TIGER 미국테크TOP10 INDXX",
+            "return_pct": 26.25,
+            "trade_value_eok": 485.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "091160",
+            "name": "[예시] KODEX 반도체",
+            "return_pct": 22.75,
+            "trade_value_eok": 518.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "466920",
+            "name": "[예시] SOL 조선TOP3플러스",
+            "return_pct": 18.5,
+            "trade_value_eok": 312.0,
+            "is_leveraged_inverse": false
+          }
+        ],
+        "bottom": [
+          {
+            "ticker": "251340",
+            "name": "[예시] KODEX 코스닥150선물인버스",
+            "return_pct": -30.0,
+            "trade_value_eok": 420.0,
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "305720",
+            "name": "[예시] KODEX 2차전지산업",
+            "return_pct": -21.88,
+            "trade_value_eok": 290.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "228790",
+            "name": "[예시] TIGER 화장품",
+            "return_pct": -15.0,
+            "trade_value_eok": 115.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "364980",
+            "name": "[예시] TIGER 2차전지테마",
+            "return_pct": -11.88,
+            "trade_value_eok": 240.0,
+            "is_leveraged_inverse": false
+          }
+        ]
+      },
+      "core_1x": {
+        "top": [
+          {
+            "ticker": "381170",
+            "name": "[예시] TIGER 미국테크TOP10 INDXX",
+            "return_pct": 26.25,
+            "trade_value_eok": 485.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "091160",
+            "name": "[예시] KODEX 반도체",
+            "return_pct": 22.75,
+            "trade_value_eok": 518.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "466920",
+            "name": "[예시] SOL 조선TOP3플러스",
+            "return_pct": 18.5,
+            "trade_value_eok": 312.0,
+            "is_leveraged_inverse": false
+          }
+        ],
+        "bottom": [
+          {
+            "ticker": "305720",
+            "name": "[예시] KODEX 2차전지산업",
+            "return_pct": -21.88,
+            "trade_value_eok": 290.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "228790",
+            "name": "[예시] TIGER 화장품",
+            "return_pct": -15.0,
+            "trade_value_eok": 115.0,
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "364980",
+            "name": "[예시] TIGER 2차전지테마",
+            "return_pct": -11.88,
+            "trade_value_eok": 240.0,
+            "is_leveraged_inverse": false
+          }
+        ]
+      }
+    }
+  }
+}
