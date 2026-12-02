@@ -249,21 +249,25 @@ class KRXClient:
         results: List[Dict[str, Any]] = []
         tick = etf_tickers or set()
         codes = [str(r.get("ISU_SRT_CD", "")).strip() for r in data.get("output", [])]
-        logger.info("DIAG retail rows=%d etf_match=%d etf_tickers=%d", len(codes), sum(1 for c in codes if c in tick), len(tick))
-        variants = [
-            ("stk+etfEF", {"mktId": "STK", "invstTpCd": "8000", "strtDd": yyyymmdd, "endDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false", "etf": "EF"}),
-            ("stk+etfGubun", {"mktId": "STK", "invstTpCd": "8000", "strtDd": yyyymmdd, "endDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false", "etfGubun": "ETF"}),
-            ("mktId_ETF", {"mktId": "ETF", "invstTpCd": "8000", "strtDd": yyyymmdd, "endDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false"}),
-            ("ALL+etfEF", {"mktId": "ALL", "invstTpCd": "8000", "strtDd": yyyymmdd, "endDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false", "etf": "EF"}),
-            ("trdDd+etfEF", {"mktId": "STK", "invstTpCd": "8000", "trdDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false", "etf": "EF"}),
-        ]
-        for nm, p in variants:
-            try:
-                out = self.post_krx_bld("dbms/MDC/STAT/standard/MDCSTAT02401", p).get("output", [])
-                cs = [str(r.get("ISU_SRT_CD", "")).strip() for r in out]
-                logger.info("DIAGV %s rows=%d etf_match=%d first=%s", nm, len(cs), sum(1 for c in cs if c in tick), cs[:4])
-            except Exception as exc:
-                logger.info("DIAGV %s failed: %s", nm, exc)
+        logger.info("DIAG retail rows=%d etf_match=%d", len(codes), sum(1 for c in codes if c in tick))
+        try:
+            wide = self.post_krx_bld(
+                "dbms/MDC/STAT/standard/MDCSTAT04801",
+                {"strtDd": yyyymmdd, "endDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false"},
+            ).get("output", [])
+            per = [r for r in wide if str(r.get("INVST_NM", "")).strip() == "개인"]
+            logger.info("DIAGT 04801 rows=%d person=%s", len(wide), str(per[:1])[:400])
+        except Exception as exc:
+            logger.info("DIAGT 04801 failed: %s", exc)
+        try:
+            one = self.post_krx_bld(
+                "dbms/MDC/STAT/standard/MDCSTAT04901",
+                {"strtDd": yyyymmdd, "endDd": yyyymmdd, "isuCd": "KR7069500007", "share": "1", "money": "1", "csvxls_isNo": "false"},
+            ).get("output", [])
+            per = [r for r in one if str(r.get("INVST_NM", "")).strip() == "개인"]
+            logger.info("DIAGT 04901-isin rows=%d person=%s", len(one), str(per[:1])[:400])
+        except Exception as exc:
+            logger.info("DIAGT 04901-isin failed: %s", exc)
         for row in data.get("output", []):
             ticker = str(row.get("ISU_SRT_CD", "")).strip()
             if not ticker or (etf_tickers is not None and ticker not in etf_tickers):
