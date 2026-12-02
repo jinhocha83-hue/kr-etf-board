@@ -386,9 +386,14 @@ def collect_retail_flow(
     stats["universe"] = len(items)
 
     if stats.get("succeeded", 0) == 0:
-        if stats.get("probe_failed"):
+        if stats.get("range_only"):
             reason = (
-                "MDCSTAT04901 probe returned no rows for ISIN or ticker; "
+                "MDCSTAT04901 answers only for a date range, not a single day; "
+                "per-day per-ETF net values unavailable (batch skipped)"
+            )
+        elif stats.get("probe_failed"):
+            reason = (
+                "MDCSTAT04901 probe returned no rows for every tested payload; "
                 "per-ETF batch skipped (endpoint/parameter mismatch or no permission)"
             )
         else:

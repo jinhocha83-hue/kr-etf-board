@@ -411,14 +411,30 @@ class KRXClient:
             )
         return {"date": yyyymmdd, "investors": investors, "retail": retail}
 
-    def fetch_etf_retail_item(self, yyyymmdd: str, isu_cd: str) -> Optional[Dict[str, Any]]:
-        """MDCSTAT04901: one ETF's investor trading totals (isuCd = ISIN)."""
+    def fetch_etf_retail_item(
+        self,
+        yyyymmdd: str,
+        isu_cd: str,
+        minimal: bool = True,
+        strt: Optional[str] = None,
+        end: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """MDCSTAT04901: one ETF's investor trading totals (isuCd = ISIN).
+
+        KRX accepts this bld with just strtDd/endDd/isuCd (pykrx sends nothing else),
+        so the minimal payload is the default; `minimal=False` reproduces the older
+        share/money form for comparison.
+        """
+        params: Dict[str, Any] = {
+            "strtDd": strt or yyyymmdd,
+            "endDd": end or yyyymmdd,
+            "isuCd": isu_cd,
+        }
+        if not minimal:
+            params.update({"share": "1", "money": "1", "csvxls_isNo": "false"})
         data = self._post_bld(
             BLD_ETF_RETAIL_ITEM,
-            {
-                "strtDd": yyyymmdd, "endDd": yyyymmdd, "isuCd": isu_cd,
-                "share": "1", "money": "1", "csvxls_isNo": "false",
-            },
+            params,
             session=self._thread_session(),
             attempts=2,
         )
@@ -433,31 +449,35 @@ class KRXClient:
             return None
         return {"retail": retail, "total": investors.get("전체"), "investors": investors}
 
-    def _probe_id_mode(self, yyyymmdd: str, items: List[Dict[str, Any]]) -> Tuple[str, Dict[str, Any], bool]:
-        """Check that MDCSTAT04901 answers for one ETF before spending ~1,200 requests.
+    def _probe_shape(self, yyyymmdd: str, items: List[Dict[str, Any]]) -> Tuple[Optional[Dict[str, Any]], Dict[str, Any]]:
+        """Find a payload shape MDCSTAT04901 actually answers before spending 1,000 requests.
 
-        Returns (mode, evidence, ok). `ok` is False when neither the ISIN nor the short
-        ticker code returned a usable response — in that case the batch must be skipped.
+        Returns (plan, evidence). plan is None when no shape returned any row.
+        Plans differ in (a) which code is sent, (b) minimal vs share/money params,
+        (c) single day vs a 7-day range.
         """
+        start = (datetime.strptime(yyyymmdd, "%Y%m%d") - timedelta(days=6)).strftime("%Y%m%d")
         evidence: Dict[str, Any] = {"tried": []}
-        candidates = items[:3]
-        for mode in ("isin", "ticker"):
-            for item in candidates:
-                code = str(item.get(mode) or "").strip()
+        for item in items[:2]:
+            plans = [
+                ("minimal_single_isin", str(item.get("isin") or ""), True, yyyymmdd, yyyymmdd),
+                ("full_single_isin", str(item.get("isin") or ""), False, yyyymmdd, yyyymmdd),
+                ("minimal_range_isin", str(item.get("isin") or ""), True, start, yyyymmdd),
+                ("minimal_single_ticker", str(item.get("ticker") or ""), True, yyyymmdd, yyyymmdd),
+            ]
+            for label, code, minimal, strt, end in plans:
                 if not code:
                     continue
                 try:
-                    got = self.fetch_etf_retail_item(yyyymmdd, code)
+                    got = self.fetch_etf_retail_item(yyyymmdd, code, minimal=minimal, strt=strt, end=end)
                 except KRXClientError as exc:
-                    evidence["tried"].append({"mode": mode, "code": code, "error": str(exc)[:200]})
+                    evidence["tried"].append({"plan": label, "code": code, "error": str(exc)[:160]})
                     continue
-                evidence["tried"].append({"mode": mode, "code": code, "rows": bool(got)})
+                evidence["tried"].append({"plan": label, "code": code, "rows": bool(got)})
                 if got and got.get("retail"):
-                    evidence["chosen"] = mode
-                    evidence["sample_code"] = code
-                    return mode, evidence, True
-        evidence["chosen"] = "isin"
-        return "isin", evidence, False
+                    evidence["chosen"] = label
+                    return {"label": label, "code": code, "minimal": minimal, "strt": strt, "end": end}, evidence
+        return None, evidence
 
     def fetch_etf_retail_flows(
         self,
@@ -490,24 +510,43 @@ class KRXClient:
         if not items:
             return {"rows": [], "stats": stats}
 
-        mode, probe, probe_ok = self._probe_id_mode(yyyymmdd, items)
-        stats["id_mode"] = mode
+        plan, probe = self._probe_shape(yyyymmdd, items)
         stats["probe"] = probe
-        if not probe_ok:
+        stats["id_mode"] = (plan or {}).get("label") or "none"
+        if plan is None:
             # Never blast KRX with 1,000+ requests when the shape of the endpoint is wrong.
             stats["probe_failed"] = True
             stats["error_count"] = 1
             stats["errors"] = [
-                "MDCSTAT04901 probe returned no rows for ISIN or ticker ("
+                "MDCSTAT04901 probe returned no rows for every tested payload ("
                 + ", ".join(str(t) for t in probe.get("tried", []))[:300]
                 + ")"
             ]
             stats["elapsed_sec"] = round(time.time() - started, 1)
             logger.error("MDCSTAT04901 probe failed; skipping %d per-ETF requests. Evidence: %s", len(items), probe)
             return {"rows": [], "stats": stats}
+        if plan["strt"] != plan["end"]:
+            # Only a multi-day range answers: a per-day figure cannot come from this bld.
+            stats["probe_failed"] = True
+            stats["range_only"] = True
+            stats["error_count"] = 1
+            stats["errors"] = [
+                f"MDCSTAT04901 answers only for a date range ({plan['strt']}~{plan['end']}), "
+                "not a single day; per-day per-ETF values unavailable"
+            ]
+            stats["elapsed_sec"] = round(time.time() - started, 1)
+            logger.error("MDCSTAT04901 only works with a date range; skipping batch. plan=%s", plan)
+            return {"rows": [], "stats": stats}
+
+        code_key = "ticker" if "ticker" in plan["label"] else "isin"
 
         def code_of(item: Dict[str, Any]) -> str:
-            return str(item.get(mode) or "").strip()
+            return str(item.get(code_key) or "").strip()
+
+        def fetch_one(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+            return self.fetch_etf_retail_item(
+                yyyymmdd, code_of(item), minimal=plan["minimal"], strt=plan["strt"], end=plan["end"]
+            )
 
         workable = [it for it in items if code_of(it)]
         stats["missing_id"] = len(items) - len(workable)
@@ -520,7 +559,7 @@ class KRXClient:
             if not batch:
                 return failed_items
             with ThreadPoolExecutor(max_workers=workers) as pool:
-                futures = {pool.submit(self.fetch_etf_retail_item, yyyymmdd, code_of(it)): it for it in batch}
+                futures = {pool.submit(fetch_one, it): it for it in batch}
                 for fut in as_completed(futures):
                     item = futures[fut]
                     try:
