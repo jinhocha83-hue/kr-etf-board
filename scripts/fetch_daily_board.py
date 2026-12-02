@@ -638,10 +638,12 @@ def collect_retail_periods(
         except KRXClientError as exc:
             logger.warning("Period market aggregate %s unavailable: %s", key, exc)
         est_rows = naver_periods.get(key) or []
+        candidate_ids = {it["ticker"] for it in plan["candidates"]}
+        est_for_period = [r for r in est_rows if r["ticker"] in candidate_ids]
         coverage = {
             "requested": len(plan["candidates"]),
             "official": len(plan["official"]),
-            "estimated": len(est_rows),
+            "estimated": len(est_for_period),
             "universe": universe,
             "krx_failed": int((plan["krx_stats"] or {}).get("failed") or 0),
             "note": (
