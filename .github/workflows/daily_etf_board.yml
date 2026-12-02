@@ -1,0 +1,58 @@
+name: Daily ETF Board Update (15:40 & 18:15 KST)
+
+on:
+  schedule:
+    - cron: "40 6 * * 1-5"
+    - cron: "15 9 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: "Optional YYYYMMDD date override (blank = today KST)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  update-daily-board:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch KRX Daily ETF Board (Retail Flow + Multi-Period Returns)
+        env:
+          KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
+          KRX_LOGIN_ID: ${{ secrets.KRX_LOGIN_ID }}
+          KRX_LOGIN_PW: ${{ secrets.KRX_LOGIN_PW }}
+        run: |
+          if [ -n "${{ github.event.inputs.target_date }}" ]; then
+            python scripts/fetch_daily_board.py --date "${{ github.event.inputs.target_date }}"
+          else
+            python scripts/fetch_daily_board.py
+          fi
+
+      - name: Run Zero-Error Data Validation Gate
+        run: python scripts/validate_data.py
+
+      - name: Commit & Push Verified Data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/daily_board.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "data: update daily ETF board ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"
+            git push
+          fi
