@@ -10,6 +10,10 @@ Sources (strictly official exchange endpoints):
    - MDCSTAT04601: ETF 전종목 기본정보 (exact LIST_DD, ISIN, 운용사)
    - MDCSTAT04801: ETF 전체 투자자별 거래실적 (market-wide retail net buy/sell total)
    - MDCSTAT04901: ETF 개별종목 투자자별 거래실적 (isuCd=ISIN, per-ETF retail net flow)
+3. Naver Finance mobile investor trend (https://m.stock.naver.com/api/stock/{ticker}/trend)
+   - Fallback ONLY for ETFs whose MDCSTAT04901 call is rejected: individual net buy
+     SHARES are converted with the official close price and tagged
+     flow_source="naver_estimated_close_x_qty", so an estimate never passes as official.
 
 The ETF investor-trading statistics (04801/04901) are only served after a KRX
 Data Marketplace login; they are updated around 15:45 KST (provisional, regular
@@ -39,6 +43,8 @@ KRX_LOGIN_PAGE = "https://data.krx.co.kr/contents/MDC/COMS/client/MDCCOMS001.cmd
 KRX_LOGIN_JSP = "https://data.krx.co.kr/contents/MDC/COMS/client/view/login.jsp?site=mdc"
 KRX_LOGIN_POST = "https://data.krx.co.kr/contents/MDC/COMS/client/MDCCOMS001D1.cmd"
 KRX_REFERER = "https://data.krx.co.kr/contents/MDC/MDI/outerLoader/index.cmd"
+NAVER_TREND_URL = "https://m.stock.naver.com/api/stock/{ticker}/trend"
+NAVER_STOCK_REFERER = "https://m.stock.naver.com/domestic/stock/{ticker}/total"
 
 BLD_ETF_DAILY = "dbms/MDC/STAT/standard/MDCSTAT04301"
 BLD_ETF_RETURNS = "dbms/MDC/STAT/standard/MDCSTAT04401"
@@ -65,7 +71,7 @@ def parse_number(value: Any, default: Optional[float] = None) -> Optional[float]
         return default
     if isinstance(value, (int, float)):
         return float(value)
-    s = str(value).strip().replace(",", "")
+    s = str(value).strip().replace(",", "").replace("+", "")
     if s in ("", "-", "N/A", "null", "None"):
         return default
     try:
@@ -604,6 +610,7 @@ class KRXClient:
                         "buy_volume": retail["buy_volume"],
                         "sell_volume": retail["sell_volume"],
                         "net_volume": retail["net_volume"],
+                        "flow_source": "krx_mdcstat04901",
                         "total_trade_value": (got.get("total") or {}).get("buy_value", 0)
                         + (got.get("total") or {}).get("sell_value", 0),
                     })
@@ -636,6 +643,118 @@ class KRXClient:
         )
         if stats["failed"] and stats["errors"]:
             logger.warning("Retail flow sample failures: %s", stats["errors"][:5])
+        return {"rows": rows, "stats": stats}
+
+    # --------------------------------------------- Naver Finance retail fallback
+    @staticmethod
+    def parse_naver_trend_for_date(
+        trend_rows: List[Dict[str, Any]],
+        target_yyyymmdd: str,
+        close_price: int,
+        ticker: str,
+        name: str,
+    ) -> Optional[Dict[str, Any]]:
+        """Pick 개인순매수 주수 for one business date and convert it with the close price.
+
+        Naver publishes net buy in SHARES (individualPureBuyQuant), not in KRW, so the
+        value below is an estimate (주수 × 종가). Callers must keep flow_source.
+        """
+        for row in trend_rows or []:
+            biz = str(row.get("bizdate", "")).replace("-", "").replace(".", "").strip()
+            if biz != target_yyyymmdd:
+                continue
+            net_qty = parse_int(row.get("individualPureBuyQuant"))
+            if net_qty is None:
+                return None
+            px = parse_int(row.get("closePrice"), close_price) or close_price or 0
+            return {
+                "ticker": ticker,
+                "name": name,
+                "isin": "",
+                "buy_value": 0,
+                "sell_value": 0,
+                "net_value": int(net_qty * px),
+                "buy_volume": 0,
+                "sell_volume": 0,
+                "net_volume": net_qty,
+                "flow_source": "naver_estimated_close_x_qty",
+                "total_trade_value": 0,
+            }
+        return None
+
+    def fetch_etf_retail_flow_batch_naver(
+        self,
+        yyyymmdd: str,
+        items: List[Dict[str, Any]],
+        max_workers: int = 6,
+    ) -> Dict[str, Any]:
+        """Fill ETFs whose MDCSTAT04901 was rejected with Naver Finance investor trend.
+
+        `items` entries: {"ticker", "name", "close"}. Rows returned carry
+        flow_source="naver_estimated_close_x_qty" (estimate, not exchange data).
+        """
+        started = time.time()
+        stats: Dict[str, Any] = {
+            "requested": len(items),
+            "succeeded": 0,
+            "failed": 0,
+            "elapsed_sec": 0.0,
+            "errors": [],
+        }
+        if not items:
+            return {"rows": [], "stats": stats}
+
+        rows: List[Dict[str, Any]] = []
+        errors: List[str] = []
+
+        def fetch_one(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+            ticker = str(item.get("ticker") or "").strip()
+            if not ticker:
+                return None
+            self._throttle()
+            resp = self._thread_session().get(
+                NAVER_TREND_URL.format(ticker=ticker),
+                params={"pageSize": 10, "page": 1},
+                headers={"Referer": NAVER_STOCK_REFERER.format(ticker=ticker)},
+                timeout=12,
+            )
+            if resp.status_code != 200:
+                raise KRXClientError(f"naver HTTP {resp.status_code}")
+            payload = resp.json()
+            if isinstance(payload, list):
+                trend_rows = payload
+            elif isinstance(payload, dict):
+                trend_rows = payload.get("result") or payload.get("chartData") or []
+            else:
+                trend_rows = []
+            return self.parse_naver_trend_for_date(
+                trend_rows, yyyymmdd, int(item.get("close") or 0), ticker, item.get("name") or ""
+            )
+
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futures = {pool.submit(fetch_one, it): it for it in items}
+            for fut in as_completed(futures):
+                item = futures[fut]
+                try:
+                    rec = fut.result()
+                except Exception as exc:  # network / JSON / request errors
+                    errors.append(f"{item.get('ticker')}: {exc}"[:160])
+                    stats["failed"] += 1
+                    continue
+                if rec is None:
+                    stats["failed"] += 1
+                    continue
+                rows.append(rec)
+
+        stats["succeeded"] = len(rows)
+        stats["errors"] = errors[:12]
+        stats["error_count"] = len(errors)
+        stats["elapsed_sec"] = round(time.time() - started, 1)
+        rows.sort(key=lambda r: r["ticker"])
+        logger.info(
+            "Naver retail fallback: %d/%d succeeded in %.1fs",
+            stats["succeeded"], stats["requested"], stats["elapsed_sec"],
+        )
         return {"rows": rows, "stats": stats}
 
     def resolve_trading_day(

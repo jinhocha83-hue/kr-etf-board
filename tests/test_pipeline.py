@@ -301,6 +301,104 @@ class TestETFBoardV2(unittest.TestCase):
         errs = validate_daily_board(bad, allow_sample=False)
         self.assertTrue(any("double-check FAILED" in e for e in errs))
 
+    def test_naver_trend_parser(self):
+        """Naver publishes 개인순매수 in shares; the value is close price × shares (estimate)."""
+        rows = [
+            {"bizdate": "20261202", "individualPureBuyQuant": "+100,000", "closePrice": "20,000"},
+            {"bizdate": "20261201", "individualPureBuyQuant": "-5,000", "closePrice": "19,800"},
+        ]
+        parsed = KRXClient.parse_naver_trend_for_date(
+            rows, "20261202", 20000, "360750", "TIGER 미국S&P500"
+        )
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed["net_volume"], 100000)
+        self.assertEqual(parsed["net_value"], 2_000_000_000)
+        self.assertEqual(parsed["buy_value"], 0)
+        self.assertEqual(parsed["sell_value"], 0)
+        self.assertEqual(parsed["flow_source"], "naver_estimated_close_x_qty")
+        self.assertIsNone(
+            KRXClient.parse_naver_trend_for_date(rows, "20261128", 20000, "360750", "x")
+        )
+
+    def test_estimated_rows_are_tagged_and_not_gated(self):
+        flows = [
+            {"ticker": "069500", "name": "KODEX 200", "buy_value": 300, "sell_value": 100,
+             "net_value": 200, "net_volume": 10, "flow_source": "krx_mdcstat04901"},
+            {"ticker": "360750", "name": "TIGER 미국S&P500", "buy_value": 0, "sell_value": 0,
+             "net_value": 500, "net_volume": 20, "flow_source": "naver_estimated_close_x_qty"},
+        ]
+        prices = {
+            "069500": {"name": "KODEX 200", "change_pct": 1.0, "value": 100, "aum": 100},
+            "360750": {"name": "TIGER 미국S&P500", "change_pct": 0.5, "value": 90, "aum": 80},
+        }
+        res = build_retail_flow_rankings(flows, prices, top_n=20)
+        ms = res["market_summary"]
+        self.assertEqual(ms["official_row_count"], 1)
+        self.assertEqual(ms["estimated_row_count"], 1)
+        self.assertEqual(res["completeness"], "ESTIMATED_PARTIAL")
+        self.assertIn("네이버", res["source"])
+        self.assertEqual(res["top_buy"][0]["ticker"], "360750")
+        self.assertEqual(res["top_buy"][0]["flow_source"], "naver_estimated_close_x_qty")
+
+        dc = double_check_retail_aggregate(50_0000_0000, 90_0000_0000, estimate_row_count=1)
+        self.assertFalse(dc["passed"])
+        self.assertFalse(dc["enforced"])  # estimated rows keep the check advisory
+
+    def test_validation_accepts_tagged_estimates(self):
+        row_est = {"ticker": "360750", "name": "x", "net_value": 500_0000_0000,
+                   "net_value_eok": 50.0, "buy_value": 0, "sell_value": 0,
+                   "flow_source": "naver_estimated_close_x_qty"}
+        row_off = {"ticker": "069500", "name": "y", "net_value": -100_0000_0000,
+                   "net_value_eok": -10.0, "buy_value": 10_0000_0000, "sell_value": 110_0000_0000,
+                   "flow_source": "krx_mdcstat04901"}
+        buys = [dict(row_est, ticker=f"{i:06d}", net_value=(600 - i) * 1_0000_0000) for i in range(20)]
+        sells = [dict(row_off, ticker=f"9{i:05d}", net_value=-(1000 - i) * 1_0000_0000,
+                      buy_value=10_0000_0000, sell_value=(1010 - i) * 1_0000_0000) for i in range(20)]
+        data = {
+            "is_sample": False, "as_of_date": "2026-12-02", "total_etf_count": 900,
+            "data_status": "PROVISIONAL_1540_ESTIMATED",
+            "validation": {"double_check": {
+                "overall_passed": True,
+                "retail_aggregate": {"enabled": True, "passed": False, "enforced": False},
+            }},
+            "retail_flow": {
+                "available": True,
+                "market_summary": {
+                    "total_net_value_eok": 100.0, "total_buy_value_eok": 500.0,
+                    "total_sell_value_eok": 400.0, "retail_source": "MDCSTAT04801",
+                    "official_row_count": 400, "estimated_row_count": 700,
+                    "covered_etf_count": 1100, "net_buy_etf_count": 60, "net_sell_etf_count": 55,
+                },
+                "top_buy": buys, "top_sell": sells,
+                "fetch_stats": {"failed_ratio": 0.0, "failed": 0, "requested": 1100},
+            },
+            "returns": {},
+        }
+        retail_errs = [e for e in validate_daily_board(data) if "retail" in e.lower()]
+        self.assertEqual(retail_errs, [])
+
+    def test_validation_rejects_untagged_estimate_values(self):
+        data = {
+            "is_sample": False, "as_of_date": "2026-12-02", "total_etf_count": 900,
+            "validation": {"double_check": {"overall_passed": True}},
+            "retail_flow": {
+                "available": True,
+                "market_summary": {
+                    "total_net_value_eok": 100.0, "total_buy_value_eok": 500.0,
+                    "total_sell_value_eok": 400.0, "retail_source": "MDCSTAT04801",
+                    "official_row_count": 1, "estimated_row_count": 0,
+                    "covered_etf_count": 1, "net_buy_etf_count": 60, "net_sell_etf_count": 55,
+                },
+                "top_buy": [{"ticker": "360750", "net_value": 100, "net_value_eok": 1.0,
+                             "buy_value": 0, "sell_value": 0}],
+                "top_sell": [],
+                "fetch_stats": {"failed_ratio": 0.0},
+            },
+            "returns": {},
+        }
+        errs = validate_daily_board(data)
+        self.assertTrue(any("accounting identity failed" in e for e in errs))
+
 
 if __name__ == "__main__":
     unittest.main()

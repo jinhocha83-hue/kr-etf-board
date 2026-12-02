@@ -625,15 +625,20 @@
       const dcPassed = d.validation?.double_check?.overall_passed !== false;
       const status = d.data_status || '';
       const partial = status.endsWith('_PARTIAL');
+      const estimated = status.endsWith('_ESTIMATED') || (d.retail_flow?.market_summary?.estimated_row_count || 0) > 0;
       let statusLabel;
       if (status === 'RETAIL_PENDING') {
         statusLabel = '수급 집계 전 · 전일 수급 표시';
       } else if (status === 'RETAIL_UNAVAILABLE') {
         statusLabel = '수급 집계 실패 · 시세만 반영';
       } else if (status.startsWith('FINAL_1815')) {
-        statusLabel = partial ? '18:15 확정 · 일부 종목 수급 누락' : '18:15 확정 · 2중검증 통과';
+        statusLabel = partial ? '18:15 확정 · 일부 종목 수급 누락'
+          : estimated ? '18:15 확정 · 일부 종목 수급 추정'
+          : '18:15 확정 · 2중검증 통과';
       } else if (status.startsWith('PROVISIONAL_1540')) {
-        statusLabel = partial ? '15:40 잠정 · 일부 종목 수급 누락' : '15:40 잠정 · 2중검증 통과';
+        statusLabel = partial ? '15:40 잠정 · 일부 종목 수급 누락'
+          : estimated ? '15:40 잠정 · 일부 종목 수급 추정'
+          : '15:40 잠정 · 2중검증 통과';
       } else {
         statusLabel = dcPassed ? '2중 교차검증 통과' : '검증 주의';
       }
@@ -718,7 +723,10 @@
       const base = state.excludeLev
         ? '(1배수 ETF 전체 합계)'
         : `(매수 ${fmtEok(ms.total_buy_value_eok, false)}억 · 매도 ${fmtEok(ms.total_sell_value_eok, false)}억)`;
-      sub.textContent = (rf.stale ? '전일 기준 · ' : '') + base;
+      const estNote = (ms.estimated_row_count || 0) > 0
+        ? ` · 추정 ${fmtNum(ms.estimated_row_count)}종목 포함`
+        : '';
+      sub.textContent = (rf.stale ? '전일 기준 · ' : '') + base + estNote;
 
       document.getElementById('marketBreadth').innerHTML =
         `<span class="text-red-600">순매수 ${fmtNum(ms.net_buy_etf_count)}</span> <span class="text-slate-300">/</span> <span class="text-blue-600">순매도 ${fmtNum(ms.net_sell_etf_count)}</span>`;
@@ -764,12 +772,15 @@
           const chg = Number(r.change_pct || 0);
           const chgCls = chg > 0 ? 'text-red-600' : chg < 0 ? 'text-blue-600' : 'text-slate-500';
           const url = `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.ticker)}`;
+          const estBadge = String(r.flow_source || '').startsWith('naver')
+            ? '<span class="ml-1 px-1 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-bold align-middle">추정</span>'
+            : '';
           return `
             <tr class="hover:bg-slate-50 transition">
               <td class="py-2 px-3 text-center text-xs font-bold text-slate-400 tabular-nums">${idx + 1}</td>
               <td class="py-2 px-3">
                 <a href="${url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 hover:text-blue-700 hover:underline">${escapeHtml(r.name)}</a>
-                <span class="ml-1.5 text-[11px] font-mono text-slate-400">${escapeHtml(r.ticker)}</span>
+                <span class="ml-1.5 text-[11px] font-mono text-slate-400">${escapeHtml(r.ticker)}</span>${estBadge}
               </td>
               <td class="py-2 px-3 text-right">
                 <div class="font-bold tabular-nums ${valCls}">${fmtEok(r.net_value_eok, true)}</div>
@@ -869,7 +880,9 @@
         <div class="space-y-1.5 pt-1">
           <div class="font-bold text-slate-900">2. 개인 순매수 전체 합계 검증 (MDCSTAT04901 종목합 vs MDCSTAT04801 전체)</div>
           <p class="text-xs text-slate-600">종목 합산: <strong>${fmtEok(rc.summed_net_eok)}억</strong> · 거래소 전체집계: <strong>${fmtEok(rc.krx_aggregate_net_eok)}억</strong> · 차이: <strong>${fmtEok(rc.diff_eok)}억</strong></p>
-          <p class="text-xs text-slate-500">조회 ETF: <strong>${fmtNum(ms.covered_etf_count || 0)}</strong>종목 · 실패: <strong>${fmtNum(fs.failed || 0)}</strong>건 · 소요 <strong>${fs.elapsed_sec ?? '-'}</strong>초 (${escapeHtml(fs.id_mode || '-')} 기준)</p>
+          <p class="text-xs text-slate-500">조회 ETF: <strong>${fmtNum(ms.covered_etf_count || 0)}</strong>종목 · 공식 <strong>${fmtNum(ms.official_row_count || 0)}</strong> · 추정 <strong>${fmtNum(ms.estimated_row_count || 0)}</strong> · 미수집: <strong>${fmtNum(fs.failed || 0)}</strong>건 · 소요 <strong>${fs.elapsed_sec ?? '-'}</strong>초 (${escapeHtml(fs.id_mode || '-')} 기준)</p>
+          ${(ms.estimated_row_count || 0) > 0 ? `<p class="text-xs text-amber-700">추정 종목은 네이버 금융 개인순매수 주수 × 종가로 환산한 값입니다(KRX MDCSTAT04901 응답 거부 종목 보완). 총계는 KRX 공식 합계입니다.</p>` : ''}
+          ${rf.available !== false ? `<p class="text-xs text-slate-500">수급 출처: ${escapeHtml(rf.source || '-')}</p>` : ''}
           ${rf.stale ? `<p class="text-xs text-rose-600">전일(${escapeHtml(rf.carried_from_as_of || '-')}) 수급을 표시 중입니다. ${escapeHtml(rf.stale_reason || '')}</p>` : ''}
         </div>
         <div class="space-y-1 pt-2 border-t border-slate-100 text-xs text-slate-500">

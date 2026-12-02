@@ -45,17 +45,26 @@ def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> Li
             errors.append("retail_flow is carried over (stale) without stale_reason.")
         if "total_net_value_eok" not in ms:
             errors.append("retail_flow.market_summary missing total_net_value_eok (all-ETF total).")
-        if (ms.get("total_buy_value_eok") or 0) <= 0 or (ms.get("total_sell_value_eok") or 0) <= 0:
-            errors.append(
-                f"retail_flow.market_summary has zero gross buy/sell "
-                f"(buy={ms.get('total_buy_value_eok')}, sell={ms.get('total_sell_value_eok')})."
-            )
+        estimated_rows = int(ms.get("estimated_row_count") or 0)
+        retail_source = ms.get("retail_source")
+        if retail_source not in ("MDCSTAT04801", "SUM_04901", "NAVER_ESTIMATED"):
+            errors.append(f"retail_flow.market_summary has unknown retail_source: {retail_source}")
+        if retail_source == "NAVER_ESTIMATED":
+            # No exchange total available: buy/sell gross values are unknown by construction.
+            if estimated_rows <= 0:
+                errors.append("retail_source=NAVER_ESTIMATED without estimated_row_count.")
+        else:
+            if (ms.get("total_buy_value_eok") or 0) <= 0 or (ms.get("total_sell_value_eok") or 0) <= 0:
+                errors.append(
+                    f"retail_flow.market_summary has zero gross buy/sell "
+                    f"(buy={ms.get('total_buy_value_eok')}, sell={ms.get('total_sell_value_eok')})."
+                )
         if (ms.get("total_net_value_eok") or 0) == 0 and (ms.get("total_net_value") or 0) == 0:
             errors.append("retail_flow.market_summary total retail net is exactly zero (0 vs 0 fake pass).")
-        if ms.get("retail_source") not in ("MDCSTAT04801", "SUM_04901"):
-            errors.append(f"retail_flow.market_summary has unknown retail_source: {ms.get('retail_source')}")
         if (ms.get("covered_etf_count") or 0) <= 0:
             errors.append("retail_flow covers zero ETFs.")
+        if (int(ms.get("official_row_count") or 0) + estimated_rows) <= 0:
+            errors.append("retail_flow has neither official nor estimated rows.")
         counts = (ms.get("net_buy_etf_count") or 0) + (ms.get("net_sell_etf_count") or 0)
         if counts <= 50:
             errors.append(f"retail_flow net buy/sell ETF count too low: {counts}")
@@ -63,7 +72,7 @@ def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> Li
             fs = rf.get("fetch_stats") or {}
             if (fs.get("failed_ratio") or 0) > 0.10:
                 errors.append(
-                    f"retail per-ETF fetch failure rate too high: {fs.get('failed_ratio')} "
+                    f"retail uncovered ETF ratio too high: {fs.get('failed_ratio')} "
                     f"({fs.get('failed')}/{fs.get('requested')})"
                 )
 
@@ -76,9 +85,15 @@ def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> Li
         prev = None
         for idx, row in enumerate(rows, 1):
             nv, bv, sv = row.get("net_value"), row.get("buy_value"), row.get("sell_value")
+            flow_source = str(row.get("flow_source") or "krx_mdcstat04901")
+            is_estimate = flow_source.startswith("naver")
             if nv is None or (not asc and nv <= 0) or (asc and nv >= 0):
                 errors.append(f"retail_flow.{key}[{idx}] invalid sign: {nv}")
-            if bv is not None and sv is not None and nv != (bv - sv):
+            if is_estimate:
+                # Naver rows carry 주수 only; a KRW buy/sell split would be invented.
+                if (bv or 0) != 0 or (sv or 0) != 0:
+                    errors.append(f"retail_flow.{key}[{idx}] estimated row carries buy/sell values")
+            elif bv is not None and sv is not None and nv != (bv - sv):
                 errors.append(f"retail_flow.{key}[{idx}] accounting identity failed: {nv} != {bv} - {sv}")
             if prev is not None and ((not asc and nv > prev) or (asc and nv < prev)):
                 errors.append(f"retail_flow.{key} sorting violated at index {idx}")
@@ -88,7 +103,7 @@ def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> Li
         rc = dc.get("retail_aggregate", {})
         if not rc.get("enabled"):
             errors.append("retail aggregate double-check (MDCSTAT04901 sum vs MDCSTAT04801) was not performed.")
-        elif rc.get("passed") is False and not rc.get("tolerated"):
+        elif rc.get("passed") is False and not rc.get("tolerated") and rc.get("enforced", True):
             errors.append(
                 "retail aggregate double-check FAILED: sum "
                 f"{rc.get('summed_net_eok')}억 vs KRX {rc.get('krx_aggregate_net_eok')}억 "

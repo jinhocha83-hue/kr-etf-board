@@ -5,8 +5,10 @@ Key upgrades:
 - Retail flow comes from the ETF investor-trading endpoints:
   * MDCSTAT04801 = ETF market-wide investor trading totals (개인 순매수/순매도 합계)
   * MDCSTAT04901 = per-ETF investor trading totals (isuCd = ISIN)
-  Only ETFs that actually traded (trade_value > 0) are queried, so zero-trade
-  ETFs cost no request while no real retail buy/sell is missed.
+  MDCSTAT04901 costs one call per ETF and KRX rejects a large batch mid-way, so only
+  the top-traded ETFs are queried (TOP 20 always lies inside that basket) and the rest
+  is filled with a Naver Finance 개인순매수 주수×종가 ESTIMATE, tagged per row with
+  flow_source and counted in market_summary.official_row_count/estimated_row_count.
 - Double-checks the sum of per-ETF retail net values against MDCSTAT04801.
 - Double-checks Open API daily FLUC_RT against KRX MDCSTAT04301 when both exist.
 - Excludes newly listed ETFs from period returns longer than their listing age.
@@ -49,6 +51,12 @@ PERIOD_SPECS = [
 ]
 
 TOP_N = 20
+
+# MDCSTAT04901은 종목당 1회 호출이라 1,000종목 넘게 돌리면 KRX가 중간부터 에러페이지로
+# 거절한다(12/2 실행: 1187건 중 557건 실패). 개인 순매수/순매도 TOP 20은 반드시
+# 거래대금 상위 종목 안에 들어오므로(|순매수 대금| <= 거래대금) KRX는 상위 N종목만
+# 조회하고, 나머지는 네이버 금융 개인순매수 주수×종가 추정치로 채운다.
+KRX_RETAIL_MAX_ITEMS = int(os.getenv("KRX_RETAIL_MAX_ITEMS", "400"))
 
 
 def is_leveraged_or_inverse(name: str) -> bool:
@@ -136,6 +144,7 @@ def double_check_retail_aggregate(
     tolerance_won: int = 500_000_000,  # 5억원 rounding tolerance
     failed_count: int = 0,
     total_trade_won: int = 0,
+    estimate_row_count: int = 0,
 ) -> Dict[str, Any]:
     """Cross-check summed per-ETF retail net flow against KRX MDCSTAT04801."""
     if official_agg_net_won is None:
@@ -148,8 +157,15 @@ def double_check_retail_aggregate(
         "krx_aggregate_net_eok": round(official_agg_net_won / 1e8, 2),
         "diff_eok": round(diff_won / 1e8, 3),
         "failed_count": failed_count,
+        "estimate_row_count": estimate_row_count,
         "passed": passed,
     }
+    if estimate_row_count:
+        # 추정치가 섞인 종목합은 공식 총계와 정확히 일치할 수 없다 — 숫자는 참고용으로
+        # 남기되 발행 게이트에서는 제외한다(공식/추정 구분은 retail_flow에 기록).
+        result["enforced"] = False
+        result["note"] = f"추정 {estimate_row_count}종목 포함 — 참고용(발행 게이트 제외)"
+        return result
     if not passed and failed_count and total_trade_won:
         # Missing ETFs explain the gap only if it is small against daily turnover.
         result["tolerated"] = abs(diff_won) <= 0.005 * total_trade_won
@@ -190,11 +206,19 @@ def build_retail_flow_rankings(
     net_buy_count = 0
     net_sell_count = 0
     covered_trade_won = 0
+    official_row_count = 0
+    estimated_row_count = 0
 
     for row in flow_rows:
         ticker = row["ticker"]
         p = price_map.get(ticker, {})
         nv = row["net_value"]
+        flow_source = str(row.get("flow_source") or "krx_mdcstat04901")
+        is_estimate = flow_source.startswith("naver")
+        if is_estimate:
+            estimated_row_count += 1
+        else:
+            official_row_count += 1
         summed_net_won += nv
         summed_buy_won += row["buy_value"]
         summed_sell_won += row["sell_value"]
@@ -213,6 +237,7 @@ def build_retail_flow_rankings(
             "buy_value": row["buy_value"],
             "sell_value": row["sell_value"],
             "net_volume": row["net_volume"],
+            "flow_source": flow_source,
             "change_pct": p.get("change_pct"),
             "trade_value_eok": round((p.get("value", 0)) / 1e8, 2),
             "aum_eok": round((p.get("aum", 0)) / 1e8, 1),
@@ -225,6 +250,9 @@ def build_retail_flow_rankings(
         total_buy = official["buy_value"]
         total_sell = official["sell_value"]
         retail_source = "MDCSTAT04801"
+    elif estimated_row_count and not official_row_count:
+        total_net, total_buy, total_sell = summed_net_won, summed_buy_won, summed_sell_won
+        retail_source = "NAVER_ESTIMATED"
     else:
         total_net, total_buy, total_sell = summed_net_won, summed_buy_won, summed_sell_won
         retail_source = "SUM_04901"
@@ -237,6 +265,19 @@ def build_retail_flow_rankings(
     total_etf_trade_won = sum(p.get("value", 0) for p in price_map.values())
     failed = int((fetch_stats or {}).get("failed", 0))
 
+    if failed:
+        completeness = "PARTIAL"
+    elif estimated_row_count:
+        completeness = "ESTIMATED_PARTIAL"
+    else:
+        completeness = "COMPLETE"
+
+    source = "KRX MDCSTAT04901 (ETF 개별종목 투자자별)"
+    if estimated_row_count:
+        source += f" + 네이버 금융 개인순매수 추정 {estimated_row_count}종목 (주수×종가)"
+    if official:
+        source += " / 시장 총계: KRX MDCSTAT04801"
+
     investor_breakdown: Dict[str, Any] = {}
     if market_flow:
         for name, vals in (market_flow.get("investors") or {}).items():
@@ -248,8 +289,8 @@ def build_retail_flow_rankings(
 
     return {
         "available": True,
-        "completeness": "PARTIAL" if failed else "COMPLETE",
-        "source": "KRX MDCSTAT04901 (ETF 개별종목 투자자별) + MDCSTAT04801 (ETF 전체 합계 교차검증)",
+        "completeness": completeness,
+        "source": source,
         "market_summary": {
             # Exchange-wide official ETF 개인 aggregate (MDCSTAT04801) when present.
             "total_net_value": total_net,
@@ -257,6 +298,8 @@ def build_retail_flow_rankings(
             "total_buy_value_eok": round(total_buy / 1e8, 2),
             "total_sell_value_eok": round(total_sell / 1e8, 2),
             "retail_source": retail_source,
+            "official_row_count": official_row_count,
+            "estimated_row_count": estimated_row_count,
             "summed_net_value": summed_net_won,
             "summed_net_value_eok": round(summed_net_won / 1e8, 2),
             "summed_buy_value_eok": round(summed_buy_won / 1e8, 2),
@@ -324,7 +367,7 @@ def collect_retail_flow(
     basic_info: Dict[str, Dict[str, Any]],
     now_kst: datetime,
 ) -> Dict[str, Any]:
-    """Fetch MDCSTAT04801 + MDCSTAT04901 and return (retail_flow, market_flow, error)."""
+    """Build the retail block from KRX (official) plus a tagged Naver estimate for gaps."""
     items: List[Dict[str, Any]] = []
     missing_isin = 0
     for ticker, row in price_map.items():
@@ -339,6 +382,7 @@ def collect_retail_flow(
             "isin": isin,
             "name": row.get("name") or meta.get("name") or "",
             "trade_value": row.get("value", 0),
+            "close": row.get("close", 0),
         })
     logger.info(
         "Retail universe: %d ETFs traded today (of %d listed), %d without ISIN",
@@ -380,24 +424,55 @@ def collect_retail_flow(
             "fetch_stats": {"requested": len(items), "succeeded": 0, "failed": 0, "missing_id": missing_isin},
         }
 
-    flows = client.fetch_etf_retail_flows(as_of_yyyymmdd, items, max_workers=8)
-    stats = flows["stats"]
-    stats["missing_id"] = stats.get("missing_id", 0) + missing_isin
-    stats["universe"] = len(items)
+    # KRX MDCSTAT04901 호출은 거래대금 상위 N종목으로 제한한다(TOP 20은 어차피 그 안에 있다).
+    ordered = sorted(items, key=lambda x: -(x.get("trade_value") or 0))
+    krx_items = ordered[:KRX_RETAIL_MAX_ITEMS]
+    flows = client.fetch_etf_retail_flows(as_of_yyyymmdd, krx_items, max_workers=8)
+    krx_stats = flows["stats"]
+    official_rows: List[Dict[str, Any]] = flows["rows"]
 
-    if stats.get("succeeded", 0) == 0:
-        if stats.get("range_only"):
+    covered = {r["ticker"] for r in official_rows}
+    gap_items = [it for it in items if it["ticker"] not in covered]
+    naver = client.fetch_etf_retail_flow_batch_naver(as_of_yyyymmdd, gap_items, max_workers=6)
+    estimated_rows: List[Dict[str, Any]] = naver["rows"]
+
+    rows = official_rows + estimated_rows
+    uncovered = len(items) - len(rows)
+
+    stats: Dict[str, Any] = dict(krx_stats)
+    stats.update({
+        "krx_requested": len(krx_items),
+        "krx_succeeded": len(official_rows),
+        "naver_requested": len(gap_items),
+        "naver_succeeded": len(estimated_rows),
+        "official_row_count": len(official_rows),
+        "estimated_row_count": len(estimated_rows),
+        "covered": len(rows),
+        "universe": len(items),
+        "failed": max(0, uncovered),
+        "failed_ratio": round(max(0, uncovered) / len(items), 4) if items else 0.0,
+        "missing_id": krx_stats.get("missing_id", 0) + missing_isin,
+        "elapsed_sec": round(
+            float(krx_stats.get("elapsed_sec") or 0.0) + float(naver["stats"].get("elapsed_sec") or 0.0), 1
+        ),
+    })
+
+    if not rows:
+        if krx_stats.get("range_only"):
             reason = (
                 "MDCSTAT04901 answers only for a date range, not a single day; "
                 "per-day per-ETF net values unavailable (batch skipped)"
             )
-        elif stats.get("probe_failed"):
+        elif krx_stats.get("probe_failed"):
             reason = (
                 "MDCSTAT04901 probe returned no rows for every tested payload; "
                 "per-ETF batch skipped (endpoint/parameter mismatch or no permission)"
             )
         else:
-            reason = f"MDCSTAT04901 per-ETF fetch returned 0 rows ({stats.get('error_count', 0)} errors)"
+            reason = (
+                f"MDCSTAT04901 per-ETF fetch returned 0 rows and the Naver fallback also failed "
+                f"({naver['stats'].get('error_count', 0)} errors)"
+            )
         return {
             "available": False,
             "completeness": "UNAVAILABLE",
@@ -409,7 +484,11 @@ def collect_retail_flow(
         }
 
     retail_flow = build_retail_flow_rankings(
-        flows["rows"], price_map, top_n=TOP_N, market_flow=market_flow, fetch_stats=stats
+        rows, price_map, top_n=TOP_N, market_flow=market_flow, fetch_stats=stats
+    )
+    logger.info(
+        "Retail coverage: official %d + estimated %d / %d ETFs (uncovered %d)",
+        len(official_rows), len(estimated_rows), len(items), uncovered,
     )
     return {"available": True, "retail_flow": retail_flow, "market_flow": market_flow, "fetch_stats": stats}
 
@@ -554,6 +633,7 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
                 tolerance_won=500_000_000,
                 failed_count=int(stats.get("failed", 0)),
                 total_trade_won=int(retail_flow["market_summary"].get("total_etf_trade_value_eok", 0) * 100000000),
+                estimate_row_count=int(retail_flow["market_summary"].get("estimated_row_count", 0) or 0),
             )
             logger.info("Retail aggregate double-check: %s", retail_double_check)
         else:
@@ -579,6 +659,8 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
         data_status = "FINAL_1815" if now_kst.hour >= 18 else "PROVISIONAL_1540"
         if retail_flow.get("completeness") == "PARTIAL":
             data_status = f"{data_status}_PARTIAL"
+        elif retail_flow.get("completeness") == "ESTIMATED_PARTIAL":
+            data_status = f"{data_status}_ESTIMATED"
     elif retail_flow.get("stale"):
         data_status = "RETAIL_PENDING"
     elif retail_flow.get("completeness") == "PENDING":
@@ -591,11 +673,12 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
         (not retail_double_check.get("enabled"))
         or bool(retail_double_check.get("passed"))
         or bool(retail_double_check.get("tolerated"))
+        or retail_double_check.get("enforced") is False
     )
     overall_ok = bool(price_ok and retail_ok)
 
     payload = {
-        "schema_version": "2.1.0",
+        "schema_version": "2.2.0",
         "is_sample": False,
         "generated_at_kst": now_kst.isoformat(timespec="seconds"),
         "as_of_date": format_iso_date(as_of_yyyymmdd),
@@ -604,7 +687,7 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
         "anchor_dates": anchor_dates,
         "sources": {
             "prices": "KRX Open API (etf_bydd_trd) + MDCSTAT04301 Double-Check",
-            "retail_flow": "KRX MDCSTAT04801 (ETF 전체 투자자별) + MDCSTAT04901 (ETF 개별종목 투자자별)",
+            "retail_flow": retail_flow.get("source") or "KRX MDCSTAT04801 (ETF 전체 투자자별) + MDCSTAT04901 (ETF 개별종목 투자자별)",
             "period_returns": "KRX MDCSTAT04401 (수정등락률) / NAV 교차검증",
         },
         "validation": {
