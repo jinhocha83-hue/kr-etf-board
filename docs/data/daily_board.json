@@ -1,25 +1,29 @@
 {
-  "schema_version": "2.2.0",
+  "schema_version": "2.3.0",
   "is_sample": false,
-  "generated_at_kst": "2026-12-02T15:16:55+09:00",
+  "generated_at_kst": "2026-12-02T15:24:34+09:00",
   "as_of_date": "2026-12-02",
   "data_status": "RETAIL_PENDING",
   "total_etf_count": 1194,
   "section_timestamps": {
     "retail_flow": {
-      "as_of_date": "2026-12-01",
-      "updated_at_kst": "2026-12-02 15:16 KST",
+      "as_of_date": "2026-12-02",
+      "updated_at_kst": "2026-12-02 15:24 KST",
       "status_label": "당일 집계 전 · 전일 수급 표시"
     },
     "returns": {
       "as_of_date": "2026-12-02",
-      "updated_at_kst": "2026-12-02 15:16 KST",
+      "updated_at_kst": "2026-12-02 15:24 KST",
       "basis_label": "KRX 정규장 종가(15:30 마감) 기준"
     }
   },
   "anchor_dates": {
     "1D": {
       "start": "2026-12-02",
+      "end": "2026-12-02"
+    },
+    "1W": {
+      "start": "2026-11-25",
       "end": "2026-12-02"
     },
     "1M": {
@@ -1298,7 +1302,7 @@
       "workers": 8,
       "identity_mismatch": 0,
       "errors": [],
-      "elapsed_sec": 131.2,
+      "elapsed_sec": 133.2,
       "probe": {
         "tried": [
           {
@@ -1321,7 +1325,7 @@
       "universe": 1182
     },
     "stale": true,
-    "carried_from_as_of": "2026-12-01",
+    "carried_from_as_of": "2026-12-02",
     "stale_reason": "개별종목 투자자별 실적이 아직 공표되지 않았습니다(장중·공표 전)."
   },
   "returns": {
@@ -1336,8 +1340,8 @@
           {
             "ticker": "491820",
             "name": "HANARO 전력설비투자",
-            "return_pct": 7.11,
-            "trade_value_eok": 26.62,
+            "return_pct": 6.96,
+            "trade_value_eok": 26.7,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2024-09-24",
@@ -1346,8 +1350,8 @@
           {
             "ticker": "487240",
             "name": "KODEX AI전력핵심설비",
-            "return_pct": 6.96,
-            "trade_value_eok": 1460.22,
+            "return_pct": 6.7,
+            "trade_value_eok": 1469.16,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2024-07-09",
@@ -1356,8 +1360,8 @@
           {
             "ticker": "0117V0",
             "name": "TIGER 코리아AI전력기기TOP3플러스",
-            "return_pct": 6.01,
-            "trade_value_eok": 485.65,
+            "return_pct": 5.75,
+            "trade_value_eok": 488.12,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2025-10-21",
@@ -1366,8 +1370,8 @@
           {
             "ticker": "487230",
             "name": "KODEX 미국AI전력핵심인프라",
-            "return_pct": 5.42,
-            "trade_value_eok": 112.79,
+            "return_pct": 5.35,
+            "trade_value_eok": 116.67,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2024-07-09",
@@ -1376,7 +1380,7 @@
           {
             "ticker": "475070",
             "name": "KoAct 글로벌친환경전력인프라액티브",
-            "return_pct": 5.17,
+            "return_pct": 5.23,
             "trade_value_eok": 6.69,
             "aum_eok": 0.0,
             "issuer": "삼성액티브자산운용",
@@ -1386,28 +1390,18 @@
           {
             "ticker": "419420",
             "name": "KODEX 미국클린에너지나스닥",
-            "return_pct": 4.76,
-            "trade_value_eok": 0.37,
+            "return_pct": 5.04,
+            "trade_value_eok": 0.38,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2022-03-22",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "488080",
-            "name": "TIGER 반도체TOP10레버리지",
-            "return_pct": 4.67,
-            "trade_value_eok": 2705.7,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2024-07-23",
-            "is_leveraged_inverse": true
-          },
-          {
             "ticker": "395150",
             "name": "KODEX 웹툰&드라마",
-            "return_pct": 4.61,
-            "trade_value_eok": 0.43,
+            "return_pct": 4.83,
+            "trade_value_eok": 0.49,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2021-07-30",
@@ -1424,79 +1418,39 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "0194T0",
-            "name": "ACE SK하이닉스단일종목레버리지",
-            "return_pct": 4.47,
-            "trade_value_eok": 7.24,
-            "aum_eok": 0.0,
-            "issuer": "한국투자신탁운용",
-            "list_date": "2026-05-27",
-            "is_leveraged_inverse": true
-          },
-          {
-            "ticker": "243880",
-            "name": "TIGER 200IT레버리지",
-            "return_pct": 4.45,
-            "trade_value_eok": 190.88,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2016-05-13",
-            "is_leveraged_inverse": true
-          },
-          {
-            "ticker": "0176E0",
-            "name": "RISE 미국AI전력인프라액티브",
-            "return_pct": 4.31,
-            "trade_value_eok": 2.51,
-            "aum_eok": 0.0,
-            "issuer": "케이비자산운용",
-            "list_date": "2026-04-07",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "0198D0",
-            "name": "1Q SK하이닉스선물단일종목레버리지",
-            "return_pct": 4.31,
-            "trade_value_eok": 2.35,
-            "aum_eok": 0.0,
-            "issuer": "하나자산운용",
-            "list_date": "2026-05-27",
-            "is_leveraged_inverse": true
-          },
-          {
             "ticker": "228810",
             "name": "TIGER 미디어컨텐츠",
-            "return_pct": 4.27,
-            "trade_value_eok": 18.96,
+            "return_pct": 4.41,
+            "trade_value_eok": 22.52,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2015-10-07",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "0101N0",
-            "name": "RISE AI전력인프라",
-            "return_pct": 4.02,
-            "trade_value_eok": 40.87,
+            "ticker": "0176E0",
+            "name": "RISE 미국AI전력인프라액티브",
+            "return_pct": 4.25,
+            "trade_value_eok": 2.53,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
-            "list_date": "2025-09-23",
+            "list_date": "2026-04-07",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "0194R0",
-            "name": "KIWOOM SK하이닉스선물단일종목레버리지",
-            "return_pct": 3.94,
-            "trade_value_eok": 1.46,
+            "ticker": "488080",
+            "name": "TIGER 반도체TOP10레버리지",
+            "return_pct": 4.21,
+            "trade_value_eok": 2736.53,
             "aum_eok": 0.0,
-            "issuer": "키움투자자산운용",
-            "list_date": "2026-05-27",
+            "issuer": "미래에셋자산운용",
+            "list_date": "2024-07-23",
             "is_leveraged_inverse": true
           },
           {
             "ticker": "491010",
             "name": "TIGER 글로벌AI전력인프라액티브",
-            "return_pct": 3.93,
+            "return_pct": 3.98,
             "trade_value_eok": 10.39,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
@@ -1504,13 +1458,13 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "0193T0",
-            "name": "KODEX SK하이닉스단일종목레버리지",
-            "return_pct": 3.92,
-            "trade_value_eok": 1307.77,
+            "ticker": "243880",
+            "name": "TIGER 200IT레버리지",
+            "return_pct": 3.91,
+            "trade_value_eok": 192.24,
             "aum_eok": 0.0,
-            "issuer": "삼성자산운용",
-            "list_date": "2026-05-27",
+            "issuer": "미래에셋자산운용",
+            "list_date": "2016-05-13",
             "is_leveraged_inverse": true
           },
           {
@@ -1524,13 +1478,63 @@
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "0101N0",
+            "name": "RISE AI전력인프라",
+            "return_pct": 3.79,
+            "trade_value_eok": 41.05,
+            "aum_eok": 0.0,
+            "issuer": "케이비자산운용",
+            "list_date": "2025-09-23",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0194T0",
+            "name": "ACE SK하이닉스단일종목레버리지",
+            "return_pct": 3.72,
+            "trade_value_eok": 7.25,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
             "ticker": "395290",
             "name": "HANARO Fn K-POP&미디어",
-            "return_pct": 3.76,
-            "trade_value_eok": 16.48,
+            "return_pct": 3.59,
+            "trade_value_eok": 16.94,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2021-07-30",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0209Z0",
+            "name": "ACE 코리아AI전력TOP10",
+            "return_pct": 3.41,
+            "trade_value_eok": 19.79,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2026-06-23",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0192L0",
+            "name": "RISE SK하이닉스단일종목레버리지",
+            "return_pct": 3.37,
+            "trade_value_eok": 2.8,
+            "aum_eok": 0.0,
+            "issuer": "케이비자산운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "261220",
+            "name": "KODEX WTI원유선물(H)",
+            "return_pct": 3.33,
+            "trade_value_eok": 14.61,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2016-12-27",
             "is_leveraged_inverse": false
           }
         ],
@@ -1538,8 +1542,8 @@
           {
             "ticker": "236350",
             "name": "TIGER 인도니프티50레버리지(합성)",
-            "return_pct": -4.63,
-            "trade_value_eok": 15.85,
+            "return_pct": -4.89,
+            "trade_value_eok": 15.88,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2016-05-13",
@@ -1548,8 +1552,8 @@
           {
             "ticker": "453820",
             "name": "KODEX 인도Nifty50레버리지(합성)",
-            "return_pct": -4.39,
-            "trade_value_eok": 0.35,
+            "return_pct": -4.35,
+            "trade_value_eok": 0.44,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2023-04-21",
@@ -1568,28 +1572,18 @@
           {
             "ticker": "451670",
             "name": "RISE 국채30년레버리지(합성)",
-            "return_pct": -3.95,
-            "trade_value_eok": 0.5,
+            "return_pct": -3.98,
+            "trade_value_eok": 0.65,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2023-02-14",
             "is_leveraged_inverse": true
           },
           {
-            "ticker": "0197X0",
-            "name": "SOL SK하이닉스선물단일종목인버스2X",
-            "return_pct": -3.38,
-            "trade_value_eok": 1411.38,
-            "aum_eok": 0.0,
-            "issuer": "신한자산운용",
-            "list_date": "2026-05-27",
-            "is_leveraged_inverse": true
-          },
-          {
             "ticker": "217770",
             "name": "TIGER 원유선물인버스(H)",
             "return_pct": -3.34,
-            "trade_value_eok": 6.25,
+            "trade_value_eok": 6.26,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2015-04-29",
@@ -1598,8 +1592,8 @@
           {
             "ticker": "271050",
             "name": "KODEX WTI원유선물인버스(H)",
-            "return_pct": -3.15,
-            "trade_value_eok": 40.46,
+            "return_pct": -3.32,
+            "trade_value_eok": 41.23,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2017-06-13",
@@ -1618,12 +1612,22 @@
           {
             "ticker": "451530",
             "name": "TIGER 국고채30년스트립액티브",
-            "return_pct": -2.84,
-            "trade_value_eok": 42.04,
+            "return_pct": -2.85,
+            "trade_value_eok": 43.77,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2023-02-01",
             "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "252670",
+            "name": "KODEX 200선물인버스2X",
+            "return_pct": -2.83,
+            "trade_value_eok": 8392.64,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2016-09-22",
+            "is_leveraged_inverse": true
           },
           {
             "ticker": "253230",
@@ -1646,6 +1650,16 @@
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "0197X0",
+            "name": "SOL SK하이닉스선물단일종목인버스2X",
+            "return_pct": -2.78,
+            "trade_value_eok": 1430.91,
+            "aum_eok": 0.0,
+            "issuer": "신한자산운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
             "ticker": "0079X0",
             "name": "ACE BYD밸류체인액티브",
             "return_pct": -2.75,
@@ -1656,23 +1670,33 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "252710",
-            "name": "TIGER 200선물인버스2X",
-            "return_pct": -2.61,
-            "trade_value_eok": 241.75,
+            "ticker": "412570",
+            "name": "TIGER 2차전지TOP10레버리지",
+            "return_pct": -2.71,
+            "trade_value_eok": 65.35,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
-            "list_date": "2016-09-22",
+            "list_date": "2021-12-15",
             "is_leveraged_inverse": true
           },
           {
-            "ticker": "0189B0",
-            "name": "TIGER 은액티브",
-            "return_pct": -2.53,
-            "trade_value_eok": 4.06,
+            "ticker": "225130",
+            "name": "ACE 골드선물 레버리지(합성 H)",
+            "return_pct": -2.49,
+            "trade_value_eok": 0.55,
             "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2026-04-28",
+            "issuer": "한국투자신탁운용",
+            "list_date": "2015-07-28",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "385560",
+            "name": "RISE KIS국고채30년Enhanced",
+            "return_pct": -2.47,
+            "trade_value_eok": 50.2,
+            "aum_eok": 0.0,
+            "issuer": "케이비자산운용",
+            "list_date": "2021-05-26",
             "is_leveraged_inverse": false
           },
           {
@@ -1686,23 +1710,23 @@
             "is_leveraged_inverse": true
           },
           {
-            "ticker": "385560",
-            "name": "RISE KIS국고채30년Enhanced",
-            "return_pct": -2.38,
-            "trade_value_eok": 48.01,
+            "ticker": "0189B0",
+            "name": "TIGER 은액티브",
+            "return_pct": -2.43,
+            "trade_value_eok": 4.12,
             "aum_eok": 0.0,
-            "issuer": "케이비자산운용",
-            "list_date": "2021-05-26",
+            "issuer": "미래에셋자산운용",
+            "list_date": "2026-04-28",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "371460",
-            "name": "TIGER 차이나전기차SOLACTIVE",
-            "return_pct": -2.37,
-            "trade_value_eok": 7.13,
+            "ticker": "102970",
+            "name": "KODEX 증권",
+            "return_pct": -2.4,
+            "trade_value_eok": 121.16,
             "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2020-12-08",
+            "issuer": "삼성자산운용",
+            "list_date": "2008-05-29",
             "is_leveraged_inverse": false
           },
           {
@@ -1714,26 +1738,6 @@
             "issuer": "케이비자산운용",
             "list_date": "2017-04-20",
             "is_leveraged_inverse": true
-          },
-          {
-            "ticker": "253160",
-            "name": "PLUS 200선물인버스2X",
-            "return_pct": -2.33,
-            "trade_value_eok": 1.71,
-            "aum_eok": 0.0,
-            "issuer": "한화자산운용",
-            "list_date": "2016-09-22",
-            "is_leveraged_inverse": true
-          },
-          {
-            "ticker": "0067V0",
-            "name": "TIGER 차이나글로벌리더스TOP3+",
-            "return_pct": -2.24,
-            "trade_value_eok": 0.72,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2025-06-17",
-            "is_leveraged_inverse": false
           }
         ]
       },
@@ -1742,8 +1746,8 @@
           {
             "ticker": "491820",
             "name": "HANARO 전력설비투자",
-            "return_pct": 7.11,
-            "trade_value_eok": 26.62,
+            "return_pct": 6.96,
+            "trade_value_eok": 26.7,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2024-09-24",
@@ -1752,8 +1756,8 @@
           {
             "ticker": "487240",
             "name": "KODEX AI전력핵심설비",
-            "return_pct": 6.96,
-            "trade_value_eok": 1460.22,
+            "return_pct": 6.7,
+            "trade_value_eok": 1469.16,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2024-07-09",
@@ -1762,8 +1766,8 @@
           {
             "ticker": "0117V0",
             "name": "TIGER 코리아AI전력기기TOP3플러스",
-            "return_pct": 6.01,
-            "trade_value_eok": 485.65,
+            "return_pct": 5.75,
+            "trade_value_eok": 488.12,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2025-10-21",
@@ -1772,8 +1776,8 @@
           {
             "ticker": "487230",
             "name": "KODEX 미국AI전력핵심인프라",
-            "return_pct": 5.42,
-            "trade_value_eok": 112.79,
+            "return_pct": 5.35,
+            "trade_value_eok": 116.67,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2024-07-09",
@@ -1782,7 +1786,7 @@
           {
             "ticker": "475070",
             "name": "KoAct 글로벌친환경전력인프라액티브",
-            "return_pct": 5.17,
+            "return_pct": 5.23,
             "trade_value_eok": 6.69,
             "aum_eok": 0.0,
             "issuer": "삼성액티브자산운용",
@@ -1792,8 +1796,8 @@
           {
             "ticker": "419420",
             "name": "KODEX 미국클린에너지나스닥",
-            "return_pct": 4.76,
-            "trade_value_eok": 0.37,
+            "return_pct": 5.04,
+            "trade_value_eok": 0.38,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2022-03-22",
@@ -1802,8 +1806,8 @@
           {
             "ticker": "395150",
             "name": "KODEX 웹툰&드라마",
-            "return_pct": 4.61,
-            "trade_value_eok": 0.43,
+            "return_pct": 4.83,
+            "trade_value_eok": 0.49,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2021-07-30",
@@ -1820,39 +1824,29 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "0176E0",
-            "name": "RISE 미국AI전력인프라액티브",
-            "return_pct": 4.31,
-            "trade_value_eok": 2.51,
-            "aum_eok": 0.0,
-            "issuer": "케이비자산운용",
-            "list_date": "2026-04-07",
-            "is_leveraged_inverse": false
-          },
-          {
             "ticker": "228810",
             "name": "TIGER 미디어컨텐츠",
-            "return_pct": 4.27,
-            "trade_value_eok": 18.96,
+            "return_pct": 4.41,
+            "trade_value_eok": 22.52,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2015-10-07",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "0101N0",
-            "name": "RISE AI전력인프라",
-            "return_pct": 4.02,
-            "trade_value_eok": 40.87,
+            "ticker": "0176E0",
+            "name": "RISE 미국AI전력인프라액티브",
+            "return_pct": 4.25,
+            "trade_value_eok": 2.53,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
-            "list_date": "2025-09-23",
+            "list_date": "2026-04-07",
             "is_leveraged_inverse": false
           },
           {
             "ticker": "491010",
             "name": "TIGER 글로벌AI전력인프라액티브",
-            "return_pct": 3.93,
+            "return_pct": 3.98,
             "trade_value_eok": 10.39,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
@@ -1870,19 +1864,69 @@
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "0101N0",
+            "name": "RISE AI전력인프라",
+            "return_pct": 3.79,
+            "trade_value_eok": 41.05,
+            "aum_eok": 0.0,
+            "issuer": "케이비자산운용",
+            "list_date": "2025-09-23",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "395290",
             "name": "HANARO Fn K-POP&미디어",
-            "return_pct": 3.76,
-            "trade_value_eok": 16.48,
+            "return_pct": 3.59,
+            "trade_value_eok": 16.94,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2021-07-30",
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "0209Z0",
+            "name": "ACE 코리아AI전력TOP10",
+            "return_pct": 3.41,
+            "trade_value_eok": 19.79,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2026-06-23",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "261220",
+            "name": "KODEX WTI원유선물(H)",
+            "return_pct": 3.33,
+            "trade_value_eok": 14.61,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2016-12-27",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "377990",
+            "name": "TIGER Fn신재생에너지",
+            "return_pct": 3.25,
+            "trade_value_eok": 24.69,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2021-03-05",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "416090",
+            "name": "ACE 중국과창판STAR50",
+            "return_pct": 3.14,
+            "trade_value_eok": 0.67,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2022-01-13",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "419650",
             "name": "PLUS 글로벌수소&차세대연료전지",
-            "return_pct": 3.72,
+            "return_pct": 3.06,
             "trade_value_eok": 2.93,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
@@ -1890,53 +1934,13 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "416090",
-            "name": "ACE 중국과창판STAR50",
-            "return_pct": 3.68,
-            "trade_value_eok": 0.66,
-            "aum_eok": 0.0,
-            "issuer": "한국투자신탁운용",
-            "list_date": "2022-01-13",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "0209Z0",
-            "name": "ACE 코리아AI전력TOP10",
-            "return_pct": 3.61,
-            "trade_value_eok": 19.73,
-            "aum_eok": 0.0,
-            "issuer": "한국투자신탁운용",
-            "list_date": "2026-06-23",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "377990",
-            "name": "TIGER Fn신재생에너지",
-            "return_pct": 3.56,
-            "trade_value_eok": 24.49,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2021-03-05",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "415760",
-            "name": "SOL 차이나육성산업액티브(합성)",
-            "return_pct": 3.38,
-            "trade_value_eok": 7.91,
+            "ticker": "0023A0",
+            "name": "SOL 미국양자컴퓨팅TOP10",
+            "return_pct": 3.03,
+            "trade_value_eok": 25.55,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
-            "list_date": "2022-01-13",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "486450",
-            "name": "SOL 미국AI전력인프라",
-            "return_pct": 3.32,
-            "trade_value_eok": 9.63,
-            "aum_eok": 0.0,
-            "issuer": "신한자산운용",
-            "list_date": "2024-07-16",
+            "list_date": "2025-03-11",
             "is_leveraged_inverse": false
           }
         ],
@@ -1954,8 +1958,8 @@
           {
             "ticker": "451530",
             "name": "TIGER 국고채30년스트립액티브",
-            "return_pct": -2.84,
-            "trade_value_eok": 42.04,
+            "return_pct": -2.85,
+            "trade_value_eok": 43.77,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2023-02-01",
@@ -1982,33 +1986,43 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "0189B0",
-            "name": "TIGER 은액티브",
-            "return_pct": -2.53,
-            "trade_value_eok": 4.06,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2026-04-28",
-            "is_leveraged_inverse": false
-          },
-          {
             "ticker": "385560",
             "name": "RISE KIS국고채30년Enhanced",
-            "return_pct": -2.38,
-            "trade_value_eok": 48.01,
+            "return_pct": -2.47,
+            "trade_value_eok": 50.2,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2021-05-26",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "371460",
-            "name": "TIGER 차이나전기차SOLACTIVE",
-            "return_pct": -2.37,
-            "trade_value_eok": 7.13,
+            "ticker": "0189B0",
+            "name": "TIGER 은액티브",
+            "return_pct": -2.43,
+            "trade_value_eok": 4.12,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
-            "list_date": "2020-12-08",
+            "list_date": "2026-04-28",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "102970",
+            "name": "KODEX 증권",
+            "return_pct": -2.4,
+            "trade_value_eok": 121.16,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2008-05-29",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0111J0",
+            "name": "HANARO 증권고배당TOP3플러스",
+            "return_pct": -2.33,
+            "trade_value_eok": 12.65,
+            "aum_eok": 0.0,
+            "issuer": "엔에이치아문디자산운용",
+            "list_date": "2025-10-28",
             "is_leveraged_inverse": false
           },
           {
@@ -2032,6 +2046,16 @@
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "466810",
+            "name": "BNK 2차전지양극재",
+            "return_pct": -2.24,
+            "trade_value_eok": 0.52,
+            "aum_eok": 0.0,
+            "issuer": "비엔케이자산운용",
+            "list_date": "2023-10-19",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "419430",
             "name": "KODEX 차이나2차전지MSCI(합성)",
             "return_pct": -2.19,
@@ -2042,40 +2066,30 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "102970",
-            "name": "KODEX 증권",
+            "ticker": "371460",
+            "name": "TIGER 차이나전기차SOLACTIVE",
+            "return_pct": -2.18,
+            "trade_value_eok": 7.4,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2020-12-08",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0005D0",
+            "name": "SOL 전고체배터리&실리콘음극재",
             "return_pct": -2.15,
-            "trade_value_eok": 118.21,
+            "trade_value_eok": 124.31,
             "aum_eok": 0.0,
-            "issuer": "삼성자산운용",
-            "list_date": "2008-05-29",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "0111J0",
-            "name": "HANARO 증권고배당TOP3플러스",
-            "return_pct": -2.14,
-            "trade_value_eok": 12.03,
-            "aum_eok": 0.0,
-            "issuer": "엔에이치아문디자산운용",
-            "list_date": "2025-10-28",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "477730",
-            "name": "KODEX 인도타타그룹",
-            "return_pct": -2.14,
-            "trade_value_eok": 0.11,
-            "aum_eok": 0.0,
-            "issuer": "삼성자산운용",
-            "list_date": "2024-05-08",
+            "issuer": "신한자산운용",
+            "list_date": "2025-01-07",
             "is_leveraged_inverse": false
           },
           {
             "ticker": "453810",
             "name": "KODEX 인도Nifty50",
-            "return_pct": -2.09,
-            "trade_value_eok": 12.04,
+            "return_pct": -2.13,
+            "trade_value_eok": 12.3,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2023-04-21",
@@ -2084,21 +2098,21 @@
           {
             "ticker": "157500",
             "name": "TIGER 증권",
-            "return_pct": -2.07,
-            "trade_value_eok": 23.91,
+            "return_pct": -2.11,
+            "trade_value_eok": 24.12,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2012-05-16",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "466810",
-            "name": "BNK 2차전지양극재",
-            "return_pct": -2.04,
-            "trade_value_eok": 0.45,
+            "ticker": "0209D0",
+            "name": "KODEX 전고체배터리ESS TOP2플러스",
+            "return_pct": -2.06,
+            "trade_value_eok": 205.19,
             "aum_eok": 0.0,
-            "issuer": "비엔케이자산운용",
-            "list_date": "2023-10-19",
+            "issuer": "삼성자산운용",
+            "list_date": "2026-06-23",
             "is_leveraged_inverse": false
           },
           {
@@ -2112,33 +2126,842 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "471460",
-            "name": "KIWOOM 국고채30년액티브",
-            "return_pct": -2.02,
-            "trade_value_eok": 0.8,
+            "ticker": "0155N0",
+            "name": "HANARO K휴머노이드테마TOP10",
+            "return_pct": -2.01,
+            "trade_value_eok": 12.77,
             "aum_eok": 0.0,
-            "issuer": "키움투자자산운용",
-            "list_date": "2023-11-07",
+            "issuer": "엔에이치아문디자산운용",
+            "list_date": "2026-02-26",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "291130",
-            "name": "ACE MSCI멕시코(합성)",
-            "return_pct": -1.96,
-            "trade_value_eok": 0.12,
-            "aum_eok": 0.0,
-            "issuer": "한국투자신탁운용",
-            "list_date": "2018-03-09",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "439870",
-            "name": "KODEX 국고채30년액티브",
-            "return_pct": -1.95,
-            "trade_value_eok": 17.93,
+            "ticker": "477730",
+            "name": "KODEX 인도타타그룹",
+            "return_pct": -2.01,
+            "trade_value_eok": 0.11,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
+            "list_date": "2024-05-08",
+            "is_leveraged_inverse": false
+          }
+        ]
+      }
+    },
+    "1W": {
+      "label": "1주일",
+      "start_date": "2026-11-25",
+      "end_date": "2026-12-02",
+      "method": "KRX Official MDCSTAT04401 (Exchange-Adjusted)",
+      "eligible_count": 1191,
+      "all": {
+        "top": [
+          {
+            "ticker": "0100K0",
+            "name": "KODEX 방산TOP10레버리지",
+            "return_pct": 32.6,
+            "trade_value_eok": 18.09,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2025-09-16",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "0104G0",
+            "name": "PLUS K방산레버리지",
+            "return_pct": 31.8,
+            "trade_value_eok": 1.21,
+            "aum_eok": 0.0,
+            "issuer": "한화자산운용",
+            "list_date": "2025-09-30",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "0207G0",
+            "name": "SOL 우주항공밸류체인",
+            "return_pct": 25.9,
+            "trade_value_eok": 18.98,
+            "aum_eok": 0.0,
+            "issuer": "신한자산운용",
+            "list_date": "2026-06-16",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0194T0",
+            "name": "ACE SK하이닉스단일종목레버리지",
+            "return_pct": 22.22,
+            "trade_value_eok": 7.25,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "421320",
+            "name": "PLUS 우주항공",
+            "return_pct": 21.67,
+            "trade_value_eok": 18.52,
+            "aum_eok": 0.0,
+            "issuer": "한화자산운용",
+            "list_date": "2022-03-29",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0184V0",
+            "name": "UNICORN K바이오액티브",
+            "return_pct": 21.58,
+            "trade_value_eok": 1.7,
+            "aum_eok": 0.0,
+            "issuer": "현대자산운용",
+            "list_date": "2026-05-12",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0197W0",
+            "name": "SOL SK하이닉스단일종목레버리지",
+            "return_pct": 21.55,
+            "trade_value_eok": 9.64,
+            "aum_eok": 0.0,
+            "issuer": "신한자산운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "0193T0",
+            "name": "KODEX SK하이닉스단일종목레버리지",
+            "return_pct": 21.47,
+            "trade_value_eok": 1327.22,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "491820",
+            "name": "HANARO 전력설비투자",
+            "return_pct": 21.29,
+            "trade_value_eok": 26.7,
+            "aum_eok": 0.0,
+            "issuer": "엔에이치아문디자산운용",
+            "list_date": "2024-09-24",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0195S0",
+            "name": "TIGER SK하이닉스단일종목레버리지",
+            "return_pct": 21.26,
+            "trade_value_eok": 946.58,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "487240",
+            "name": "KODEX AI전력핵심설비",
+            "return_pct": 21.16,
+            "trade_value_eok": 1469.16,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2024-07-09",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0198D0",
+            "name": "1Q SK하이닉스선물단일종목레버리지",
+            "return_pct": 20.93,
+            "trade_value_eok": 2.38,
+            "aum_eok": 0.0,
+            "issuer": "하나자산운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "0194R0",
+            "name": "KIWOOM SK하이닉스선물단일종목레버리지",
+            "return_pct": 20.86,
+            "trade_value_eok": 1.5,
+            "aum_eok": 0.0,
+            "issuer": "키움투자자산운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "0192L0",
+            "name": "RISE SK하이닉스단일종목레버리지",
+            "return_pct": 20.82,
+            "trade_value_eok": 2.8,
+            "aum_eok": 0.0,
+            "issuer": "케이비자산운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "0117V0",
+            "name": "TIGER 코리아AI전력기기TOP3플러스",
+            "return_pct": 20.51,
+            "trade_value_eok": 488.12,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2025-10-21",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "278240",
+            "name": "RISE 코스닥150선물레버리지",
+            "return_pct": 20.36,
+            "trade_value_eok": 4.31,
+            "aum_eok": 0.0,
+            "issuer": "케이비자산운용",
+            "list_date": "2017-08-31",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "291630",
+            "name": "KIWOOM 코스닥150선물레버리지",
+            "return_pct": 20.32,
+            "trade_value_eok": 3.52,
+            "aum_eok": 0.0,
+            "issuer": "키움투자자산운용",
+            "list_date": "2018-03-16",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "233740",
+            "name": "KODEX 코스닥150레버리지",
+            "return_pct": 20.26,
+            "trade_value_eok": 7015.35,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2015-12-17",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "233160",
+            "name": "TIGER 코스닥150 레버리지",
+            "return_pct": 20.19,
+            "trade_value_eok": 280.06,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2015-12-17",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "0209Z0",
+            "name": "ACE 코리아AI전력TOP10",
+            "return_pct": 20.02,
+            "trade_value_eok": 19.79,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2026-06-23",
+            "is_leveraged_inverse": false
+          }
+        ],
+        "bottom": [
+          {
+            "ticker": "0197X0",
+            "name": "SOL SK하이닉스선물단일종목인버스2X",
+            "return_pct": -26.78,
+            "trade_value_eok": 1430.91,
+            "aum_eok": 0.0,
+            "issuer": "신한자산운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "252710",
+            "name": "TIGER 200선물인버스2X",
+            "return_pct": -15.04,
+            "trade_value_eok": 244.03,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2016-09-22",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "252670",
+            "name": "KODEX 200선물인버스2X",
+            "return_pct": -14.88,
+            "trade_value_eok": 8392.64,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2016-09-22",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "253230",
+            "name": "KIWOOM 200선물인버스2X",
+            "return_pct": -14.75,
+            "trade_value_eok": 3.31,
+            "aum_eok": 0.0,
+            "issuer": "키움투자자산운용",
+            "list_date": "2016-09-22",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "252420",
+            "name": "RISE 200선물인버스2X",
+            "return_pct": -14.73,
+            "trade_value_eok": 3.55,
+            "aum_eok": 0.0,
+            "issuer": "케이비자산운용",
+            "list_date": "2016-09-22",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "253160",
+            "name": "PLUS 200선물인버스2X",
+            "return_pct": -13.93,
+            "trade_value_eok": 1.73,
+            "aum_eok": 0.0,
+            "issuer": "한화자산운용",
+            "list_date": "2016-09-22",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "250780",
+            "name": "TIGER 코스닥150선물인버스",
+            "return_pct": -10.46,
+            "trade_value_eok": 10.95,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2016-08-10",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "251340",
+            "name": "KODEX 코스닥150선물인버스",
+            "return_pct": -10.46,
+            "trade_value_eok": 1971.91,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2016-08-10",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "275750",
+            "name": "RISE 코스닥150선물인버스",
+            "return_pct": -10.22,
+            "trade_value_eok": 1.38,
+            "aum_eok": 0.0,
+            "issuer": "케이비자산운용",
+            "list_date": "2017-08-01",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "291620",
+            "name": "KIWOOM 코스닥150선물인버스",
+            "return_pct": -9.63,
+            "trade_value_eok": 2.65,
+            "aum_eok": 0.0,
+            "issuer": "키움투자자산운용",
+            "list_date": "2018-03-16",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "0193L0",
+            "name": "PLUS 삼성전자선물단일종목인버스2X",
+            "return_pct": -9.55,
+            "trade_value_eok": 51.7,
+            "aum_eok": 0.0,
+            "issuer": "한화자산운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "271050",
+            "name": "KODEX WTI원유선물인버스(H)",
+            "return_pct": -8.39,
+            "trade_value_eok": 41.23,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2017-06-13",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "217770",
+            "name": "TIGER 원유선물인버스(H)",
+            "return_pct": -8.25,
+            "trade_value_eok": 6.26,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2015-04-29",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "252410",
+            "name": "RISE 200선물인버스",
+            "return_pct": -7.27,
+            "trade_value_eok": 0.37,
+            "aum_eok": 0.0,
+            "issuer": "케이비자산운용",
+            "list_date": "2016-09-12",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "253240",
+            "name": "KIWOOM 200선물인버스",
+            "return_pct": -7.26,
+            "trade_value_eok": 0.73,
+            "aum_eok": 0.0,
+            "issuer": "키움투자자산운용",
+            "list_date": "2016-09-12",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "145670",
+            "name": "ACE 인버스",
+            "return_pct": -7.13,
+            "trade_value_eok": 4.25,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2011-09-08",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "306520",
+            "name": "HANARO 200선물인버스",
+            "return_pct": -7.08,
+            "trade_value_eok": 0.41,
+            "aum_eok": 0.0,
+            "issuer": "엔에이치아문디자산운용",
+            "list_date": "2018-09-18",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "114800",
+            "name": "KODEX 인버스",
+            "return_pct": -7.07,
+            "trade_value_eok": 14655.34,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2009-09-16",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "123310",
+            "name": "TIGER 인버스",
+            "return_pct": -7.04,
+            "trade_value_eok": 128.24,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2010-03-29",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "0174J0",
+            "name": "DAISHIN 오피스리츠플러스",
+            "return_pct": -6.56,
+            "trade_value_eok": 0.01,
+            "aum_eok": 0.0,
+            "issuer": "대신자산운용",
+            "list_date": "2026-03-31",
+            "is_leveraged_inverse": false
+          }
+        ]
+      },
+      "core_1x": {
+        "top": [
+          {
+            "ticker": "0207G0",
+            "name": "SOL 우주항공밸류체인",
+            "return_pct": 25.9,
+            "trade_value_eok": 18.98,
+            "aum_eok": 0.0,
+            "issuer": "신한자산운용",
+            "list_date": "2026-06-16",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "421320",
+            "name": "PLUS 우주항공",
+            "return_pct": 21.67,
+            "trade_value_eok": 18.52,
+            "aum_eok": 0.0,
+            "issuer": "한화자산운용",
+            "list_date": "2022-03-29",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0184V0",
+            "name": "UNICORN K바이오액티브",
+            "return_pct": 21.58,
+            "trade_value_eok": 1.7,
+            "aum_eok": 0.0,
+            "issuer": "현대자산운용",
+            "list_date": "2026-05-12",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "491820",
+            "name": "HANARO 전력설비투자",
+            "return_pct": 21.29,
+            "trade_value_eok": 26.7,
+            "aum_eok": 0.0,
+            "issuer": "엔에이치아문디자산운용",
+            "list_date": "2024-09-24",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "487240",
+            "name": "KODEX AI전력핵심설비",
+            "return_pct": 21.16,
+            "trade_value_eok": 1469.16,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2024-07-09",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0117V0",
+            "name": "TIGER 코리아AI전력기기TOP3플러스",
+            "return_pct": 20.51,
+            "trade_value_eok": 488.12,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2025-10-21",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0209Z0",
+            "name": "ACE 코리아AI전력TOP10",
+            "return_pct": 20.02,
+            "trade_value_eok": 19.79,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2026-06-23",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "157500",
+            "name": "TIGER 증권",
+            "return_pct": 19.09,
+            "trade_value_eok": 24.12,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2012-05-16",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "377990",
+            "name": "TIGER Fn신재생에너지",
+            "return_pct": 18.5,
+            "trade_value_eok": 24.69,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2021-03-05",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0216Z0",
+            "name": "ACE K방산TOP5+",
+            "return_pct": 18.35,
+            "trade_value_eok": 7.03,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2026-07-07",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0229F0",
+            "name": "마이티 신약포커스바이오액티브",
+            "return_pct": 18.14,
+            "trade_value_eok": 0.07,
+            "aum_eok": 0.0,
+            "issuer": "디비자산운용",
+            "list_date": "2026-09-01",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0221Z0",
+            "name": "ACE K바이오코스닥액티브",
+            "return_pct": 17.93,
+            "trade_value_eok": 2.48,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2026-07-21",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "102970",
+            "name": "KODEX 증권",
+            "return_pct": 17.37,
+            "trade_value_eok": 121.16,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2008-05-29",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0111J0",
+            "name": "HANARO 증권고배당TOP3플러스",
+            "return_pct": 16.96,
+            "trade_value_eok": 12.65,
+            "aum_eok": 0.0,
+            "issuer": "엔에이치아문디자산운용",
+            "list_date": "2025-10-28",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "261070",
+            "name": "TIGER 코스닥150바이오테크",
+            "return_pct": 16.72,
+            "trade_value_eok": 14.68,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2016-12-15",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "462900",
+            "name": "KoAct 바이오헬스케어액티브",
+            "return_pct": 16.32,
+            "trade_value_eok": 107.36,
+            "aum_eok": 0.0,
+            "issuer": "삼성액티브자산운용",
+            "list_date": "2023-08-03",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "463250",
+            "name": "TIGER K방산&우주",
+            "return_pct": 16.17,
+            "trade_value_eok": 33.62,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2023-07-25",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0101N0",
+            "name": "RISE AI전력인프라",
+            "return_pct": 16.06,
+            "trade_value_eok": 41.05,
+            "aum_eok": 0.0,
+            "issuer": "케이비자산운용",
+            "list_date": "2025-09-23",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0168K0",
+            "name": "TIGER 기술이전바이오액티브",
+            "return_pct": 15.85,
+            "trade_value_eok": 58.01,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2026-03-17",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0162L0",
+            "name": "KODEX 차이나AI반도체TOP10",
+            "return_pct": 15.44,
+            "trade_value_eok": 36.41,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2026-02-26",
+            "is_leveraged_inverse": false
+          }
+        ],
+        "bottom": [
+          {
+            "ticker": "0174J0",
+            "name": "DAISHIN 오피스리츠플러스",
+            "return_pct": -6.56,
+            "trade_value_eok": 0.01,
+            "aum_eok": 0.0,
+            "issuer": "대신자산운용",
+            "list_date": "2026-03-31",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0099L0",
+            "name": "ACE 우량회사채(AA-이상)액티브",
+            "return_pct": -5.32,
+            "trade_value_eok": 0.04,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2025-09-09",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "473330",
+            "name": "SOL 미국30년국채커버드콜(합성)",
+            "return_pct": -5.13,
+            "trade_value_eok": 17.79,
+            "aum_eok": 0.0,
+            "issuer": "신한자산운용",
+            "list_date": "2023-12-27",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "429740",
+            "name": "PLUS K리츠",
+            "return_pct": -5.0,
+            "trade_value_eok": 1.41,
+            "aum_eok": 0.0,
+            "issuer": "한화자산운용",
+            "list_date": "2022-05-24",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "272910",
+            "name": "ACE 중장기국공채액티브",
+            "return_pct": -4.32,
+            "trade_value_eok": 0.53,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2017-06-29",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "440640",
+            "name": "ACE 단기채권알파액티브",
+            "return_pct": -4.3,
+            "trade_value_eok": 0.36,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
             "list_date": "2022-08-23",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "472870",
+            "name": "RISE 미국30년국채엔화노출(합성 H)",
+            "return_pct": -4.25,
+            "trade_value_eok": 16.7,
+            "aum_eok": 0.0,
+            "issuer": "케이비자산운용",
+            "list_date": "2023-12-27",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "438330",
+            "name": "TIGER 우량회사채액티브",
+            "return_pct": -4.16,
+            "trade_value_eok": 5.59,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2022-08-23",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "476750",
+            "name": "ACE 미국30년국채엔화노출액티브(H)",
+            "return_pct": -4.14,
+            "trade_value_eok": 17.58,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2024-03-12",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "475280",
+            "name": "ACE 8월만기자동연장회사채AA-이상액티브",
+            "return_pct": -4.11,
+            "trade_value_eok": 0.0,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2024-01-23",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "487340",
+            "name": "ACE 머니마켓액티브",
+            "return_pct": -4.11,
+            "trade_value_eok": 158.89,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2024-07-09",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "316300",
+            "name": "ACE 싱가포르리츠",
+            "return_pct": -4.06,
+            "trade_value_eok": 0.18,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2019-01-29",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "360140",
+            "name": "KODEX 200롱코스닥150숏선물",
+            "return_pct": -4.06,
+            "trade_value_eok": 4.6,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2020-08-21",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "475270",
+            "name": "ACE 5월만기자동연장회사채AA-이상액티브",
+            "return_pct": -4.02,
+            "trade_value_eok": 0.0,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2024-01-23",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "451530",
+            "name": "TIGER 국고채30년스트립액티브",
+            "return_pct": -4.0,
+            "trade_value_eok": 43.77,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2023-02-01",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "473440",
+            "name": "ACE 11월만기자동연장회사채AA-이상액티브",
+            "return_pct": -3.93,
+            "trade_value_eok": 0.65,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2023-12-19",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0000D0",
+            "name": "TIGER 엔비디아미국채커버드콜밸런스(합성)",
+            "return_pct": -3.9,
+            "trade_value_eok": 1.71,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2024-12-17",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "356540",
+            "name": "ACE 종합채권(AA-이상)액티브",
+            "return_pct": -3.89,
+            "trade_value_eok": 1.51,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2020-07-21",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "475260",
+            "name": "ACE 2월만기자동연장회사채AA-이상액티브",
+            "return_pct": -3.88,
+            "trade_value_eok": 0.0,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2024-01-23",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0094L0",
+            "name": "RISE 차이나테크TOP10위클리타겟커버드콜",
+            "return_pct": -3.82,
+            "trade_value_eok": 0.2,
+            "aum_eok": 0.0,
+            "issuer": "케이비자산운용",
+            "list_date": "2025-09-02",
             "is_leveraged_inverse": false
           }
         ]
@@ -2155,8 +2978,8 @@
           {
             "ticker": "236350",
             "name": "TIGER 인도니프티50레버리지(합성)",
-            "return_pct": 27.08,
-            "trade_value_eok": 15.85,
+            "return_pct": 26.73,
+            "trade_value_eok": 15.88,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2016-05-13",
@@ -2165,8 +2988,8 @@
           {
             "ticker": "395290",
             "name": "HANARO Fn K-POP&미디어",
-            "return_pct": 26.88,
-            "trade_value_eok": 16.48,
+            "return_pct": 26.67,
+            "trade_value_eok": 16.94,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2021-07-30",
@@ -2175,8 +2998,8 @@
           {
             "ticker": "475050",
             "name": "ACE KPOP포커스",
-            "return_pct": 26.29,
-            "trade_value_eok": 79.91,
+            "return_pct": 25.84,
+            "trade_value_eok": 84.47,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2024-01-30",
@@ -2185,8 +3008,8 @@
           {
             "ticker": "453820",
             "name": "KODEX 인도Nifty50레버리지(합성)",
-            "return_pct": 23.01,
-            "trade_value_eok": 0.35,
+            "return_pct": 23.06,
+            "trade_value_eok": 0.44,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2023-04-21",
@@ -2195,8 +3018,8 @@
           {
             "ticker": "228810",
             "name": "TIGER 미디어컨텐츠",
-            "return_pct": 22.99,
-            "trade_value_eok": 18.96,
+            "return_pct": 22.82,
+            "trade_value_eok": 22.52,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2015-10-07",
@@ -2205,7 +3028,7 @@
           {
             "ticker": "266390",
             "name": "KODEX 경기소비재",
-            "return_pct": 22.95,
+            "return_pct": 22.63,
             "trade_value_eok": 4.29,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
@@ -2215,8 +3038,8 @@
           {
             "ticker": "0148J0",
             "name": "TIGER 코리아휴머노이드로봇산업",
-            "return_pct": 21.89,
-            "trade_value_eok": 977.8,
+            "return_pct": 21.31,
+            "trade_value_eok": 993.83,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2026-01-06",
@@ -2225,77 +3048,87 @@
           {
             "ticker": "0155N0",
             "name": "HANARO K휴머노이드테마TOP10",
-            "return_pct": 21.52,
-            "trade_value_eok": 12.76,
+            "return_pct": 21.2,
+            "trade_value_eok": 12.77,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2026-02-26",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "0008T0",
-            "name": "SOL 화장품TOP3플러스",
-            "return_pct": 19.91,
-            "trade_value_eok": 152.6,
-            "aum_eok": 0.0,
-            "issuer": "신한자산운용",
-            "list_date": "2025-01-21",
-            "is_leveraged_inverse": false
-          },
-          {
             "ticker": "0184V0",
             "name": "UNICORN K바이오액티브",
-            "return_pct": 19.91,
-            "trade_value_eok": 1.61,
+            "return_pct": 19.69,
+            "trade_value_eok": 1.7,
             "aum_eok": 0.0,
             "issuer": "현대자산운용",
             "list_date": "2026-05-12",
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "0008T0",
+            "name": "SOL 화장품TOP3플러스",
+            "return_pct": 19.32,
+            "trade_value_eok": 157.08,
+            "aum_eok": 0.0,
+            "issuer": "신한자산운용",
+            "list_date": "2025-01-21",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "414780",
             "name": "TIGER 차이나과창판STAR50(합성)",
-            "return_pct": 19.37,
-            "trade_value_eok": 24.8,
+            "return_pct": 19.27,
+            "trade_value_eok": 24.96,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2022-01-13",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "416090",
-            "name": "ACE 중국과창판STAR50",
-            "return_pct": 18.85,
-            "trade_value_eok": 0.66,
-            "aum_eok": 0.0,
-            "issuer": "한국투자신탁운용",
-            "list_date": "2022-01-13",
-            "is_leveraged_inverse": false
-          },
-          {
             "ticker": "0177X0",
             "name": "ACE K휴머노이드로봇산업TOP2+",
-            "return_pct": 18.64,
-            "trade_value_eok": 34.79,
+            "return_pct": 18.32,
+            "trade_value_eok": 35.67,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2026-04-07",
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "416090",
+            "name": "ACE 중국과창판STAR50",
+            "return_pct": 18.23,
+            "trade_value_eok": 0.67,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2022-01-13",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "415340",
             "name": "KODEX 차이나과창판STAR50(합성)",
-            "return_pct": 18.52,
-            "trade_value_eok": 4.76,
+            "return_pct": 18.16,
+            "trade_value_eok": 4.79,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2022-01-13",
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "0207G0",
+            "name": "SOL 우주항공밸류체인",
+            "return_pct": 17.93,
+            "trade_value_eok": 18.98,
+            "aum_eok": 0.0,
+            "issuer": "신한자산운용",
+            "list_date": "2026-06-16",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "415760",
             "name": "SOL 차이나육성산업액티브(합성)",
-            "return_pct": 18.39,
+            "return_pct": 17.62,
             "trade_value_eok": 7.91,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
@@ -2303,53 +3136,43 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "0207G0",
-            "name": "SOL 우주항공밸류체인",
-            "return_pct": 18.01,
-            "trade_value_eok": 18.95,
+            "ticker": "0164G0",
+            "name": "RISE 차이나AI반도체TOP4Plus",
+            "return_pct": 16.95,
+            "trade_value_eok": 4.06,
             "aum_eok": 0.0,
-            "issuer": "신한자산운용",
-            "list_date": "2026-06-16",
+            "issuer": "케이비자산운용",
+            "list_date": "2026-03-10",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "0229F0",
-            "name": "마이티 신약포커스바이오액티브",
-            "return_pct": 17.52,
-            "trade_value_eok": 0.02,
+            "ticker": "421320",
+            "name": "PLUS 우주항공",
+            "return_pct": 16.87,
+            "trade_value_eok": 18.52,
             "aum_eok": 0.0,
-            "issuer": "디비자산운용",
-            "list_date": "2026-09-01",
+            "issuer": "한화자산운용",
+            "list_date": "2022-03-29",
             "is_leveraged_inverse": false
           },
           {
             "ticker": "396520",
             "name": "TIGER 차이나반도체FACTSET",
-            "return_pct": 17.47,
-            "trade_value_eok": 34.2,
+            "return_pct": 16.77,
+            "trade_value_eok": 34.84,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2021-08-10",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "228790",
-            "name": "TIGER 화장품",
-            "return_pct": 17.22,
-            "trade_value_eok": 173.8,
+            "ticker": "479850",
+            "name": "HANARO K-뷰티",
+            "return_pct": 16.66,
+            "trade_value_eok": 5.26,
             "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2015-10-07",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "421320",
-            "name": "PLUS 우주항공",
-            "return_pct": 17.03,
-            "trade_value_eok": 18.49,
-            "aum_eok": 0.0,
-            "issuer": "한화자산운용",
-            "list_date": "2022-03-29",
+            "issuer": "엔에이치아문디자산운용",
+            "list_date": "2024-04-16",
             "is_leveraged_inverse": false
           }
         ],
@@ -2357,8 +3180,8 @@
           {
             "ticker": "423920",
             "name": "TIGER 미국필라델피아반도체레버리지(합성)",
-            "return_pct": -32.56,
-            "trade_value_eok": 74.24,
+            "return_pct": -32.58,
+            "trade_value_eok": 76.58,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2022-04-19",
@@ -2367,8 +3190,8 @@
           {
             "ticker": "0198B0",
             "name": "1Q 삼성전자선물단일종목레버리지",
-            "return_pct": -30.24,
-            "trade_value_eok": 0.47,
+            "return_pct": -30.12,
+            "trade_value_eok": 0.48,
             "aum_eok": 0.0,
             "issuer": "하나자산운용",
             "list_date": "2026-05-27",
@@ -2377,37 +3200,37 @@
           {
             "ticker": "0193W0",
             "name": "KODEX 삼성전자단일종목레버리지",
-            "return_pct": -29.75,
-            "trade_value_eok": 610.97,
+            "return_pct": -29.99,
+            "trade_value_eok": 615.36,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2026-05-27",
             "is_leveraged_inverse": true
           },
           {
-            "ticker": "0195R0",
-            "name": "TIGER 삼성전자단일종목레버리지",
-            "return_pct": -29.67,
-            "trade_value_eok": 530.78,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2026-05-27",
-            "is_leveraged_inverse": true
-          },
-          {
             "ticker": "0194M0",
             "name": "ACE 삼성전자단일종목레버리지",
-            "return_pct": -29.37,
-            "trade_value_eok": 5.4,
+            "return_pct": -29.87,
+            "trade_value_eok": 5.41,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2026-05-27",
             "is_leveraged_inverse": true
           },
           {
+            "ticker": "0195R0",
+            "name": "TIGER 삼성전자단일종목레버리지",
+            "return_pct": -29.87,
+            "trade_value_eok": 535.89,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
             "ticker": "0192M0",
             "name": "RISE 삼성전자단일종목레버리지",
-            "return_pct": -28.89,
+            "return_pct": -28.83,
             "trade_value_eok": 0.63,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
@@ -2417,7 +3240,7 @@
           {
             "ticker": "0194N0",
             "name": "KIWOOM 삼성전자선물단일종목레버리지",
-            "return_pct": -28.72,
+            "return_pct": -28.78,
             "trade_value_eok": 0.22,
             "aum_eok": 0.0,
             "issuer": "키움투자자산운용",
@@ -2437,8 +3260,8 @@
           {
             "ticker": "0142D0",
             "name": "TIGER 미국AI데이터센터TOP4Plus",
-            "return_pct": -28.29,
-            "trade_value_eok": 16.72,
+            "return_pct": -28.16,
+            "trade_value_eok": 16.73,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2025-12-09",
@@ -2447,17 +3270,27 @@
           {
             "ticker": "494310",
             "name": "KODEX 반도체레버리지",
-            "return_pct": -27.33,
-            "trade_value_eok": 2848.11,
+            "return_pct": -27.81,
+            "trade_value_eok": 2875.58,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2024-10-22",
             "is_leveraged_inverse": true
           },
           {
+            "ticker": "243880",
+            "name": "TIGER 200IT레버리지",
+            "return_pct": -25.4,
+            "trade_value_eok": 192.24,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2016-05-13",
+            "is_leveraged_inverse": true
+          },
+          {
             "ticker": "0238F0",
             "name": "KODEX 미국AI메모리TOP2플러스",
-            "return_pct": -25.03,
+            "return_pct": -24.91,
             "trade_value_eok": 10.97,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
@@ -2465,72 +3298,72 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "243880",
-            "name": "TIGER 200IT레버리지",
-            "return_pct": -25.02,
-            "trade_value_eok": 190.88,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2016-05-13",
-            "is_leveraged_inverse": true
-          },
-          {
             "ticker": "0193T0",
             "name": "KODEX SK하이닉스단일종목레버리지",
-            "return_pct": -23.74,
-            "trade_value_eok": 1307.77,
+            "return_pct": -24.44,
+            "trade_value_eok": 1327.22,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2026-05-27",
             "is_leveraged_inverse": true
           },
           {
-            "ticker": "488080",
-            "name": "TIGER 반도체TOP10레버리지",
-            "return_pct": -23.64,
-            "trade_value_eok": 2705.7,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2024-07-23",
-            "is_leveraged_inverse": true
-          },
-          {
-            "ticker": "0195S0",
-            "name": "TIGER SK하이닉스단일종목레버리지",
-            "return_pct": -23.46,
-            "trade_value_eok": 932.55,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2026-05-27",
-            "is_leveraged_inverse": true
-          },
-          {
             "ticker": "0194T0",
             "name": "ACE SK하이닉스단일종목레버리지",
-            "return_pct": -23.45,
-            "trade_value_eok": 7.24,
+            "return_pct": -24.27,
+            "trade_value_eok": 7.25,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2026-05-27",
             "is_leveraged_inverse": true
           },
           {
+            "ticker": "0195S0",
+            "name": "TIGER SK하이닉스단일종목레버리지",
+            "return_pct": -24.01,
+            "trade_value_eok": 946.58,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "488080",
+            "name": "TIGER 반도체TOP10레버리지",
+            "return_pct": -23.96,
+            "trade_value_eok": 2736.53,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2024-07-23",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "0194R0",
+            "name": "KIWOOM SK하이닉스선물단일종목레버리지",
+            "return_pct": -23.8,
+            "trade_value_eok": 1.5,
+            "aum_eok": 0.0,
+            "issuer": "키움투자자산운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
             "ticker": "0197W0",
             "name": "SOL SK하이닉스단일종목레버리지",
-            "return_pct": -23.41,
-            "trade_value_eok": 9.63,
+            "return_pct": -23.69,
+            "trade_value_eok": 9.64,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
             "list_date": "2026-05-27",
             "is_leveraged_inverse": true
           },
           {
-            "ticker": "0194R0",
-            "name": "KIWOOM SK하이닉스선물단일종목레버리지",
-            "return_pct": -23.14,
-            "trade_value_eok": 1.46,
+            "ticker": "0198D0",
+            "name": "1Q SK하이닉스선물단일종목레버리지",
+            "return_pct": -23.53,
+            "trade_value_eok": 2.38,
             "aum_eok": 0.0,
-            "issuer": "키움투자자산운용",
+            "issuer": "하나자산운용",
             "list_date": "2026-05-27",
             "is_leveraged_inverse": true
           },
@@ -2543,16 +3376,6 @@
             "issuer": "케이비자산운용",
             "list_date": "2025-11-25",
             "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "0192L0",
-            "name": "RISE SK하이닉스단일종목레버리지",
-            "return_pct": -22.82,
-            "trade_value_eok": 2.8,
-            "aum_eok": 0.0,
-            "issuer": "케이비자산운용",
-            "list_date": "2026-05-27",
-            "is_leveraged_inverse": true
           }
         ]
       },
@@ -2561,8 +3384,8 @@
           {
             "ticker": "395290",
             "name": "HANARO Fn K-POP&미디어",
-            "return_pct": 26.88,
-            "trade_value_eok": 16.48,
+            "return_pct": 26.67,
+            "trade_value_eok": 16.94,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2021-07-30",
@@ -2571,8 +3394,8 @@
           {
             "ticker": "475050",
             "name": "ACE KPOP포커스",
-            "return_pct": 26.29,
-            "trade_value_eok": 79.91,
+            "return_pct": 25.84,
+            "trade_value_eok": 84.47,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2024-01-30",
@@ -2581,8 +3404,8 @@
           {
             "ticker": "228810",
             "name": "TIGER 미디어컨텐츠",
-            "return_pct": 22.99,
-            "trade_value_eok": 18.96,
+            "return_pct": 22.82,
+            "trade_value_eok": 22.52,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2015-10-07",
@@ -2591,7 +3414,7 @@
           {
             "ticker": "266390",
             "name": "KODEX 경기소비재",
-            "return_pct": 22.95,
+            "return_pct": 22.63,
             "trade_value_eok": 4.29,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
@@ -2601,8 +3424,8 @@
           {
             "ticker": "0148J0",
             "name": "TIGER 코리아휴머노이드로봇산업",
-            "return_pct": 21.89,
-            "trade_value_eok": 977.8,
+            "return_pct": 21.31,
+            "trade_value_eok": 993.83,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2026-01-06",
@@ -2611,131 +3434,91 @@
           {
             "ticker": "0155N0",
             "name": "HANARO K휴머노이드테마TOP10",
-            "return_pct": 21.52,
-            "trade_value_eok": 12.76,
+            "return_pct": 21.2,
+            "trade_value_eok": 12.77,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2026-02-26",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "0008T0",
-            "name": "SOL 화장품TOP3플러스",
-            "return_pct": 19.91,
-            "trade_value_eok": 152.6,
-            "aum_eok": 0.0,
-            "issuer": "신한자산운용",
-            "list_date": "2025-01-21",
-            "is_leveraged_inverse": false
-          },
-          {
             "ticker": "0184V0",
             "name": "UNICORN K바이오액티브",
-            "return_pct": 19.91,
-            "trade_value_eok": 1.61,
+            "return_pct": 19.69,
+            "trade_value_eok": 1.7,
             "aum_eok": 0.0,
             "issuer": "현대자산운용",
             "list_date": "2026-05-12",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "414780",
-            "name": "TIGER 차이나과창판STAR50(합성)",
-            "return_pct": 19.37,
-            "trade_value_eok": 24.8,
+            "ticker": "0008T0",
+            "name": "SOL 화장품TOP3플러스",
+            "return_pct": 19.32,
+            "trade_value_eok": 157.08,
             "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2022-01-13",
+            "issuer": "신한자산운용",
+            "list_date": "2025-01-21",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "416090",
-            "name": "ACE 중국과창판STAR50",
-            "return_pct": 18.85,
-            "trade_value_eok": 0.66,
+            "ticker": "414780",
+            "name": "TIGER 차이나과창판STAR50(합성)",
+            "return_pct": 19.27,
+            "trade_value_eok": 24.96,
             "aum_eok": 0.0,
-            "issuer": "한국투자신탁운용",
+            "issuer": "미래에셋자산운용",
             "list_date": "2022-01-13",
             "is_leveraged_inverse": false
           },
           {
             "ticker": "0177X0",
             "name": "ACE K휴머노이드로봇산업TOP2+",
-            "return_pct": 18.64,
-            "trade_value_eok": 34.79,
+            "return_pct": 18.32,
+            "trade_value_eok": 35.67,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2026-04-07",
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "416090",
+            "name": "ACE 중국과창판STAR50",
+            "return_pct": 18.23,
+            "trade_value_eok": 0.67,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2022-01-13",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "415340",
             "name": "KODEX 차이나과창판STAR50(합성)",
-            "return_pct": 18.52,
-            "trade_value_eok": 4.76,
+            "return_pct": 18.16,
+            "trade_value_eok": 4.79,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2022-01-13",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "415760",
-            "name": "SOL 차이나육성산업액티브(합성)",
-            "return_pct": 18.39,
-            "trade_value_eok": 7.91,
-            "aum_eok": 0.0,
-            "issuer": "신한자산운용",
-            "list_date": "2022-01-13",
-            "is_leveraged_inverse": false
-          },
-          {
             "ticker": "0207G0",
             "name": "SOL 우주항공밸류체인",
-            "return_pct": 18.01,
-            "trade_value_eok": 18.95,
+            "return_pct": 17.93,
+            "trade_value_eok": 18.98,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
             "list_date": "2026-06-16",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "0229F0",
-            "name": "마이티 신약포커스바이오액티브",
-            "return_pct": 17.52,
-            "trade_value_eok": 0.02,
+            "ticker": "415760",
+            "name": "SOL 차이나육성산업액티브(합성)",
+            "return_pct": 17.62,
+            "trade_value_eok": 7.91,
             "aum_eok": 0.0,
-            "issuer": "디비자산운용",
-            "list_date": "2026-09-01",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "396520",
-            "name": "TIGER 차이나반도체FACTSET",
-            "return_pct": 17.47,
-            "trade_value_eok": 34.2,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2021-08-10",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "228790",
-            "name": "TIGER 화장품",
-            "return_pct": 17.22,
-            "trade_value_eok": 173.8,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2015-10-07",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "421320",
-            "name": "PLUS 우주항공",
-            "return_pct": 17.03,
-            "trade_value_eok": 18.49,
-            "aum_eok": 0.0,
-            "issuer": "한화자산운용",
-            "list_date": "2022-03-29",
+            "issuer": "신한자산운용",
+            "list_date": "2022-01-13",
             "is_leveraged_inverse": false
           },
           {
@@ -2749,13 +3532,53 @@
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "421320",
+            "name": "PLUS 우주항공",
+            "return_pct": 16.87,
+            "trade_value_eok": 18.52,
+            "aum_eok": 0.0,
+            "issuer": "한화자산운용",
+            "list_date": "2022-03-29",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "396520",
+            "name": "TIGER 차이나반도체FACTSET",
+            "return_pct": 16.77,
+            "trade_value_eok": 34.84,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2021-08-10",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "479850",
             "name": "HANARO K-뷰티",
-            "return_pct": 16.79,
-            "trade_value_eok": 5.23,
+            "return_pct": 16.66,
+            "trade_value_eok": 5.26,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2024-04-16",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "228790",
+            "name": "TIGER 화장품",
+            "return_pct": 16.64,
+            "trade_value_eok": 180.28,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2015-10-07",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0229F0",
+            "name": "마이티 신약포커스바이오액티브",
+            "return_pct": 16.51,
+            "trade_value_eok": 0.07,
+            "aum_eok": 0.0,
+            "issuer": "디비자산운용",
+            "list_date": "2026-09-01",
             "is_leveraged_inverse": false
           }
         ],
@@ -2763,8 +3586,8 @@
           {
             "ticker": "0142D0",
             "name": "TIGER 미국AI데이터센터TOP4Plus",
-            "return_pct": -28.29,
-            "trade_value_eok": 16.72,
+            "return_pct": -28.16,
+            "trade_value_eok": 16.73,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2025-12-09",
@@ -2773,7 +3596,7 @@
           {
             "ticker": "0238F0",
             "name": "KODEX 미국AI메모리TOP2플러스",
-            "return_pct": -25.03,
+            "return_pct": -24.91,
             "trade_value_eok": 10.97,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
@@ -2793,8 +3616,8 @@
           {
             "ticker": "0233N0",
             "name": "RISE 글로벌AI낸드메모리반도체",
-            "return_pct": -21.69,
-            "trade_value_eok": 1.82,
+            "return_pct": -21.74,
+            "trade_value_eok": 1.84,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2026-09-01",
@@ -2813,8 +3636,8 @@
           {
             "ticker": "0255E0",
             "name": "TIGER 글로벌MLCC&기판",
-            "return_pct": -20.83,
-            "trade_value_eok": 27.54,
+            "return_pct": -20.94,
+            "trade_value_eok": 27.93,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2026-10-20",
@@ -2823,8 +3646,8 @@
           {
             "ticker": "483320",
             "name": "ACE 엔비디아밸류체인액티브",
-            "return_pct": -19.78,
-            "trade_value_eok": 26.42,
+            "return_pct": -19.83,
+            "trade_value_eok": 26.5,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2024-06-11",
@@ -2841,10 +3664,20 @@
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "0190M0",
+            "name": "KIWOOM 미국AI테크하이베타",
+            "return_pct": -18.81,
+            "trade_value_eok": 17.35,
+            "aum_eok": 0.0,
+            "issuer": "키움투자자산운용",
+            "list_date": "2026-05-12",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "480040",
             "name": "ACE 미국반도체데일리타겟커버드콜(합성)",
-            "return_pct": -18.71,
-            "trade_value_eok": 16.49,
+            "return_pct": -18.75,
+            "trade_value_eok": 16.64,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2024-04-23",
@@ -2854,40 +3687,30 @@
             "ticker": "0225V0",
             "name": "KODEX 미국CPU반도체TOP10",
             "return_pct": -18.62,
-            "trade_value_eok": 8.05,
+            "trade_value_eok": 8.06,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2026-08-04",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "0190M0",
-            "name": "KIWOOM 미국AI테크하이베타",
-            "return_pct": -18.58,
-            "trade_value_eok": 17.18,
+            "ticker": "0015B0",
+            "name": "KoAct 미국나스닥성장기업액티브",
+            "return_pct": -18.53,
+            "trade_value_eok": 109.92,
             "aum_eok": 0.0,
-            "issuer": "키움투자자산운용",
-            "list_date": "2026-05-12",
+            "issuer": "삼성액티브자산운용",
+            "list_date": "2025-02-25",
             "is_leveraged_inverse": false
           },
           {
             "ticker": "491830",
             "name": "TIGER 미국AI반도체팹리스",
-            "return_pct": -18.58,
-            "trade_value_eok": 12.46,
+            "return_pct": -18.53,
+            "trade_value_eok": 12.47,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2024-09-24",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "0015B0",
-            "name": "KoAct 미국나스닥성장기업액티브",
-            "return_pct": -18.53,
-            "trade_value_eok": 103.8,
-            "aum_eok": 0.0,
-            "issuer": "삼성액티브자산운용",
-            "list_date": "2025-02-25",
             "is_leveraged_inverse": false
           },
           {
@@ -2903,8 +3726,8 @@
           {
             "ticker": "0173Y0",
             "name": "KODEX 미국AI광통신네트워크",
-            "return_pct": -17.79,
-            "trade_value_eok": 139.69,
+            "return_pct": -17.73,
+            "trade_value_eok": 140.39,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2026-03-31",
@@ -2913,8 +3736,8 @@
           {
             "ticker": "487950",
             "name": "KODEX 대만테크고배당다우존스",
-            "return_pct": -17.57,
-            "trade_value_eok": 2.66,
+            "return_pct": -17.49,
+            "trade_value_eok": 2.67,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2024-07-23",
@@ -2923,8 +3746,8 @@
           {
             "ticker": "446770",
             "name": "ACE 글로벌반도체TOP4 Plus",
-            "return_pct": -17.36,
-            "trade_value_eok": 34.59,
+            "return_pct": -17.38,
+            "trade_value_eok": 34.75,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2022-11-15",
@@ -2933,31 +3756,31 @@
           {
             "ticker": "442580",
             "name": "PLUS 글로벌HBM반도체",
-            "return_pct": -17.29,
-            "trade_value_eok": 259.48,
+            "return_pct": -17.37,
+            "trade_value_eok": 270.8,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
             "list_date": "2022-09-22",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "0155M0",
-            "name": "ACE 미국SMR원자력TOP10",
-            "return_pct": -17.04,
-            "trade_value_eok": 1.03,
-            "aum_eok": 0.0,
-            "issuer": "한국투자신탁운용",
-            "list_date": "2026-02-03",
-            "is_leveraged_inverse": false
-          },
-          {
             "ticker": "446690",
             "name": "KODEX 아시아AI반도체exChina액티브",
-            "return_pct": -17.01,
-            "trade_value_eok": 2.78,
+            "return_pct": -17.15,
+            "trade_value_eok": 3.11,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2023-02-01",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0246X0",
+            "name": "SOL 글로벌DRAM반도체플러스",
+            "return_pct": -17.13,
+            "trade_value_eok": 15.76,
+            "aum_eok": 0.0,
+            "issuer": "신한자산운용",
+            "list_date": "2026-10-07",
             "is_leveraged_inverse": false
           }
         ]
@@ -2985,7 +3808,7 @@
             "ticker": "252670",
             "name": "KODEX 200선물인버스2X",
             "return_pct": 36.84,
-            "trade_value_eok": 8365.53,
+            "trade_value_eok": 8392.64,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2016-09-22",
@@ -2994,7 +3817,7 @@
           {
             "ticker": "253230",
             "name": "KIWOOM 200선물인버스2X",
-            "return_pct": 35.06,
+            "return_pct": 36.36,
             "trade_value_eok": 3.31,
             "aum_eok": 0.0,
             "issuer": "키움투자자산운용",
@@ -3004,8 +3827,8 @@
           {
             "ticker": "252710",
             "name": "TIGER 200선물인버스2X",
-            "return_pct": 34.94,
-            "trade_value_eok": 241.75,
+            "return_pct": 36.14,
+            "trade_value_eok": 244.03,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2016-09-22",
@@ -3014,8 +3837,8 @@
           {
             "ticker": "253160",
             "name": "PLUS 200선물인버스2X",
-            "return_pct": 34.62,
-            "trade_value_eok": 1.71,
+            "return_pct": 35.26,
+            "trade_value_eok": 1.73,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
             "list_date": "2016-09-22",
@@ -3034,8 +3857,8 @@
           {
             "ticker": "0193L0",
             "name": "PLUS 삼성전자선물단일종목인버스2X",
-            "return_pct": 28.38,
-            "trade_value_eok": 51.55,
+            "return_pct": 28.49,
+            "trade_value_eok": 51.7,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
             "list_date": "2026-05-27",
@@ -3044,8 +3867,8 @@
           {
             "ticker": "451670",
             "name": "RISE 국채30년레버리지(합성)",
-            "return_pct": 25.91,
-            "trade_value_eok": 0.5,
+            "return_pct": 25.87,
+            "trade_value_eok": 0.65,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2023-02-14",
@@ -3054,22 +3877,12 @@
           {
             "ticker": "280940",
             "name": "KODEX 골드선물인버스(H)",
-            "return_pct": 23.28,
+            "return_pct": 23.96,
             "trade_value_eok": 0.21,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2017-11-09",
             "is_leveraged_inverse": true
-          },
-          {
-            "ticker": "395290",
-            "name": "HANARO Fn K-POP&미디어",
-            "return_pct": 22.53,
-            "trade_value_eok": 16.48,
-            "aum_eok": 0.0,
-            "issuer": "엔에이치아문디자산운용",
-            "list_date": "2021-07-30",
-            "is_leveraged_inverse": false
           },
           {
             "ticker": "306520",
@@ -3082,19 +3895,19 @@
             "is_leveraged_inverse": true
           },
           {
-            "ticker": "475050",
-            "name": "ACE KPOP포커스",
-            "return_pct": 21.94,
-            "trade_value_eok": 79.91,
+            "ticker": "395290",
+            "name": "HANARO Fn K-POP&미디어",
+            "return_pct": 22.32,
+            "trade_value_eok": 16.94,
             "aum_eok": 0.0,
-            "issuer": "한국투자신탁운용",
-            "list_date": "2024-01-30",
+            "issuer": "엔에이치아문디자산운용",
+            "list_date": "2021-07-30",
             "is_leveraged_inverse": false
           },
           {
             "ticker": "252410",
             "name": "RISE 200선물인버스",
-            "return_pct": 21.33,
+            "return_pct": 21.56,
             "trade_value_eok": 0.37,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
@@ -3102,13 +3915,43 @@
             "is_leveraged_inverse": true
           },
           {
+            "ticker": "475050",
+            "name": "ACE KPOP포커스",
+            "return_pct": 21.5,
+            "trade_value_eok": 84.47,
+            "aum_eok": 0.0,
+            "issuer": "한국투자신탁운용",
+            "list_date": "2024-01-30",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "145670",
             "name": "ACE 인버스",
-            "return_pct": 21.19,
-            "trade_value_eok": 4.17,
+            "return_pct": 21.49,
+            "trade_value_eok": 4.25,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2011-09-08",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "114800",
+            "name": "KODEX 인버스",
+            "return_pct": 21.06,
+            "trade_value_eok": 14655.34,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2009-09-16",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "123310",
+            "name": "TIGER 인버스",
+            "return_pct": 21.06,
+            "trade_value_eok": 128.24,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2010-03-29",
             "is_leveraged_inverse": true
           },
           {
@@ -3122,30 +3965,10 @@
             "is_leveraged_inverse": true
           },
           {
-            "ticker": "123310",
-            "name": "TIGER 인버스",
-            "return_pct": 20.88,
-            "trade_value_eok": 127.75,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2010-03-29",
-            "is_leveraged_inverse": true
-          },
-          {
-            "ticker": "114800",
-            "name": "KODEX 인버스",
-            "return_pct": 20.86,
-            "trade_value_eok": 14472.64,
-            "aum_eok": 0.0,
-            "issuer": "삼성자산운용",
-            "list_date": "2009-09-16",
-            "is_leveraged_inverse": true
-          },
-          {
             "ticker": "451530",
             "name": "TIGER 국고채30년스트립액티브",
-            "return_pct": 17.87,
-            "trade_value_eok": 42.04,
+            "return_pct": 17.81,
+            "trade_value_eok": 43.77,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2023-02-01",
@@ -3164,8 +3987,8 @@
           {
             "ticker": "228810",
             "name": "TIGER 미디어컨텐츠",
-            "return_pct": 16.16,
-            "trade_value_eok": 18.96,
+            "return_pct": 16.01,
+            "trade_value_eok": 22.52,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2015-10-07",
@@ -3177,7 +4000,7 @@
             "ticker": "0080Y0",
             "name": "SOL 조선TOP3플러스레버리지",
             "return_pct": -60.42,
-            "trade_value_eok": 42.28,
+            "trade_value_eok": 43.0,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
             "list_date": "2025-07-15",
@@ -3186,8 +4009,8 @@
           {
             "ticker": "0104G0",
             "name": "PLUS K방산레버리지",
-            "return_pct": -59.22,
-            "trade_value_eok": 1.2,
+            "return_pct": -59.48,
+            "trade_value_eok": 1.21,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
             "list_date": "2025-09-30",
@@ -3196,8 +4019,8 @@
           {
             "ticker": "0100K0",
             "name": "KODEX 방산TOP10레버리지",
-            "return_pct": -54.84,
-            "trade_value_eok": 17.97,
+            "return_pct": -55.09,
+            "trade_value_eok": 18.09,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2025-09-16",
@@ -3206,8 +4029,8 @@
           {
             "ticker": "0193T0",
             "name": "KODEX SK하이닉스단일종목레버리지",
-            "return_pct": -51.6,
-            "trade_value_eok": 1307.77,
+            "return_pct": -52.05,
+            "trade_value_eok": 1327.22,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2026-05-27",
@@ -3216,38 +4039,38 @@
           {
             "ticker": "0195S0",
             "name": "TIGER SK하이닉스단일종목레버리지",
-            "return_pct": -51.49,
-            "trade_value_eok": 932.55,
+            "return_pct": -51.84,
+            "trade_value_eok": 946.58,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2026-05-27",
             "is_leveraged_inverse": true
           },
           {
-            "ticker": "0197W0",
-            "name": "SOL SK하이닉스단일종목레버리지",
-            "return_pct": -51.39,
-            "trade_value_eok": 9.63,
-            "aum_eok": 0.0,
-            "issuer": "신한자산운용",
-            "list_date": "2026-05-27",
-            "is_leveraged_inverse": true
-          },
-          {
             "ticker": "0194R0",
             "name": "KIWOOM SK하이닉스선물단일종목레버리지",
-            "return_pct": -51.22,
-            "trade_value_eok": 1.46,
+            "return_pct": -51.64,
+            "trade_value_eok": 1.5,
             "aum_eok": 0.0,
             "issuer": "키움투자자산운용",
             "list_date": "2026-05-27",
             "is_leveraged_inverse": true
           },
           {
+            "ticker": "0197W0",
+            "name": "SOL SK하이닉스단일종목레버리지",
+            "return_pct": -51.57,
+            "trade_value_eok": 9.64,
+            "aum_eok": 0.0,
+            "issuer": "신한자산운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
             "ticker": "494310",
             "name": "KODEX 반도체레버리지",
-            "return_pct": -51.18,
-            "trade_value_eok": 2848.11,
+            "return_pct": -51.51,
+            "trade_value_eok": 2875.58,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2024-10-22",
@@ -3256,31 +4079,31 @@
           {
             "ticker": "0198D0",
             "name": "1Q SK하이닉스선물단일종목레버리지",
-            "return_pct": -50.93,
-            "trade_value_eok": 2.35,
+            "return_pct": -51.49,
+            "trade_value_eok": 2.38,
             "aum_eok": 0.0,
             "issuer": "하나자산운용",
             "list_date": "2026-05-27",
             "is_leveraged_inverse": true
           },
           {
-            "ticker": "243880",
-            "name": "TIGER 200IT레버리지",
-            "return_pct": -50.84,
-            "trade_value_eok": 190.88,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2016-05-13",
-            "is_leveraged_inverse": true
-          },
-          {
             "ticker": "0194T0",
             "name": "ACE SK하이닉스단일종목레버리지",
-            "return_pct": -50.82,
-            "trade_value_eok": 7.24,
+            "return_pct": -51.34,
+            "trade_value_eok": 7.25,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "243880",
+            "name": "TIGER 200IT레버리지",
+            "return_pct": -51.09,
+            "trade_value_eok": 192.24,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2016-05-13",
             "is_leveraged_inverse": true
           },
           {
@@ -3294,10 +4117,20 @@
             "is_leveraged_inverse": true
           },
           {
+            "ticker": "0195R0",
+            "name": "TIGER 삼성전자단일종목레버리지",
+            "return_pct": -49.49,
+            "trade_value_eok": 535.89,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2026-05-27",
+            "is_leveraged_inverse": true
+          },
+          {
             "ticker": "0198B0",
             "name": "1Q 삼성전자선물단일종목레버리지",
-            "return_pct": -49.58,
-            "trade_value_eok": 0.47,
+            "return_pct": -49.49,
+            "trade_value_eok": 0.48,
             "aum_eok": 0.0,
             "issuer": "하나자산운용",
             "list_date": "2026-05-27",
@@ -3306,7 +4139,7 @@
           {
             "ticker": "0194N0",
             "name": "KIWOOM 삼성전자선물단일종목레버리지",
-            "return_pct": -49.38,
+            "return_pct": -49.43,
             "trade_value_eok": 0.22,
             "aum_eok": 0.0,
             "issuer": "키움투자자산운용",
@@ -3314,20 +4147,10 @@
             "is_leveraged_inverse": true
           },
           {
-            "ticker": "0195R0",
-            "name": "TIGER 삼성전자단일종목레버리지",
-            "return_pct": -49.35,
-            "trade_value_eok": 530.78,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2026-05-27",
-            "is_leveraged_inverse": true
-          },
-          {
             "ticker": "0193W0",
             "name": "KODEX 삼성전자단일종목레버리지",
-            "return_pct": -49.09,
-            "trade_value_eok": 610.97,
+            "return_pct": -49.26,
+            "trade_value_eok": 615.36,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2026-05-27",
@@ -3336,7 +4159,7 @@
           {
             "ticker": "0192M0",
             "name": "RISE 삼성전자단일종목레버리지",
-            "return_pct": -48.86,
+            "return_pct": -48.81,
             "trade_value_eok": 0.63,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
@@ -3346,8 +4169,8 @@
           {
             "ticker": "0194M0",
             "name": "ACE 삼성전자단일종목레버리지",
-            "return_pct": -48.31,
-            "trade_value_eok": 5.4,
+            "return_pct": -48.68,
+            "trade_value_eok": 5.41,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2026-05-27",
@@ -3366,8 +4189,8 @@
           {
             "ticker": "488080",
             "name": "TIGER 반도체TOP10레버리지",
-            "return_pct": -47.28,
-            "trade_value_eok": 2705.7,
+            "return_pct": -47.5,
+            "trade_value_eok": 2736.53,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2024-07-23",
@@ -3380,8 +4203,8 @@
           {
             "ticker": "395290",
             "name": "HANARO Fn K-POP&미디어",
-            "return_pct": 22.53,
-            "trade_value_eok": 16.48,
+            "return_pct": 22.32,
+            "trade_value_eok": 16.94,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2021-07-30",
@@ -3390,8 +4213,8 @@
           {
             "ticker": "475050",
             "name": "ACE KPOP포커스",
-            "return_pct": 21.94,
-            "trade_value_eok": 79.91,
+            "return_pct": 21.5,
+            "trade_value_eok": 84.47,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2024-01-30",
@@ -3400,8 +4223,8 @@
           {
             "ticker": "451530",
             "name": "TIGER 국고채30년스트립액티브",
-            "return_pct": 17.87,
-            "trade_value_eok": 42.04,
+            "return_pct": 17.81,
+            "trade_value_eok": 43.77,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2023-02-01",
@@ -3410,8 +4233,8 @@
           {
             "ticker": "228810",
             "name": "TIGER 미디어컨텐츠",
-            "return_pct": 16.16,
-            "trade_value_eok": 18.96,
+            "return_pct": 16.01,
+            "trade_value_eok": 22.52,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2015-10-07",
@@ -3420,27 +4243,17 @@
           {
             "ticker": "0207G0",
             "name": "SOL 우주항공밸류체인",
-            "return_pct": 14.71,
-            "trade_value_eok": 18.95,
+            "return_pct": 14.63,
+            "trade_value_eok": 18.98,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
             "list_date": "2026-06-16",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "385560",
-            "name": "RISE KIS국고채30년Enhanced",
-            "return_pct": 12.49,
-            "trade_value_eok": 48.01,
-            "aum_eok": 0.0,
-            "issuer": "케이비자산운용",
-            "list_date": "2021-05-26",
-            "is_leveraged_inverse": false
-          },
-          {
             "ticker": "451600",
             "name": "PLUS 국고채30년액티브",
-            "return_pct": 12.05,
+            "return_pct": 12.44,
             "trade_value_eok": 0.58,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
@@ -3448,10 +4261,20 @@
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "385560",
+            "name": "RISE KIS국고채30년Enhanced",
+            "return_pct": 12.38,
+            "trade_value_eok": 50.2,
+            "aum_eok": 0.0,
+            "issuer": "케이비자산운용",
+            "list_date": "2021-05-26",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "439870",
             "name": "KODEX 국고채30년액티브",
-            "return_pct": 12.04,
-            "trade_value_eok": 17.93,
+            "return_pct": 12.0,
+            "trade_value_eok": 18.01,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2022-08-23",
@@ -3460,8 +4283,8 @@
           {
             "ticker": "360150",
             "name": "KODEX 코스닥150롱코스피200숏선물",
-            "return_pct": 11.95,
-            "trade_value_eok": 5.64,
+            "return_pct": 11.79,
+            "trade_value_eok": 5.75,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2020-08-21",
@@ -3490,7 +4313,7 @@
           {
             "ticker": "471460",
             "name": "KIWOOM 국고채30년액티브",
-            "return_pct": 10.79,
+            "return_pct": 10.95,
             "trade_value_eok": 0.8,
             "aum_eok": 0.0,
             "issuer": "키움투자자산운용",
@@ -3500,8 +4323,8 @@
           {
             "ticker": "418670",
             "name": "TIGER 글로벌AI사이버보안",
-            "return_pct": 9.45,
-            "trade_value_eok": 48.67,
+            "return_pct": 9.39,
+            "trade_value_eok": 49.47,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2022-02-22",
@@ -3520,8 +4343,8 @@
           {
             "ticker": "261220",
             "name": "KODEX WTI원유선물(H)",
-            "return_pct": 6.96,
-            "trade_value_eok": 14.24,
+            "return_pct": 7.1,
+            "trade_value_eok": 14.61,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2016-12-27",
@@ -3538,9 +4361,19 @@
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "363570",
+            "name": "KODEX 장기종합채권(AA-이상)액티브",
+            "return_pct": 6.46,
+            "trade_value_eok": 1.3,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2020-09-25",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "130680",
             "name": "TIGER 원유선물Enhanced(H)",
-            "return_pct": 6.71,
+            "return_pct": 6.29,
             "trade_value_eok": 3.55,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
@@ -3548,33 +4381,23 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "363570",
-            "name": "KODEX 장기종합채권(AA-이상)액티브",
-            "return_pct": 6.47,
-            "trade_value_eok": 1.0,
-            "aum_eok": 0.0,
-            "issuer": "삼성자산운용",
-            "list_date": "2020-09-25",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "0148J0",
-            "name": "TIGER 코리아휴머노이드로봇산업",
-            "return_pct": 5.64,
-            "trade_value_eok": 977.8,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2026-01-06",
-            "is_leveraged_inverse": false
-          },
-          {
             "ticker": "426150",
             "name": "WON 대한민국국고채액티브",
-            "return_pct": 5.4,
+            "return_pct": 5.49,
             "trade_value_eok": 0.23,
             "aum_eok": 0.0,
             "issuer": "우리자산운용",
             "list_date": "2022-05-11",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "447770",
+            "name": "TIGER 테슬라채권혼합Fn",
+            "return_pct": 5.16,
+            "trade_value_eok": 10.46,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2022-11-29",
             "is_leveraged_inverse": false
           }
         ],
@@ -3582,11 +4405,21 @@
           {
             "ticker": "0142D0",
             "name": "TIGER 미국AI데이터센터TOP4Plus",
-            "return_pct": -43.71,
-            "trade_value_eok": 16.72,
+            "return_pct": -43.61,
+            "trade_value_eok": 16.73,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2025-12-09",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "415920",
+            "name": "PLUS 글로벌희토류&전략자원생산기업",
+            "return_pct": -40.04,
+            "trade_value_eok": 1.97,
+            "aum_eok": 0.0,
+            "issuer": "한화자산운용",
+            "list_date": "2022-01-18",
             "is_leveraged_inverse": false
           },
           {
@@ -3597,16 +4430,6 @@
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2026-02-03",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "415920",
-            "name": "PLUS 글로벌희토류&전략자원생산기업",
-            "return_pct": -39.77,
-            "trade_value_eok": 1.88,
-            "aum_eok": 0.0,
-            "issuer": "한화자산운용",
-            "list_date": "2022-01-18",
             "is_leveraged_inverse": false
           },
           {
@@ -3623,7 +4446,7 @@
             "ticker": "0132H0",
             "name": "KODEX 미국원자력SMR",
             "return_pct": -38.86,
-            "trade_value_eok": 0.9,
+            "trade_value_eok": 0.91,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2025-11-25",
@@ -3632,7 +4455,7 @@
           {
             "ticker": "0172V0",
             "name": "1Q 은액티브",
-            "return_pct": -37.7,
+            "return_pct": -37.35,
             "trade_value_eok": 6.73,
             "aum_eok": 0.0,
             "issuer": "하나자산운용",
@@ -3643,7 +4466,7 @@
             "ticker": "0189B0",
             "name": "TIGER 은액티브",
             "return_pct": -37.18,
-            "trade_value_eok": 4.06,
+            "trade_value_eok": 4.12,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2026-04-28",
@@ -3652,8 +4475,8 @@
           {
             "ticker": "144600",
             "name": "KODEX 은선물(H)",
-            "return_pct": -36.48,
-            "trade_value_eok": 37.86,
+            "return_pct": -36.2,
+            "trade_value_eok": 40.12,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2011-07-18",
@@ -3662,8 +4485,8 @@
           {
             "ticker": "0098F0",
             "name": "KODEX 원자력SMR",
-            "return_pct": -35.79,
-            "trade_value_eok": 70.28,
+            "return_pct": -35.91,
+            "trade_value_eok": 70.41,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2025-09-16",
@@ -3673,7 +4496,7 @@
             "ticker": "0115D0",
             "name": "KODEX 조선TOP10",
             "return_pct": -35.58,
-            "trade_value_eok": 43.68,
+            "trade_value_eok": 43.8,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2025-10-28",
@@ -3682,17 +4505,27 @@
           {
             "ticker": "139230",
             "name": "TIGER 200 중공업",
-            "return_pct": -35.44,
-            "trade_value_eok": 9.71,
+            "return_pct": -35.48,
+            "trade_value_eok": 9.79,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2011-04-06",
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "466920",
+            "name": "SOL 조선TOP3플러스",
+            "return_pct": -34.76,
+            "trade_value_eok": 141.37,
+            "aum_eok": 0.0,
+            "issuer": "신한자산운용",
+            "list_date": "2023-10-05",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "334690",
             "name": "RISE 팔라듐선물(H)",
-            "return_pct": -35.07,
+            "return_pct": -34.5,
             "trade_value_eok": 0.22,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
@@ -3700,20 +4533,10 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "466920",
-            "name": "SOL 조선TOP3플러스",
-            "return_pct": -34.71,
-            "trade_value_eok": 140.17,
-            "aum_eok": 0.0,
-            "issuer": "신한자산운용",
-            "list_date": "2023-10-05",
-            "is_leveraged_inverse": false
-          },
-          {
             "ticker": "433500",
             "name": "ACE 원자력TOP10",
-            "return_pct": -34.33,
-            "trade_value_eok": 6.83,
+            "return_pct": -34.46,
+            "trade_value_eok": 6.92,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2022-06-28",
@@ -3722,8 +4545,8 @@
           {
             "ticker": "494670",
             "name": "TIGER 조선TOP10",
-            "return_pct": -34.01,
-            "trade_value_eok": 52.82,
+            "return_pct": -34.06,
+            "trade_value_eok": 53.51,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2024-10-22",
@@ -3732,37 +4555,17 @@
           {
             "ticker": "0091P0",
             "name": "TIGER 코리아원자력",
-            "return_pct": -33.92,
-            "trade_value_eok": 68.13,
+            "return_pct": -34.04,
+            "trade_value_eok": 68.81,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2025-08-19",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "0123G0",
-            "name": "TIGER 미국AI전력SMR",
-            "return_pct": -33.84,
-            "trade_value_eok": 5.03,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2025-11-04",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "0233N0",
-            "name": "RISE 글로벌AI낸드메모리반도체",
-            "return_pct": -33.84,
-            "trade_value_eok": 1.82,
-            "aum_eok": 0.0,
-            "issuer": "케이비자산운용",
-            "list_date": "2026-09-01",
-            "is_leveraged_inverse": false
-          },
-          {
             "ticker": "0043Y0",
             "name": "TIME 차이나AI테크액티브",
-            "return_pct": -33.81,
+            "return_pct": -33.94,
             "trade_value_eok": 10.05,
             "aum_eok": 0.0,
             "issuer": "타임폴리오자산운용",
@@ -3770,13 +4573,33 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "0092B0",
-            "name": "SOL 한국원자력SMR",
-            "return_pct": -33.53,
-            "trade_value_eok": 7.97,
+            "ticker": "0233N0",
+            "name": "RISE 글로벌AI낸드메모리반도체",
+            "return_pct": -33.89,
+            "trade_value_eok": 1.84,
             "aum_eok": 0.0,
-            "issuer": "신한자산운용",
-            "list_date": "2025-08-19",
+            "issuer": "케이비자산운용",
+            "list_date": "2026-09-01",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "0123G0",
+            "name": "TIGER 미국AI전력SMR",
+            "return_pct": -33.84,
+            "trade_value_eok": 5.04,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2025-11-04",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "449450",
+            "name": "PLUS K방산",
+            "return_pct": -33.7,
+            "trade_value_eok": 79.82,
+            "aum_eok": 0.0,
+            "issuer": "한화자산운용",
+            "list_date": "2023-01-05",
             "is_leveraged_inverse": false
           }
         ]
@@ -3811,10 +4634,20 @@
             "is_leveraged_inverse": true
           },
           {
+            "ticker": "252410",
+            "name": "RISE 200선물인버스",
+            "return_pct": 36.88,
+            "trade_value_eok": 0.37,
+            "aum_eok": 0.0,
+            "issuer": "케이비자산운용",
+            "list_date": "2016-09-12",
+            "is_leveraged_inverse": true
+          },
+          {
             "ticker": "252670",
             "name": "KODEX 200선물인버스2X",
             "return_pct": 36.84,
-            "trade_value_eok": 8365.53,
+            "trade_value_eok": 8392.64,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2016-09-22",
@@ -3831,33 +4664,23 @@
             "is_leveraged_inverse": true
           },
           {
-            "ticker": "252410",
-            "name": "RISE 200선물인버스",
-            "return_pct": 36.63,
-            "trade_value_eok": 0.37,
+            "ticker": "252710",
+            "name": "TIGER 200선물인버스2X",
+            "return_pct": 36.14,
+            "trade_value_eok": 244.03,
             "aum_eok": 0.0,
-            "issuer": "케이비자산운용",
-            "list_date": "2016-09-12",
+            "issuer": "미래에셋자산운용",
+            "list_date": "2016-09-22",
             "is_leveraged_inverse": true
           },
           {
             "ticker": "145670",
             "name": "ACE 인버스",
-            "return_pct": 35.72,
-            "trade_value_eok": 4.17,
+            "return_pct": 36.07,
+            "trade_value_eok": 4.25,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2011-09-08",
-            "is_leveraged_inverse": true
-          },
-          {
-            "ticker": "252710",
-            "name": "TIGER 200선물인버스2X",
-            "return_pct": 34.94,
-            "trade_value_eok": 241.75,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2016-09-22",
             "is_leveraged_inverse": true
           },
           {
@@ -3873,18 +4696,28 @@
           {
             "ticker": "114800",
             "name": "KODEX 인버스",
-            "return_pct": 33.69,
-            "trade_value_eok": 14472.64,
+            "return_pct": 33.91,
+            "trade_value_eok": 14655.34,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2009-09-16",
             "is_leveraged_inverse": true
           },
           {
+            "ticker": "253230",
+            "name": "KIWOOM 200선물인버스2X",
+            "return_pct": 32.91,
+            "trade_value_eok": 3.31,
+            "aum_eok": 0.0,
+            "issuer": "키움투자자산운용",
+            "list_date": "2016-09-22",
+            "is_leveraged_inverse": true
+          },
+          {
             "ticker": "123310",
             "name": "TIGER 인버스",
-            "return_pct": 32.43,
-            "trade_value_eok": 127.75,
+            "return_pct": 32.63,
+            "trade_value_eok": 128.24,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2010-03-29",
@@ -3901,16 +4734,6 @@
             "is_leveraged_inverse": true
           },
           {
-            "ticker": "253230",
-            "name": "KIWOOM 200선물인버스2X",
-            "return_pct": 31.65,
-            "trade_value_eok": 3.31,
-            "aum_eok": 0.0,
-            "issuer": "키움투자자산운용",
-            "list_date": "2016-09-22",
-            "is_leveraged_inverse": true
-          },
-          {
             "ticker": "261120",
             "name": "TIGER 미국달러선물인버스2X",
             "return_pct": 27.87,
@@ -3924,7 +4747,7 @@
             "ticker": "261260",
             "name": "KODEX 미국달러선물인버스2X",
             "return_pct": 27.77,
-            "trade_value_eok": 4.2,
+            "trade_value_eok": 4.21,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2016-12-27",
@@ -3943,8 +4766,8 @@
           {
             "ticker": "253160",
             "name": "PLUS 200선물인버스2X",
-            "return_pct": 25.0,
-            "trade_value_eok": 1.71,
+            "return_pct": 25.6,
+            "trade_value_eok": 1.73,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
             "list_date": "2016-09-22",
@@ -3953,8 +4776,8 @@
           {
             "ticker": "465350",
             "name": "RISE 2차전지TOP10인버스(합성)",
-            "return_pct": 24.1,
-            "trade_value_eok": 12.05,
+            "return_pct": 24.56,
+            "trade_value_eok": 12.44,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2023-09-12",
@@ -3963,8 +4786,8 @@
           {
             "ticker": "250780",
             "name": "TIGER 코스닥150선물인버스",
-            "return_pct": 22.64,
-            "trade_value_eok": 10.42,
+            "return_pct": 23.11,
+            "trade_value_eok": 10.95,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2016-08-10",
@@ -3973,7 +4796,7 @@
           {
             "ticker": "291620",
             "name": "KIWOOM 코스닥150선물인버스",
-            "return_pct": 22.49,
+            "return_pct": 22.88,
             "trade_value_eok": 2.65,
             "aum_eok": 0.0,
             "issuer": "키움투자자산운용",
@@ -3983,8 +4806,8 @@
           {
             "ticker": "251340",
             "name": "KODEX 코스닥150선물인버스",
-            "return_pct": 22.35,
-            "trade_value_eok": 1937.7,
+            "return_pct": 22.82,
+            "trade_value_eok": 1971.91,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2016-08-10",
@@ -3995,8 +4818,8 @@
           {
             "ticker": "0198D0",
             "name": "1Q SK하이닉스선물단일종목레버리지",
-            "return_pct": -85.42,
-            "trade_value_eok": 2.35,
+            "return_pct": -85.58,
+            "trade_value_eok": 2.38,
             "aum_eok": 0.0,
             "issuer": "하나자산운용",
             "list_date": "2026-05-27",
@@ -4005,8 +4828,8 @@
           {
             "ticker": "0194R0",
             "name": "KIWOOM SK하이닉스선물단일종목레버리지",
-            "return_pct": -84.61,
-            "trade_value_eok": 1.46,
+            "return_pct": -84.74,
+            "trade_value_eok": 1.5,
             "aum_eok": 0.0,
             "issuer": "키움투자자산운용",
             "list_date": "2026-05-27",
@@ -4015,8 +4838,8 @@
           {
             "ticker": "0197W0",
             "name": "SOL SK하이닉스단일종목레버리지",
-            "return_pct": -84.48,
-            "trade_value_eok": 9.63,
+            "return_pct": -84.53,
+            "trade_value_eok": 9.64,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
             "list_date": "2026-05-27",
@@ -4025,8 +4848,8 @@
           {
             "ticker": "0195S0",
             "name": "TIGER SK하이닉스단일종목레버리지",
-            "return_pct": -84.32,
-            "trade_value_eok": 932.55,
+            "return_pct": -84.44,
+            "trade_value_eok": 946.58,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2026-05-27",
@@ -4035,8 +4858,8 @@
           {
             "ticker": "0193T0",
             "name": "KODEX SK하이닉스단일종목레버리지",
-            "return_pct": -84.24,
-            "trade_value_eok": 1307.77,
+            "return_pct": -84.39,
+            "trade_value_eok": 1327.22,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2026-05-27",
@@ -4045,8 +4868,8 @@
           {
             "ticker": "0194T0",
             "name": "ACE SK하이닉스단일종목레버리지",
-            "return_pct": -84.2,
-            "trade_value_eok": 7.24,
+            "return_pct": -84.37,
+            "trade_value_eok": 7.25,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2026-05-27",
@@ -4065,8 +4888,8 @@
           {
             "ticker": "488080",
             "name": "TIGER 반도체TOP10레버리지",
-            "return_pct": -81.99,
-            "trade_value_eok": 2705.7,
+            "return_pct": -82.06,
+            "trade_value_eok": 2736.53,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2024-07-23",
@@ -4075,8 +4898,8 @@
           {
             "ticker": "243880",
             "name": "TIGER 200IT레버리지",
-            "return_pct": -81.79,
-            "trade_value_eok": 190.88,
+            "return_pct": -81.88,
+            "trade_value_eok": 192.24,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2016-05-13",
@@ -4086,7 +4909,7 @@
             "ticker": "0080Y0",
             "name": "SOL 조선TOP3플러스레버리지",
             "return_pct": -80.6,
-            "trade_value_eok": 42.28,
+            "trade_value_eok": 43.0,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
             "list_date": "2025-07-15",
@@ -4095,8 +4918,8 @@
           {
             "ticker": "0198B0",
             "name": "1Q 삼성전자선물단일종목레버리지",
-            "return_pct": -80.25,
-            "trade_value_eok": 0.47,
+            "return_pct": -80.22,
+            "trade_value_eok": 0.48,
             "aum_eok": 0.0,
             "issuer": "하나자산운용",
             "list_date": "2026-05-27",
@@ -4105,17 +4928,27 @@
           {
             "ticker": "0195R0",
             "name": "TIGER 삼성전자단일종목레버리지",
-            "return_pct": -79.86,
-            "trade_value_eok": 530.78,
+            "return_pct": -79.92,
+            "trade_value_eok": 535.89,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2026-05-27",
             "is_leveraged_inverse": true
           },
           {
+            "ticker": "0104G0",
+            "name": "PLUS K방산레버리지",
+            "return_pct": -79.85,
+            "trade_value_eok": 1.21,
+            "aum_eok": 0.0,
+            "issuer": "한화자산운용",
+            "list_date": "2025-09-30",
+            "is_leveraged_inverse": true
+          },
+          {
             "ticker": "0194N0",
             "name": "KIWOOM 삼성전자선물단일종목레버리지",
-            "return_pct": -79.78,
+            "return_pct": -79.8,
             "trade_value_eok": 0.22,
             "aum_eok": 0.0,
             "issuer": "키움투자자산운용",
@@ -4123,19 +4956,9 @@
             "is_leveraged_inverse": true
           },
           {
-            "ticker": "0104G0",
-            "name": "PLUS K방산레버리지",
-            "return_pct": -79.72,
-            "trade_value_eok": 1.2,
-            "aum_eok": 0.0,
-            "issuer": "한화자산운용",
-            "list_date": "2025-09-30",
-            "is_leveraged_inverse": true
-          },
-          {
             "ticker": "0192M0",
             "name": "RISE 삼성전자단일종목레버리지",
-            "return_pct": -79.58,
+            "return_pct": -79.56,
             "trade_value_eok": 0.63,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
@@ -4145,8 +4968,8 @@
           {
             "ticker": "0193W0",
             "name": "KODEX 삼성전자단일종목레버리지",
-            "return_pct": -79.49,
-            "trade_value_eok": 610.97,
+            "return_pct": -79.56,
+            "trade_value_eok": 615.36,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2026-05-27",
@@ -4155,8 +4978,8 @@
           {
             "ticker": "0194M0",
             "name": "ACE 삼성전자단일종목레버리지",
-            "return_pct": -79.38,
-            "trade_value_eok": 5.4,
+            "return_pct": -79.53,
+            "trade_value_eok": 5.41,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2026-05-27",
@@ -4175,8 +4998,8 @@
           {
             "ticker": "494310",
             "name": "KODEX 반도체레버리지",
-            "return_pct": -78.76,
-            "trade_value_eok": 2848.11,
+            "return_pct": -78.9,
+            "trade_value_eok": 2875.58,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2024-10-22",
@@ -4185,8 +5008,8 @@
           {
             "ticker": "0100K0",
             "name": "KODEX 방산TOP10레버리지",
-            "return_pct": -76.49,
-            "trade_value_eok": 17.97,
+            "return_pct": -76.61,
+            "trade_value_eok": 18.09,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2025-09-16",
@@ -4199,8 +5022,8 @@
           {
             "ticker": "418670",
             "name": "TIGER 글로벌AI사이버보안",
-            "return_pct": 18.7,
-            "trade_value_eok": 48.67,
+            "return_pct": 18.64,
+            "trade_value_eok": 49.47,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2022-02-22",
@@ -4209,8 +5032,8 @@
           {
             "ticker": "290080",
             "name": "RISE 200고배당커버드콜ATM",
-            "return_pct": 17.11,
-            "trade_value_eok": 0.57,
+            "return_pct": 17.45,
+            "trade_value_eok": 0.67,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2018-02-27",
@@ -4219,8 +5042,8 @@
           {
             "ticker": "228790",
             "name": "TIGER 화장품",
-            "return_pct": 14.73,
-            "trade_value_eok": 173.8,
+            "return_pct": 14.16,
+            "trade_value_eok": 180.28,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2015-10-07",
@@ -4230,20 +5053,10 @@
             "ticker": "276970",
             "name": "KODEX 미국S&P500배당귀족커버드콜(합성 H)",
             "return_pct": 13.62,
-            "trade_value_eok": 0.57,
+            "trade_value_eok": 0.58,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2017-08-10",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "0008T0",
-            "name": "SOL 화장품TOP3플러스",
-            "return_pct": 12.81,
-            "trade_value_eok": 152.6,
-            "aum_eok": 0.0,
-            "issuer": "신한자산운용",
-            "list_date": "2025-01-21",
             "is_leveraged_inverse": false
           },
           {
@@ -4257,9 +5070,19 @@
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "0008T0",
+            "name": "SOL 화장품TOP3플러스",
+            "return_pct": 12.26,
+            "trade_value_eok": 157.08,
+            "aum_eok": 0.0,
+            "issuer": "신한자산운용",
+            "list_date": "2025-01-21",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "0113G0",
             "name": "KoAct 미국바이오헬스케어액티브",
-            "return_pct": 10.82,
+            "return_pct": 10.92,
             "trade_value_eok": 0.67,
             "aum_eok": 0.0,
             "issuer": "삼성액티브자산운용",
@@ -4279,8 +5102,8 @@
           {
             "ticker": "203780",
             "name": "TIGER 미국나스닥바이오",
-            "return_pct": 8.67,
-            "trade_value_eok": 7.38,
+            "return_pct": 8.69,
+            "trade_value_eok": 7.49,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2014-08-27",
@@ -4290,7 +5113,7 @@
             "ticker": "452360",
             "name": "SOL 미국배당다우존스(H)",
             "return_pct": 8.42,
-            "trade_value_eok": 15.66,
+            "trade_value_eok": 15.77,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
             "list_date": "2023-03-21",
@@ -4299,7 +5122,7 @@
           {
             "ticker": "130680",
             "name": "TIGER 원유선물Enhanced(H)",
-            "return_pct": 7.77,
+            "return_pct": 7.34,
             "trade_value_eok": 3.55,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
@@ -4307,23 +5130,23 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "453640",
-            "name": "KODEX 미국S&P500헬스케어",
-            "return_pct": 6.59,
-            "trade_value_eok": 18.59,
-            "aum_eok": 0.0,
-            "issuer": "삼성자산운용",
-            "list_date": "2023-03-21",
-            "is_leveraged_inverse": false
-          },
-          {
             "ticker": "261220",
             "name": "KODEX WTI원유선물(H)",
-            "return_pct": 6.57,
-            "trade_value_eok": 14.24,
+            "return_pct": 6.71,
+            "trade_value_eok": 14.61,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2016-12-27",
+            "is_leveraged_inverse": false
+          },
+          {
+            "ticker": "453640",
+            "name": "KODEX 미국S&P500헬스케어",
+            "return_pct": 6.55,
+            "trade_value_eok": 18.95,
+            "aum_eok": 0.0,
+            "issuer": "삼성자산운용",
+            "list_date": "2023-03-21",
             "is_leveraged_inverse": false
           },
           {
@@ -4339,8 +5162,8 @@
           {
             "ticker": "479850",
             "name": "HANARO K-뷰티",
-            "return_pct": 6.04,
-            "trade_value_eok": 5.23,
+            "return_pct": 5.91,
+            "trade_value_eok": 5.26,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2024-04-16",
@@ -4359,8 +5182,8 @@
           {
             "ticker": "360150",
             "name": "KODEX 코스닥150롱코스피200숏선물",
-            "return_pct": 5.32,
-            "trade_value_eok": 5.64,
+            "return_pct": 5.17,
+            "trade_value_eok": 5.75,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2020-08-21",
@@ -4370,7 +5193,7 @@
             "ticker": "219390",
             "name": "RISE 미국S&P원유생산기업(합성 H)",
             "return_pct": 4.79,
-            "trade_value_eok": 1.59,
+            "trade_value_eok": 1.6,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2015-06-02",
@@ -4401,8 +5224,8 @@
           {
             "ticker": "0183J0",
             "name": "TIGER 미국우주테크",
-            "return_pct": -66.5,
-            "trade_value_eok": 88.54,
+            "return_pct": -66.56,
+            "trade_value_eok": 89.12,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2026-04-14",
@@ -4411,8 +5234,8 @@
           {
             "ticker": "0167Z0",
             "name": "KODEX 미국우주항공",
-            "return_pct": -61.57,
-            "trade_value_eok": 32.69,
+            "return_pct": -61.53,
+            "trade_value_eok": 32.94,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2026-03-17",
@@ -4421,8 +5244,8 @@
           {
             "ticker": "0142D0",
             "name": "TIGER 미국AI데이터센터TOP4Plus",
-            "return_pct": -61.4,
-            "trade_value_eok": 16.72,
+            "return_pct": -61.33,
+            "trade_value_eok": 16.73,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2025-12-09",
@@ -4431,8 +5254,8 @@
           {
             "ticker": "0181L0",
             "name": "SOL 미국우주항공TOP10",
-            "return_pct": -59.79,
-            "trade_value_eok": 9.87,
+            "return_pct": -59.64,
+            "trade_value_eok": 10.65,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
             "list_date": "2026-04-21",
@@ -4441,8 +5264,8 @@
           {
             "ticker": "0190C0",
             "name": "RISE 현대차고정피지컬AI",
-            "return_pct": -57.45,
-            "trade_value_eok": 38.55,
+            "return_pct": -57.48,
+            "trade_value_eok": 38.85,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2026-05-12",
@@ -4451,8 +5274,8 @@
           {
             "ticker": "0177A0",
             "name": "WON 두산그룹포커스",
-            "return_pct": -57.32,
-            "trade_value_eok": 4.13,
+            "return_pct": -57.42,
+            "trade_value_eok": 4.14,
             "aum_eok": 0.0,
             "issuer": "우리자산운용",
             "list_date": "2026-03-31",
@@ -4462,7 +5285,7 @@
             "ticker": "0023A0",
             "name": "SOL 미국양자컴퓨팅TOP10",
             "return_pct": -56.87,
-            "trade_value_eok": 24.97,
+            "trade_value_eok": 25.55,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
             "list_date": "2025-03-11",
@@ -4471,8 +5294,8 @@
           {
             "ticker": "415920",
             "name": "PLUS 글로벌희토류&전략자원생산기업",
-            "return_pct": -56.14,
-            "trade_value_eok": 1.88,
+            "return_pct": -56.33,
+            "trade_value_eok": 1.97,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
             "list_date": "2022-01-18",
@@ -4492,7 +5315,7 @@
             "ticker": "466930",
             "name": "SOL 자동차TOP3플러스",
             "return_pct": -55.76,
-            "trade_value_eok": 9.57,
+            "trade_value_eok": 9.89,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
             "list_date": "2023-10-05",
@@ -4501,8 +5324,8 @@
           {
             "ticker": "0180V0",
             "name": "ACE 미국우주테크액티브",
-            "return_pct": -55.4,
-            "trade_value_eok": 11.14,
+            "return_pct": -55.3,
+            "trade_value_eok": 11.2,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2026-04-14",
@@ -4512,7 +5335,7 @@
             "ticker": "0132H0",
             "name": "KODEX 미국원자력SMR",
             "return_pct": -54.91,
-            "trade_value_eok": 0.9,
+            "trade_value_eok": 0.91,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2025-11-25",
@@ -4521,8 +5344,8 @@
           {
             "ticker": "0190M0",
             "name": "KIWOOM 미국AI테크하이베타",
-            "return_pct": -54.75,
-            "trade_value_eok": 17.18,
+            "return_pct": -54.88,
+            "trade_value_eok": 17.35,
             "aum_eok": 0.0,
             "issuer": "키움투자자산운용",
             "list_date": "2026-05-12",
@@ -4531,8 +5354,8 @@
           {
             "ticker": "0144M0",
             "name": "KODEX 미국드론UAM TOP10",
-            "return_pct": -54.38,
-            "trade_value_eok": 0.55,
+            "return_pct": -54.57,
+            "trade_value_eok": 0.56,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2025-12-23",
@@ -4541,8 +5364,8 @@
           {
             "ticker": "139230",
             "name": "TIGER 200 중공업",
-            "return_pct": -53.32,
-            "trade_value_eok": 9.71,
+            "return_pct": -53.35,
+            "trade_value_eok": 9.79,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2011-04-06",
@@ -4551,18 +5374,28 @@
           {
             "ticker": "0020H0",
             "name": "KoAct 글로벌양자컴퓨팅액티브",
-            "return_pct": -52.79,
-            "trade_value_eok": 1.34,
+            "return_pct": -52.81,
+            "trade_value_eok": 1.41,
             "aum_eok": 0.0,
             "issuer": "삼성액티브자산운용",
             "list_date": "2025-03-11",
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "419650",
+            "name": "PLUS 글로벌수소&차세대연료전지",
+            "return_pct": -51.98,
+            "trade_value_eok": 2.93,
+            "aum_eok": 0.0,
+            "issuer": "한화자산운용",
+            "list_date": "2022-02-15",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "0123G0",
             "name": "TIGER 미국AI전력SMR",
             "return_pct": -51.91,
-            "trade_value_eok": 5.03,
+            "trade_value_eok": 5.04,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2025-11-04",
@@ -4579,23 +5412,13 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "419650",
-            "name": "PLUS 글로벌수소&차세대연료전지",
-            "return_pct": -51.67,
-            "trade_value_eok": 2.93,
+            "ticker": "0118S0",
+            "name": "SOL 미국넥스트테크TOP10액티브",
+            "return_pct": -51.4,
+            "trade_value_eok": 1.79,
             "aum_eok": 0.0,
-            "issuer": "한화자산운용",
-            "list_date": "2022-02-15",
-            "is_leveraged_inverse": false
-          },
-          {
-            "ticker": "0023B0",
-            "name": "PLUS 미국양자컴퓨팅TOP10",
-            "return_pct": -51.36,
-            "trade_value_eok": 2.89,
-            "aum_eok": 0.0,
-            "issuer": "한화자산운용",
-            "list_date": "2025-03-11",
+            "issuer": "신한자산운용",
+            "list_date": "2025-10-28",
             "is_leveraged_inverse": false
           }
         ]
@@ -4612,8 +5435,8 @@
           {
             "ticker": "395270",
             "name": "HANARO Fn K-반도체",
-            "return_pct": 122.94,
-            "trade_value_eok": 489.2,
+            "return_pct": 122.37,
+            "trade_value_eok": 497.49,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2021-07-30",
@@ -4622,8 +5445,8 @@
           {
             "ticker": "363580",
             "name": "KODEX 200IT TR",
-            "return_pct": 108.38,
-            "trade_value_eok": 10.93,
+            "return_pct": 108.18,
+            "trade_value_eok": 11.04,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2020-09-25",
@@ -4632,8 +5455,8 @@
           {
             "ticker": "367760",
             "name": "RISE 네트워크인프라",
-            "return_pct": 106.24,
-            "trade_value_eok": 71.34,
+            "return_pct": 105.93,
+            "trade_value_eok": 73.02,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2020-10-29",
@@ -4642,8 +5465,8 @@
           {
             "ticker": "243880",
             "name": "TIGER 200IT레버리지",
-            "return_pct": 105.25,
-            "trade_value_eok": 190.88,
+            "return_pct": 104.21,
+            "trade_value_eok": 192.24,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2016-05-13",
@@ -4652,8 +5475,8 @@
           {
             "ticker": "139260",
             "name": "TIGER 200 IT",
-            "return_pct": 103.74,
-            "trade_value_eok": 123.2,
+            "return_pct": 103.3,
+            "trade_value_eok": 126.91,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2011-04-06",
@@ -4662,7 +5485,7 @@
           {
             "ticker": "0005G0",
             "name": "IBK K-AI반도체코어테크",
-            "return_pct": 101.67,
+            "return_pct": 100.69,
             "trade_value_eok": 4.14,
             "aum_eok": 0.0,
             "issuer": "아이비케이자산운용",
@@ -4672,8 +5495,8 @@
           {
             "ticker": "494330",
             "name": "ACE 라이프자산주주가치액티브",
-            "return_pct": 98.09,
-            "trade_value_eok": 16.83,
+            "return_pct": 97.79,
+            "trade_value_eok": 17.65,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2024-10-15",
@@ -4682,8 +5505,8 @@
           {
             "ticker": "487750",
             "name": "BNK 온디바이스AI",
-            "return_pct": 97.1,
-            "trade_value_eok": 2.69,
+            "return_pct": 96.5,
+            "trade_value_eok": 4.02,
             "aum_eok": 0.0,
             "issuer": "비엔케이자산운용",
             "list_date": "2024-07-23",
@@ -4692,17 +5515,27 @@
           {
             "ticker": "442580",
             "name": "PLUS 글로벌HBM반도체",
-            "return_pct": 92.9,
-            "trade_value_eok": 259.48,
+            "return_pct": 92.72,
+            "trade_value_eok": 270.8,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
             "list_date": "2022-09-22",
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "474590",
+            "name": "WON 반도체밸류체인액티브",
+            "return_pct": 91.8,
+            "trade_value_eok": 9.04,
+            "aum_eok": 0.0,
+            "issuer": "우리자산운용",
+            "list_date": "2024-01-16",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "130680",
             "name": "TIGER 원유선물Enhanced(H)",
-            "return_pct": 92.19,
+            "return_pct": 91.44,
             "trade_value_eok": 3.55,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
@@ -4710,20 +5543,10 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "474590",
-            "name": "WON 반도체밸류체인액티브",
-            "return_pct": 92.13,
-            "trade_value_eok": 8.66,
-            "aum_eok": 0.0,
-            "issuer": "우리자산운용",
-            "list_date": "2024-01-16",
-            "is_leveraged_inverse": false
-          },
-          {
             "ticker": "261220",
             "name": "KODEX WTI원유선물(H)",
-            "return_pct": 88.46,
-            "trade_value_eok": 14.24,
+            "return_pct": 88.71,
+            "trade_value_eok": 14.61,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2016-12-27",
@@ -4732,8 +5555,8 @@
           {
             "ticker": "494220",
             "name": "UNICORN SK하이닉스밸류체인액티브",
-            "return_pct": 88.12,
-            "trade_value_eok": 56.75,
+            "return_pct": 87.53,
+            "trade_value_eok": 56.97,
             "aum_eok": 0.0,
             "issuer": "현대자산운용",
             "list_date": "2024-11-07",
@@ -4742,8 +5565,8 @@
           {
             "ticker": "266370",
             "name": "KODEX IT",
-            "return_pct": 87.44,
-            "trade_value_eok": 8.04,
+            "return_pct": 86.92,
+            "trade_value_eok": 8.29,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2017-03-28",
@@ -4752,8 +5575,8 @@
           {
             "ticker": "469790",
             "name": "KIWOOM 코리아테크TOP10",
-            "return_pct": 82.98,
-            "trade_value_eok": 0.11,
+            "return_pct": 82.59,
+            "trade_value_eok": 0.12,
             "aum_eok": 0.0,
             "issuer": "키움투자자산운용",
             "list_date": "2023-10-31",
@@ -4762,8 +5585,8 @@
           {
             "ticker": "469150",
             "name": "ACE AI반도체TOP3+",
-            "return_pct": 80.77,
-            "trade_value_eok": 100.37,
+            "return_pct": 80.32,
+            "trade_value_eok": 102.15,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2023-10-17",
@@ -4772,8 +5595,8 @@
           {
             "ticker": "395160",
             "name": "KODEX AI반도체TOP2플러스",
-            "return_pct": 79.09,
-            "trade_value_eok": 1631.91,
+            "return_pct": 78.82,
+            "trade_value_eok": 1647.13,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2021-07-30",
@@ -4782,7 +5605,7 @@
           {
             "ticker": "360140",
             "name": "KODEX 200롱코스닥150숏선물",
-            "return_pct": 77.53,
+            "return_pct": 77.89,
             "trade_value_eok": 4.6,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
@@ -4792,8 +5615,8 @@
           {
             "ticker": "315960",
             "name": "RISE 대형고배당10TR",
-            "return_pct": 75.3,
-            "trade_value_eok": 19.99,
+            "return_pct": 74.94,
+            "trade_value_eok": 20.44,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2019-01-22",
@@ -4802,8 +5625,8 @@
           {
             "ticker": "138520",
             "name": "TIGER 삼성그룹",
-            "return_pct": 74.23,
-            "trade_value_eok": 6.52,
+            "return_pct": 73.95,
+            "trade_value_eok": 6.74,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2011-03-07",
@@ -4814,20 +5637,10 @@
           {
             "ticker": "253160",
             "name": "PLUS 200선물인버스2X",
-            "return_pct": -86.26,
-            "trade_value_eok": 1.71,
+            "return_pct": -86.19,
+            "trade_value_eok": 1.73,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
-            "list_date": "2016-09-22",
-            "is_leveraged_inverse": true
-          },
-          {
-            "ticker": "253230",
-            "name": "KIWOOM 200선물인버스2X",
-            "return_pct": -86.23,
-            "trade_value_eok": 3.31,
-            "aum_eok": 0.0,
-            "issuer": "키움투자자산운용",
             "list_date": "2016-09-22",
             "is_leveraged_inverse": true
           },
@@ -4835,17 +5648,27 @@
             "ticker": "252670",
             "name": "KODEX 200선물인버스2X",
             "return_pct": -86.1,
-            "trade_value_eok": 8365.53,
+            "trade_value_eok": 8392.64,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2016-09-22",
             "is_leveraged_inverse": true
           },
           {
+            "ticker": "253230",
+            "name": "KIWOOM 200선물인버스2X",
+            "return_pct": -86.09,
+            "trade_value_eok": 3.31,
+            "aum_eok": 0.0,
+            "issuer": "키움투자자산운용",
+            "list_date": "2016-09-22",
+            "is_leveraged_inverse": true
+          },
+          {
             "ticker": "252710",
             "name": "TIGER 200선물인버스2X",
-            "return_pct": -85.86,
-            "trade_value_eok": 241.75,
+            "return_pct": -85.73,
+            "trade_value_eok": 244.03,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2016-09-22",
@@ -4865,11 +5688,21 @@
             "ticker": "0080Y0",
             "name": "SOL 조선TOP3플러스레버리지",
             "return_pct": -76.89,
-            "trade_value_eok": 42.28,
+            "trade_value_eok": 43.0,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
             "list_date": "2025-07-15",
             "is_leveraged_inverse": true
+          },
+          {
+            "ticker": "476000",
+            "name": "UNICORN 포스트IPO액티브",
+            "return_pct": -66.79,
+            "trade_value_eok": 0.01,
+            "aum_eok": 0.0,
+            "issuer": "현대자산운용",
+            "list_date": "2024-02-27",
+            "is_leveraged_inverse": false
           },
           {
             "ticker": "438320",
@@ -4880,16 +5713,6 @@
             "issuer": "미래에셋자산운용",
             "list_date": "2022-08-23",
             "is_leveraged_inverse": true
-          },
-          {
-            "ticker": "476000",
-            "name": "UNICORN 포스트IPO액티브",
-            "return_pct": -66.67,
-            "trade_value_eok": 0.01,
-            "aum_eok": 0.0,
-            "issuer": "현대자산운용",
-            "list_date": "2024-02-27",
-            "is_leveraged_inverse": false
           },
           {
             "ticker": "456680",
@@ -4904,8 +5727,8 @@
           {
             "ticker": "0104G0",
             "name": "PLUS K방산레버리지",
-            "return_pct": -64.68,
-            "trade_value_eok": 1.2,
+            "return_pct": -64.9,
+            "trade_value_eok": 1.21,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
             "list_date": "2025-09-30",
@@ -4914,8 +5737,8 @@
           {
             "ticker": "233160",
             "name": "TIGER 코스닥150 레버리지",
-            "return_pct": -62.9,
-            "trade_value_eok": 274.18,
+            "return_pct": -63.18,
+            "trade_value_eok": 280.06,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2015-12-17",
@@ -4924,8 +5747,8 @@
           {
             "ticker": "278240",
             "name": "RISE 코스닥150선물레버리지",
-            "return_pct": -62.56,
-            "trade_value_eok": 4.2,
+            "return_pct": -62.77,
+            "trade_value_eok": 4.31,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2017-08-31",
@@ -4934,38 +5757,38 @@
           {
             "ticker": "233740",
             "name": "KODEX 코스닥150레버리지",
-            "return_pct": -62.47,
-            "trade_value_eok": 6900.52,
+            "return_pct": -62.71,
+            "trade_value_eok": 7015.35,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2015-12-17",
             "is_leveraged_inverse": true
           },
           {
-            "ticker": "291630",
-            "name": "KIWOOM 코스닥150선물레버리지",
-            "return_pct": -61.94,
-            "trade_value_eok": 3.47,
-            "aum_eok": 0.0,
-            "issuer": "키움투자자산운용",
-            "list_date": "2018-03-16",
-            "is_leveraged_inverse": true
-          },
-          {
             "ticker": "306530",
             "name": "HANARO 코스닥150선물레버리지",
-            "return_pct": -61.75,
-            "trade_value_eok": 4.05,
+            "return_pct": -62.27,
+            "trade_value_eok": 4.51,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2018-09-18",
             "is_leveraged_inverse": true
           },
           {
+            "ticker": "291630",
+            "name": "KIWOOM 코스닥150선물레버리지",
+            "return_pct": -62.1,
+            "trade_value_eok": 3.52,
+            "aum_eok": 0.0,
+            "issuer": "키움투자자산운용",
+            "list_date": "2018-03-16",
+            "is_leveraged_inverse": true
+          },
+          {
             "ticker": "217770",
             "name": "TIGER 원유선물인버스(H)",
-            "return_pct": -59.52,
-            "trade_value_eok": 6.25,
+            "return_pct": -59.56,
+            "trade_value_eok": 6.26,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2015-04-29",
@@ -4974,8 +5797,8 @@
           {
             "ticker": "0100K0",
             "name": "KODEX 방산TOP10레버리지",
-            "return_pct": -58.58,
-            "trade_value_eok": 17.97,
+            "return_pct": -58.81,
+            "trade_value_eok": 18.09,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2025-09-16",
@@ -4984,8 +5807,8 @@
           {
             "ticker": "271050",
             "name": "KODEX WTI원유선물인버스(H)",
-            "return_pct": -58.38,
-            "trade_value_eok": 40.46,
+            "return_pct": -58.48,
+            "trade_value_eok": 41.23,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2017-06-13",
@@ -4994,8 +5817,8 @@
           {
             "ticker": "462330",
             "name": "KODEX 2차전지산업레버리지",
-            "return_pct": -58.26,
-            "trade_value_eok": 641.72,
+            "return_pct": -58.44,
+            "trade_value_eok": 646.54,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2023-07-04",
@@ -5004,8 +5827,8 @@
           {
             "ticker": "360150",
             "name": "KODEX 코스닥150롱코스피200숏선물",
-            "return_pct": -55.0,
-            "trade_value_eok": 5.64,
+            "return_pct": -55.06,
+            "trade_value_eok": 5.75,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2020-08-21",
@@ -5018,8 +5841,8 @@
           {
             "ticker": "395270",
             "name": "HANARO Fn K-반도체",
-            "return_pct": 122.94,
-            "trade_value_eok": 489.2,
+            "return_pct": 122.37,
+            "trade_value_eok": 497.49,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2021-07-30",
@@ -5028,8 +5851,8 @@
           {
             "ticker": "363580",
             "name": "KODEX 200IT TR",
-            "return_pct": 108.38,
-            "trade_value_eok": 10.93,
+            "return_pct": 108.18,
+            "trade_value_eok": 11.04,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2020-09-25",
@@ -5038,8 +5861,8 @@
           {
             "ticker": "367760",
             "name": "RISE 네트워크인프라",
-            "return_pct": 106.24,
-            "trade_value_eok": 71.34,
+            "return_pct": 105.93,
+            "trade_value_eok": 73.02,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2020-10-29",
@@ -5048,8 +5871,8 @@
           {
             "ticker": "139260",
             "name": "TIGER 200 IT",
-            "return_pct": 103.74,
-            "trade_value_eok": 123.2,
+            "return_pct": 103.3,
+            "trade_value_eok": 126.91,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2011-04-06",
@@ -5058,7 +5881,7 @@
           {
             "ticker": "0005G0",
             "name": "IBK K-AI반도체코어테크",
-            "return_pct": 101.67,
+            "return_pct": 100.69,
             "trade_value_eok": 4.14,
             "aum_eok": 0.0,
             "issuer": "아이비케이자산운용",
@@ -5068,8 +5891,8 @@
           {
             "ticker": "494330",
             "name": "ACE 라이프자산주주가치액티브",
-            "return_pct": 98.09,
-            "trade_value_eok": 16.83,
+            "return_pct": 97.79,
+            "trade_value_eok": 17.65,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2024-10-15",
@@ -5078,8 +5901,8 @@
           {
             "ticker": "487750",
             "name": "BNK 온디바이스AI",
-            "return_pct": 97.1,
-            "trade_value_eok": 2.69,
+            "return_pct": 96.5,
+            "trade_value_eok": 4.02,
             "aum_eok": 0.0,
             "issuer": "비엔케이자산운용",
             "list_date": "2024-07-23",
@@ -5088,17 +5911,27 @@
           {
             "ticker": "442580",
             "name": "PLUS 글로벌HBM반도체",
-            "return_pct": 92.9,
-            "trade_value_eok": 259.48,
+            "return_pct": 92.72,
+            "trade_value_eok": 270.8,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
             "list_date": "2022-09-22",
             "is_leveraged_inverse": false
           },
           {
+            "ticker": "474590",
+            "name": "WON 반도체밸류체인액티브",
+            "return_pct": 91.8,
+            "trade_value_eok": 9.04,
+            "aum_eok": 0.0,
+            "issuer": "우리자산운용",
+            "list_date": "2024-01-16",
+            "is_leveraged_inverse": false
+          },
+          {
             "ticker": "130680",
             "name": "TIGER 원유선물Enhanced(H)",
-            "return_pct": 92.19,
+            "return_pct": 91.44,
             "trade_value_eok": 3.55,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
@@ -5106,20 +5939,10 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "474590",
-            "name": "WON 반도체밸류체인액티브",
-            "return_pct": 92.13,
-            "trade_value_eok": 8.66,
-            "aum_eok": 0.0,
-            "issuer": "우리자산운용",
-            "list_date": "2024-01-16",
-            "is_leveraged_inverse": false
-          },
-          {
             "ticker": "261220",
             "name": "KODEX WTI원유선물(H)",
-            "return_pct": 88.46,
-            "trade_value_eok": 14.24,
+            "return_pct": 88.71,
+            "trade_value_eok": 14.61,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2016-12-27",
@@ -5128,8 +5951,8 @@
           {
             "ticker": "494220",
             "name": "UNICORN SK하이닉스밸류체인액티브",
-            "return_pct": 88.12,
-            "trade_value_eok": 56.75,
+            "return_pct": 87.53,
+            "trade_value_eok": 56.97,
             "aum_eok": 0.0,
             "issuer": "현대자산운용",
             "list_date": "2024-11-07",
@@ -5138,8 +5961,8 @@
           {
             "ticker": "266370",
             "name": "KODEX IT",
-            "return_pct": 87.44,
-            "trade_value_eok": 8.04,
+            "return_pct": 86.92,
+            "trade_value_eok": 8.29,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2017-03-28",
@@ -5148,8 +5971,8 @@
           {
             "ticker": "469790",
             "name": "KIWOOM 코리아테크TOP10",
-            "return_pct": 82.98,
-            "trade_value_eok": 0.11,
+            "return_pct": 82.59,
+            "trade_value_eok": 0.12,
             "aum_eok": 0.0,
             "issuer": "키움투자자산운용",
             "list_date": "2023-10-31",
@@ -5158,8 +5981,8 @@
           {
             "ticker": "469150",
             "name": "ACE AI반도체TOP3+",
-            "return_pct": 80.77,
-            "trade_value_eok": 100.37,
+            "return_pct": 80.32,
+            "trade_value_eok": 102.15,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2023-10-17",
@@ -5168,8 +5991,8 @@
           {
             "ticker": "395160",
             "name": "KODEX AI반도체TOP2플러스",
-            "return_pct": 79.09,
-            "trade_value_eok": 1631.91,
+            "return_pct": 78.82,
+            "trade_value_eok": 1647.13,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2021-07-30",
@@ -5178,7 +6001,7 @@
           {
             "ticker": "360140",
             "name": "KODEX 200롱코스닥150숏선물",
-            "return_pct": 77.53,
+            "return_pct": 77.89,
             "trade_value_eok": 4.6,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
@@ -5188,8 +6011,8 @@
           {
             "ticker": "315960",
             "name": "RISE 대형고배당10TR",
-            "return_pct": 75.3,
-            "trade_value_eok": 19.99,
+            "return_pct": 74.94,
+            "trade_value_eok": 20.44,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2019-01-22",
@@ -5198,8 +6021,8 @@
           {
             "ticker": "138520",
             "name": "TIGER 삼성그룹",
-            "return_pct": 74.23,
-            "trade_value_eok": 6.52,
+            "return_pct": 73.95,
+            "trade_value_eok": 6.74,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2011-03-07",
@@ -5208,8 +6031,8 @@
           {
             "ticker": "091230",
             "name": "TIGER 반도체",
-            "return_pct": 71.94,
-            "trade_value_eok": 123.66,
+            "return_pct": 71.23,
+            "trade_value_eok": 125.89,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2006-06-27",
@@ -5220,7 +6043,7 @@
           {
             "ticker": "476000",
             "name": "UNICORN 포스트IPO액티브",
-            "return_pct": -66.67,
+            "return_pct": -66.79,
             "trade_value_eok": 0.01,
             "aum_eok": 0.0,
             "issuer": "현대자산운용",
@@ -5230,8 +6053,8 @@
           {
             "ticker": "360150",
             "name": "KODEX 코스닥150롱코스피200숏선물",
-            "return_pct": -55.0,
-            "trade_value_eok": 5.64,
+            "return_pct": -55.06,
+            "trade_value_eok": 5.75,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2020-08-21",
@@ -5241,7 +6064,7 @@
             "ticker": "0132H0",
             "name": "KODEX 미국원자력SMR",
             "return_pct": -52.44,
-            "trade_value_eok": 0.9,
+            "trade_value_eok": 0.91,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2025-11-25",
@@ -5250,8 +6073,8 @@
           {
             "ticker": "256440",
             "name": "ACE MSCI인도네시아(합성)",
-            "return_pct": -50.67,
-            "trade_value_eok": 1.05,
+            "return_pct": -50.89,
+            "trade_value_eok": 1.06,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2016-11-01",
@@ -5260,8 +6083,8 @@
           {
             "ticker": "261070",
             "name": "TIGER 코스닥150바이오테크",
-            "return_pct": -50.61,
-            "trade_value_eok": 14.67,
+            "return_pct": -50.66,
+            "trade_value_eok": 14.68,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2016-12-15",
@@ -5270,8 +6093,8 @@
           {
             "ticker": "0000Z0",
             "name": "RISE 바이오TOP10액티브",
-            "return_pct": -49.44,
-            "trade_value_eok": 9.55,
+            "return_pct": -49.63,
+            "trade_value_eok": 9.64,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2024-12-24",
@@ -5281,7 +6104,7 @@
             "ticker": "0123G0",
             "name": "TIGER 미국AI전력SMR",
             "return_pct": -48.0,
-            "trade_value_eok": 5.03,
+            "trade_value_eok": 5.04,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2025-11-04",
@@ -5310,8 +6133,8 @@
           {
             "ticker": "462900",
             "name": "KoAct 바이오헬스케어액티브",
-            "return_pct": -47.27,
-            "trade_value_eok": 106.64,
+            "return_pct": -47.34,
+            "trade_value_eok": 107.36,
             "aum_eok": 0.0,
             "issuer": "삼성액티브자산운용",
             "list_date": "2023-08-03",
@@ -5320,8 +6143,8 @@
           {
             "ticker": "463050",
             "name": "TIME K바이오액티브",
-            "return_pct": -45.94,
-            "trade_value_eok": 20.37,
+            "return_pct": -46.17,
+            "trade_value_eok": 20.52,
             "aum_eok": 0.0,
             "issuer": "타임폴리오자산운용",
             "list_date": "2023-08-17",
@@ -5330,7 +6153,7 @@
           {
             "ticker": "0051G0",
             "name": "SOL 미국원자력SMR",
-            "return_pct": -45.07,
+            "return_pct": -45.1,
             "trade_value_eok": 2.69,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
@@ -5338,33 +6161,33 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "334690",
-            "name": "RISE 팔라듐선물(H)",
-            "return_pct": -44.74,
-            "trade_value_eok": 0.22,
+            "ticker": "372330",
+            "name": "KODEX 차이나항셍테크",
+            "return_pct": -44.35,
+            "trade_value_eok": 10.51,
             "aum_eok": 0.0,
-            "issuer": "케이비자산운용",
-            "list_date": "2019-09-24",
+            "issuer": "삼성자산운용",
+            "list_date": "2020-12-16",
             "is_leveraged_inverse": false
           },
           {
             "ticker": "371160",
             "name": "TIGER 차이나항셍테크",
             "return_pct": -44.26,
-            "trade_value_eok": 27.65,
+            "trade_value_eok": 27.76,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2020-12-16",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "372330",
-            "name": "KODEX 차이나항셍테크",
-            "return_pct": -44.24,
-            "trade_value_eok": 10.49,
+            "ticker": "334690",
+            "name": "RISE 팔라듐선물(H)",
+            "return_pct": -44.25,
+            "trade_value_eok": 0.22,
             "aum_eok": 0.0,
-            "issuer": "삼성자산운용",
-            "list_date": "2020-12-16",
+            "issuer": "케이비자산운용",
+            "list_date": "2019-09-24",
             "is_leveraged_inverse": false
           },
           {
@@ -5380,8 +6203,8 @@
           {
             "ticker": "371870",
             "name": "ACE 차이나항셍테크",
-            "return_pct": -43.47,
-            "trade_value_eok": 0.22,
+            "return_pct": -43.86,
+            "trade_value_eok": 0.23,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2020-12-16",
@@ -5390,8 +6213,8 @@
           {
             "ticker": "0078V0",
             "name": "PLUS 미국로보택시",
-            "return_pct": -43.23,
-            "trade_value_eok": 0.04,
+            "return_pct": -43.35,
+            "trade_value_eok": 0.05,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
             "list_date": "2025-07-22",
@@ -5431,8 +6254,8 @@
           {
             "ticker": "395270",
             "name": "HANARO Fn K-반도체",
-            "return_pct": 103.62,
-            "trade_value_eok": 489.2,
+            "return_pct": 103.1,
+            "trade_value_eok": 497.49,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2021-07-30",
@@ -5441,7 +6264,7 @@
           {
             "ticker": "130680",
             "name": "TIGER 원유선물Enhanced(H)",
-            "return_pct": 101.32,
+            "return_pct": 100.53,
             "trade_value_eok": 3.55,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
@@ -5451,8 +6274,8 @@
           {
             "ticker": "261220",
             "name": "KODEX WTI원유선물(H)",
-            "return_pct": 95.68,
-            "trade_value_eok": 14.24,
+            "return_pct": 95.94,
+            "trade_value_eok": 14.61,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2016-12-27",
@@ -5461,8 +6284,8 @@
           {
             "ticker": "367760",
             "name": "RISE 네트워크인프라",
-            "return_pct": 92.16,
-            "trade_value_eok": 71.34,
+            "return_pct": 91.87,
+            "trade_value_eok": 73.02,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2020-10-29",
@@ -5471,8 +6294,8 @@
           {
             "ticker": "363580",
             "name": "KODEX 200IT TR",
-            "return_pct": 90.49,
-            "trade_value_eok": 10.93,
+            "return_pct": 90.31,
+            "trade_value_eok": 11.04,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2020-09-25",
@@ -5481,7 +6304,7 @@
           {
             "ticker": "0005G0",
             "name": "IBK K-AI반도체코어테크",
-            "return_pct": 89.19,
+            "return_pct": 88.28,
             "trade_value_eok": 4.14,
             "aum_eok": 0.0,
             "issuer": "아이비케이자산운용",
@@ -5491,8 +6314,8 @@
           {
             "ticker": "494330",
             "name": "ACE 라이프자산주주가치액티브",
-            "return_pct": 87.26,
-            "trade_value_eok": 16.83,
+            "return_pct": 86.98,
+            "trade_value_eok": 17.65,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2024-10-15",
@@ -5501,8 +6324,8 @@
           {
             "ticker": "139260",
             "name": "TIGER 200 IT",
-            "return_pct": 85.58,
-            "trade_value_eok": 123.2,
+            "return_pct": 85.18,
+            "trade_value_eok": 126.91,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2011-04-06",
@@ -5511,8 +6334,8 @@
           {
             "ticker": "487750",
             "name": "BNK 온디바이스AI",
-            "return_pct": 81.02,
-            "trade_value_eok": 2.69,
+            "return_pct": 80.46,
+            "trade_value_eok": 4.02,
             "aum_eok": 0.0,
             "issuer": "비엔케이자산운용",
             "list_date": "2024-07-23",
@@ -5521,8 +6344,8 @@
           {
             "ticker": "474590",
             "name": "WON 반도체밸류체인액티브",
-            "return_pct": 80.62,
-            "trade_value_eok": 8.66,
+            "return_pct": 80.31,
+            "trade_value_eok": 9.04,
             "aum_eok": 0.0,
             "issuer": "우리자산운용",
             "list_date": "2024-01-16",
@@ -5531,8 +6354,8 @@
           {
             "ticker": "243880",
             "name": "TIGER 200IT레버리지",
-            "return_pct": 74.51,
-            "trade_value_eok": 190.88,
+            "return_pct": 73.62,
+            "trade_value_eok": 192.24,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2016-05-13",
@@ -5541,8 +6364,8 @@
           {
             "ticker": "494220",
             "name": "UNICORN SK하이닉스밸류체인액티브",
-            "return_pct": 72.96,
-            "trade_value_eok": 56.75,
+            "return_pct": 72.42,
+            "trade_value_eok": 56.97,
             "aum_eok": 0.0,
             "issuer": "현대자산운용",
             "list_date": "2024-11-07",
@@ -5551,8 +6374,8 @@
           {
             "ticker": "266370",
             "name": "KODEX IT",
-            "return_pct": 72.29,
-            "trade_value_eok": 8.04,
+            "return_pct": 71.82,
+            "trade_value_eok": 8.29,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2017-03-28",
@@ -5561,8 +6384,8 @@
           {
             "ticker": "442580",
             "name": "PLUS 글로벌HBM반도체",
-            "return_pct": 68.14,
-            "trade_value_eok": 259.48,
+            "return_pct": 67.98,
+            "trade_value_eok": 270.8,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
             "list_date": "2022-09-22",
@@ -5571,8 +6394,8 @@
           {
             "ticker": "395160",
             "name": "KODEX AI반도체TOP2플러스",
-            "return_pct": 67.72,
-            "trade_value_eok": 1631.91,
+            "return_pct": 67.46,
+            "trade_value_eok": 1647.13,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2021-07-30",
@@ -5581,8 +6404,8 @@
           {
             "ticker": "469790",
             "name": "KIWOOM 코리아테크TOP10",
-            "return_pct": 65.58,
-            "trade_value_eok": 0.11,
+            "return_pct": 65.23,
+            "trade_value_eok": 0.12,
             "aum_eok": 0.0,
             "issuer": "키움투자자산운용",
             "list_date": "2023-10-31",
@@ -5591,8 +6414,8 @@
           {
             "ticker": "367740",
             "name": "HANARO Fn5G산업",
-            "return_pct": 64.83,
-            "trade_value_eok": 0.01,
+            "return_pct": 65.17,
+            "trade_value_eok": 0.03,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2020-10-29",
@@ -5601,8 +6424,8 @@
           {
             "ticker": "138520",
             "name": "TIGER 삼성그룹",
-            "return_pct": 64.61,
-            "trade_value_eok": 6.52,
+            "return_pct": 64.35,
+            "trade_value_eok": 6.74,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2011-03-07",
@@ -5611,8 +6434,8 @@
           {
             "ticker": "469150",
             "name": "ACE AI반도체TOP3+",
-            "return_pct": 63.08,
-            "trade_value_eok": 100.37,
+            "return_pct": 62.68,
+            "trade_value_eok": 102.15,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2023-10-17",
@@ -5633,8 +6456,8 @@
           {
             "ticker": "253160",
             "name": "PLUS 200선물인버스2X",
-            "return_pct": -83.57,
-            "trade_value_eok": 1.71,
+            "return_pct": -83.49,
+            "trade_value_eok": 1.73,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
             "list_date": "2016-09-22",
@@ -5643,7 +6466,7 @@
           {
             "ticker": "253230",
             "name": "KIWOOM 200선물인버스2X",
-            "return_pct": -83.54,
+            "return_pct": -83.39,
             "trade_value_eok": 3.31,
             "aum_eok": 0.0,
             "issuer": "키움투자자산운용",
@@ -5654,7 +6477,7 @@
             "ticker": "252670",
             "name": "KODEX 200선물인버스2X",
             "return_pct": -83.17,
-            "trade_value_eok": 8365.53,
+            "trade_value_eok": 8392.64,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2016-09-22",
@@ -5663,8 +6486,8 @@
           {
             "ticker": "252710",
             "name": "TIGER 200선물인버스2X",
-            "return_pct": -82.95,
-            "trade_value_eok": 241.75,
+            "return_pct": -82.8,
+            "trade_value_eok": 244.03,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2016-09-22",
@@ -5684,7 +6507,7 @@
             "ticker": "0080Y0",
             "name": "SOL 조선TOP3플러스레버리지",
             "return_pct": -78.21,
-            "trade_value_eok": 42.28,
+            "trade_value_eok": 43.0,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
             "list_date": "2025-07-15",
@@ -5693,8 +6516,8 @@
           {
             "ticker": "0104G0",
             "name": "PLUS K방산레버리지",
-            "return_pct": -72.09,
-            "trade_value_eok": 1.2,
+            "return_pct": -72.27,
+            "trade_value_eok": 1.21,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
             "list_date": "2025-09-30",
@@ -5703,8 +6526,8 @@
           {
             "ticker": "0100K0",
             "name": "KODEX 방산TOP10레버리지",
-            "return_pct": -67.46,
-            "trade_value_eok": 17.97,
+            "return_pct": -67.63,
+            "trade_value_eok": 18.09,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2025-09-16",
@@ -5713,7 +6536,7 @@
           {
             "ticker": "476000",
             "name": "UNICORN 포스트IPO액티브",
-            "return_pct": -66.58,
+            "return_pct": -66.71,
             "trade_value_eok": 0.01,
             "aum_eok": 0.0,
             "issuer": "현대자산운용",
@@ -5741,30 +6564,30 @@
             "is_leveraged_inverse": true
           },
           {
-            "ticker": "217770",
-            "name": "TIGER 원유선물인버스(H)",
-            "return_pct": -60.11,
-            "trade_value_eok": 6.25,
-            "aum_eok": 0.0,
-            "issuer": "미래에셋자산운용",
-            "list_date": "2015-04-29",
-            "is_leveraged_inverse": true
-          },
-          {
             "ticker": "233160",
             "name": "TIGER 코스닥150 레버리지",
-            "return_pct": -59.91,
-            "trade_value_eok": 274.18,
+            "return_pct": -60.22,
+            "trade_value_eok": 280.06,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2015-12-17",
             "is_leveraged_inverse": true
           },
           {
+            "ticker": "217770",
+            "name": "TIGER 원유선물인버스(H)",
+            "return_pct": -60.14,
+            "trade_value_eok": 6.26,
+            "aum_eok": 0.0,
+            "issuer": "미래에셋자산운용",
+            "list_date": "2015-04-29",
+            "is_leveraged_inverse": true
+          },
+          {
             "ticker": "271050",
             "name": "KODEX WTI원유선물인버스(H)",
-            "return_pct": -59.82,
-            "trade_value_eok": 40.46,
+            "return_pct": -59.91,
+            "trade_value_eok": 41.23,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2017-06-13",
@@ -5773,8 +6596,8 @@
           {
             "ticker": "233740",
             "name": "KODEX 코스닥150레버리지",
-            "return_pct": -59.55,
-            "trade_value_eok": 6900.52,
+            "return_pct": -59.8,
+            "trade_value_eok": 7015.35,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2015-12-17",
@@ -5783,8 +6606,8 @@
           {
             "ticker": "278240",
             "name": "RISE 코스닥150선물레버리지",
-            "return_pct": -59.47,
-            "trade_value_eok": 4.2,
+            "return_pct": -59.7,
+            "trade_value_eok": 4.31,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2017-08-31",
@@ -5793,8 +6616,8 @@
           {
             "ticker": "306530",
             "name": "HANARO 코스닥150선물레버리지",
-            "return_pct": -59.1,
-            "trade_value_eok": 4.05,
+            "return_pct": -59.65,
+            "trade_value_eok": 4.51,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2018-09-18",
@@ -5803,8 +6626,8 @@
           {
             "ticker": "291630",
             "name": "KIWOOM 코스닥150선물레버리지",
-            "return_pct": -59.04,
-            "trade_value_eok": 3.47,
+            "return_pct": -59.21,
+            "trade_value_eok": 3.52,
             "aum_eok": 0.0,
             "issuer": "키움투자자산운용",
             "list_date": "2018-03-16",
@@ -5813,7 +6636,7 @@
           {
             "ticker": "334690",
             "name": "RISE 팔라듐선물(H)",
-            "return_pct": -54.45,
+            "return_pct": -54.05,
             "trade_value_eok": 0.22,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
@@ -5823,8 +6646,8 @@
           {
             "ticker": "0144M0",
             "name": "KODEX 미국드론UAM TOP10",
-            "return_pct": -51.76,
-            "trade_value_eok": 0.55,
+            "return_pct": -51.96,
+            "trade_value_eok": 0.56,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2025-12-23",
@@ -5837,8 +6660,8 @@
           {
             "ticker": "395270",
             "name": "HANARO Fn K-반도체",
-            "return_pct": 103.62,
-            "trade_value_eok": 489.2,
+            "return_pct": 103.1,
+            "trade_value_eok": 497.49,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2021-07-30",
@@ -5847,7 +6670,7 @@
           {
             "ticker": "130680",
             "name": "TIGER 원유선물Enhanced(H)",
-            "return_pct": 101.32,
+            "return_pct": 100.53,
             "trade_value_eok": 3.55,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
@@ -5857,8 +6680,8 @@
           {
             "ticker": "261220",
             "name": "KODEX WTI원유선물(H)",
-            "return_pct": 95.68,
-            "trade_value_eok": 14.24,
+            "return_pct": 95.94,
+            "trade_value_eok": 14.61,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2016-12-27",
@@ -5867,8 +6690,8 @@
           {
             "ticker": "367760",
             "name": "RISE 네트워크인프라",
-            "return_pct": 92.16,
-            "trade_value_eok": 71.34,
+            "return_pct": 91.87,
+            "trade_value_eok": 73.02,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2020-10-29",
@@ -5877,8 +6700,8 @@
           {
             "ticker": "363580",
             "name": "KODEX 200IT TR",
-            "return_pct": 90.49,
-            "trade_value_eok": 10.93,
+            "return_pct": 90.31,
+            "trade_value_eok": 11.04,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2020-09-25",
@@ -5887,7 +6710,7 @@
           {
             "ticker": "0005G0",
             "name": "IBK K-AI반도체코어테크",
-            "return_pct": 89.19,
+            "return_pct": 88.28,
             "trade_value_eok": 4.14,
             "aum_eok": 0.0,
             "issuer": "아이비케이자산운용",
@@ -5897,8 +6720,8 @@
           {
             "ticker": "494330",
             "name": "ACE 라이프자산주주가치액티브",
-            "return_pct": 87.26,
-            "trade_value_eok": 16.83,
+            "return_pct": 86.98,
+            "trade_value_eok": 17.65,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2024-10-15",
@@ -5907,8 +6730,8 @@
           {
             "ticker": "139260",
             "name": "TIGER 200 IT",
-            "return_pct": 85.58,
-            "trade_value_eok": 123.2,
+            "return_pct": 85.18,
+            "trade_value_eok": 126.91,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2011-04-06",
@@ -5917,8 +6740,8 @@
           {
             "ticker": "487750",
             "name": "BNK 온디바이스AI",
-            "return_pct": 81.02,
-            "trade_value_eok": 2.69,
+            "return_pct": 80.46,
+            "trade_value_eok": 4.02,
             "aum_eok": 0.0,
             "issuer": "비엔케이자산운용",
             "list_date": "2024-07-23",
@@ -5927,8 +6750,8 @@
           {
             "ticker": "474590",
             "name": "WON 반도체밸류체인액티브",
-            "return_pct": 80.62,
-            "trade_value_eok": 8.66,
+            "return_pct": 80.31,
+            "trade_value_eok": 9.04,
             "aum_eok": 0.0,
             "issuer": "우리자산운용",
             "list_date": "2024-01-16",
@@ -5937,8 +6760,8 @@
           {
             "ticker": "494220",
             "name": "UNICORN SK하이닉스밸류체인액티브",
-            "return_pct": 72.96,
-            "trade_value_eok": 56.75,
+            "return_pct": 72.42,
+            "trade_value_eok": 56.97,
             "aum_eok": 0.0,
             "issuer": "현대자산운용",
             "list_date": "2024-11-07",
@@ -5947,8 +6770,8 @@
           {
             "ticker": "266370",
             "name": "KODEX IT",
-            "return_pct": 72.29,
-            "trade_value_eok": 8.04,
+            "return_pct": 71.82,
+            "trade_value_eok": 8.29,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2017-03-28",
@@ -5957,8 +6780,8 @@
           {
             "ticker": "442580",
             "name": "PLUS 글로벌HBM반도체",
-            "return_pct": 68.14,
-            "trade_value_eok": 259.48,
+            "return_pct": 67.98,
+            "trade_value_eok": 270.8,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
             "list_date": "2022-09-22",
@@ -5967,8 +6790,8 @@
           {
             "ticker": "395160",
             "name": "KODEX AI반도체TOP2플러스",
-            "return_pct": 67.72,
-            "trade_value_eok": 1631.91,
+            "return_pct": 67.46,
+            "trade_value_eok": 1647.13,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2021-07-30",
@@ -5977,8 +6800,8 @@
           {
             "ticker": "469790",
             "name": "KIWOOM 코리아테크TOP10",
-            "return_pct": 65.58,
-            "trade_value_eok": 0.11,
+            "return_pct": 65.23,
+            "trade_value_eok": 0.12,
             "aum_eok": 0.0,
             "issuer": "키움투자자산운용",
             "list_date": "2023-10-31",
@@ -5987,8 +6810,8 @@
           {
             "ticker": "367740",
             "name": "HANARO Fn5G산업",
-            "return_pct": 64.83,
-            "trade_value_eok": 0.01,
+            "return_pct": 65.17,
+            "trade_value_eok": 0.03,
             "aum_eok": 0.0,
             "issuer": "엔에이치아문디자산운용",
             "list_date": "2020-10-29",
@@ -5997,8 +6820,8 @@
           {
             "ticker": "138520",
             "name": "TIGER 삼성그룹",
-            "return_pct": 64.61,
-            "trade_value_eok": 6.52,
+            "return_pct": 64.35,
+            "trade_value_eok": 6.74,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2011-03-07",
@@ -6007,8 +6830,8 @@
           {
             "ticker": "469150",
             "name": "ACE AI반도체TOP3+",
-            "return_pct": 63.08,
-            "trade_value_eok": 100.37,
+            "return_pct": 62.68,
+            "trade_value_eok": 102.15,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2023-10-17",
@@ -6017,21 +6840,21 @@
           {
             "ticker": "091230",
             "name": "TIGER 반도체",
-            "return_pct": 58.43,
-            "trade_value_eok": 123.66,
+            "return_pct": 57.77,
+            "trade_value_eok": 125.89,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2006-06-27",
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "091160",
-            "name": "KODEX 반도체",
-            "return_pct": 57.5,
-            "trade_value_eok": 1464.96,
+            "ticker": "360140",
+            "name": "KODEX 200롱코스닥150숏선물",
+            "return_pct": 57.72,
+            "trade_value_eok": 4.6,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
-            "list_date": "2006-06-27",
+            "list_date": "2020-08-21",
             "is_leveraged_inverse": false
           }
         ],
@@ -6039,7 +6862,7 @@
           {
             "ticker": "476000",
             "name": "UNICORN 포스트IPO액티브",
-            "return_pct": -66.58,
+            "return_pct": -66.71,
             "trade_value_eok": 0.01,
             "aum_eok": 0.0,
             "issuer": "현대자산운용",
@@ -6049,7 +6872,7 @@
           {
             "ticker": "334690",
             "name": "RISE 팔라듐선물(H)",
-            "return_pct": -54.45,
+            "return_pct": -54.05,
             "trade_value_eok": 0.22,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
@@ -6059,8 +6882,8 @@
           {
             "ticker": "0144M0",
             "name": "KODEX 미국드론UAM TOP10",
-            "return_pct": -51.76,
-            "trade_value_eok": 0.55,
+            "return_pct": -51.96,
+            "trade_value_eok": 0.56,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2025-12-23",
@@ -6070,7 +6893,7 @@
             "ticker": "0132H0",
             "name": "KODEX 미국원자력SMR",
             "return_pct": -49.95,
-            "trade_value_eok": 0.9,
+            "trade_value_eok": 0.91,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2025-11-25",
@@ -6079,8 +6902,8 @@
           {
             "ticker": "256440",
             "name": "ACE MSCI인도네시아(합성)",
-            "return_pct": -48.91,
-            "trade_value_eok": 1.05,
+            "return_pct": -49.14,
+            "trade_value_eok": 1.06,
             "aum_eok": 0.0,
             "issuer": "한국투자신탁운용",
             "list_date": "2016-11-01",
@@ -6089,8 +6912,8 @@
           {
             "ticker": "360150",
             "name": "KODEX 코스닥150롱코스피200숏선물",
-            "return_pct": -48.82,
-            "trade_value_eok": 5.64,
+            "return_pct": -48.89,
+            "trade_value_eok": 5.75,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2020-08-21",
@@ -6099,8 +6922,8 @@
           {
             "ticker": "144600",
             "name": "KODEX 은선물(H)",
-            "return_pct": -47.71,
-            "trade_value_eok": 37.86,
+            "return_pct": -47.48,
+            "trade_value_eok": 40.12,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2011-07-18",
@@ -6109,8 +6932,8 @@
           {
             "ticker": "0000Z0",
             "name": "RISE 바이오TOP10액티브",
-            "return_pct": -47.08,
-            "trade_value_eok": 9.55,
+            "return_pct": -47.27,
+            "trade_value_eok": 9.64,
             "aum_eok": 0.0,
             "issuer": "케이비자산운용",
             "list_date": "2024-12-24",
@@ -6119,8 +6942,8 @@
           {
             "ticker": "261070",
             "name": "TIGER 코스닥150바이오테크",
-            "return_pct": -46.94,
-            "trade_value_eok": 14.67,
+            "return_pct": -47.0,
+            "trade_value_eok": 14.68,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2016-12-15",
@@ -6129,8 +6952,8 @@
           {
             "ticker": "462900",
             "name": "KoAct 바이오헬스케어액티브",
-            "return_pct": -46.22,
-            "trade_value_eok": 106.64,
+            "return_pct": -46.28,
+            "trade_value_eok": 107.36,
             "aum_eok": 0.0,
             "issuer": "삼성액티브자산운용",
             "list_date": "2023-08-03",
@@ -6160,7 +6983,7 @@
             "ticker": "0115D0",
             "name": "KODEX 조선TOP10",
             "return_pct": -45.03,
-            "trade_value_eok": 43.68,
+            "trade_value_eok": 43.8,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2025-10-28",
@@ -6169,8 +6992,8 @@
           {
             "ticker": "494670",
             "name": "TIGER 조선TOP10",
-            "return_pct": -44.61,
-            "trade_value_eok": 52.82,
+            "return_pct": -44.65,
+            "trade_value_eok": 53.51,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2024-10-22",
@@ -6179,8 +7002,8 @@
           {
             "ticker": "466920",
             "name": "SOL 조선TOP3플러스",
-            "return_pct": -44.25,
-            "trade_value_eok": 140.17,
+            "return_pct": -44.3,
+            "trade_value_eok": 141.37,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
             "list_date": "2023-10-05",
@@ -6189,8 +7012,8 @@
           {
             "ticker": "463050",
             "name": "TIME K바이오액티브",
-            "return_pct": -43.89,
-            "trade_value_eok": 20.37,
+            "return_pct": -44.12,
+            "trade_value_eok": 20.52,
             "aum_eok": 0.0,
             "issuer": "타임폴리오자산운용",
             "list_date": "2023-08-17",
@@ -6200,7 +7023,7 @@
             "ticker": "0123G0",
             "name": "TIGER 미국AI전력SMR",
             "return_pct": -43.55,
-            "trade_value_eok": 5.03,
+            "trade_value_eok": 5.04,
             "aum_eok": 0.0,
             "issuer": "미래에셋자산운용",
             "list_date": "2025-11-04",
@@ -6209,8 +7032,8 @@
           {
             "ticker": "0078V0",
             "name": "PLUS 미국로보택시",
-            "return_pct": -43.23,
-            "trade_value_eok": 0.04,
+            "return_pct": -43.35,
+            "trade_value_eok": 0.05,
             "aum_eok": 0.0,
             "issuer": "한화자산운용",
             "list_date": "2025-07-22",
@@ -6219,7 +7042,7 @@
           {
             "ticker": "0051G0",
             "name": "SOL 미국원자력SMR",
-            "return_pct": -42.89,
+            "return_pct": -42.92,
             "trade_value_eok": 2.69,
             "aum_eok": 0.0,
             "issuer": "신한자산운용",
@@ -6229,8 +7052,8 @@
           {
             "ticker": "372330",
             "name": "KODEX 차이나항셍테크",
-            "return_pct": -41.42,
-            "trade_value_eok": 10.49,
+            "return_pct": -41.54,
+            "trade_value_eok": 10.51,
             "aum_eok": 0.0,
             "issuer": "삼성자산운용",
             "list_date": "2020-12-16",
