@@ -247,27 +247,6 @@ class KRXClient:
             },
         )
         results: List[Dict[str, Any]] = []
-        tick = etf_tickers or set()
-        codes = [str(r.get("ISU_SRT_CD", "")).strip() for r in data.get("output", [])]
-        logger.info("DIAG retail rows=%d etf_match=%d", len(codes), sum(1 for c in codes if c in tick))
-        try:
-            wide = self.post_krx_bld(
-                "dbms/MDC/STAT/standard/MDCSTAT04801",
-                {"strtDd": yyyymmdd, "endDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false"},
-            ).get("output", [])
-            per = [r for r in wide if str(r.get("INVST_NM", "")).strip() == "개인"]
-            logger.info("DIAGT 04801 rows=%d person=%s", len(wide), str(per[:1])[:400])
-        except Exception as exc:
-            logger.info("DIAGT 04801 failed: %s", exc)
-        try:
-            one = self.post_krx_bld(
-                "dbms/MDC/STAT/standard/MDCSTAT04901",
-                {"strtDd": yyyymmdd, "endDd": yyyymmdd, "isuCd": "KR7069500007", "share": "1", "money": "1", "csvxls_isNo": "false"},
-            ).get("output", [])
-            per = [r for r in one if str(r.get("INVST_NM", "")).strip() == "개인"]
-            logger.info("DIAGT 04901-isin rows=%d person=%s", len(one), str(per[:1])[:400])
-        except Exception as exc:
-            logger.info("DIAGT 04901-isin failed: %s", exc)
         for row in data.get("output", []):
             ticker = str(row.get("ISU_SRT_CD", "")).strip()
             if not ticker or (etf_tickers is not None and ticker not in etf_tickers):
@@ -308,19 +287,6 @@ class KRXClient:
                 buy_v = parse_int(row.get("BID_TRDVAL"), 0) or 0
                 net_v = parse_int(row.get("NETBID_TRDVAL"))
                 net_v = (buy_v - sell_v) if net_v is None else net_v
-                logger.info("DIAG agg base person net=%s buy=%s sell=%s", net_v, buy_v, sell_v)
-                agg_variants = [
-                    ("trdDd", {"trdDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false"}),
-                    ("trdDd+etfEF", {"trdDd": yyyymmdd, "share": "1", "money": "1", "csvxls_isNo": "false", "etf": "EF"}),
-                    ("trdDd+STK", {"trdDd": yyyymmdd, "mktId": "STK", "share": "1", "money": "1", "csvxls_isNo": "false", "etf": "EF"}),
-                ]
-                for nm, p in agg_variants:
-                    try:
-                        out = self.post_krx_bld("dbms/MDC/STAT/standard/MDCSTAT04901", p).get("output", [])
-                        per = [r for r in out if str(r.get("INVST_TP_NM", "")).strip() == "개인"]
-                        logger.info("DIAGA %s rows=%d person=%s", nm, len(out), str(per[:1])[:300])
-                    except Exception as exc:
-                        logger.info("DIAGA %s failed: %s", nm, exc)
                 return {"buy_value": buy_v, "sell_value": sell_v, "net_value": net_v}
         return None
 
