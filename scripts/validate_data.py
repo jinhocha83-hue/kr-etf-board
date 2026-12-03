@@ -121,6 +121,7 @@ def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> Li
             )
 
     if available and not stale and _version_at_least(data.get("schema_version"), (2, 3, 0)):
+        strict_returns = _version_at_least(data.get("schema_version"), (2, 4, 0))
         periods = rf.get("periods")
         if not isinstance(periods, dict) or not periods:
             errors.append("retail_flow.periods missing (당일/1주일/한달/1년/YTD 기간별 수급).")
@@ -152,6 +153,24 @@ def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> Li
                         if prev is not None and ((not asc and nv > prev) or (asc and nv < prev)):
                             errors.append(f"retail_flow.periods.{pkey}.{key} sorting violated at index {idx}")
                         prev = nv
+                        if strict_returns:
+                            if "return_pct" not in row:
+                                errors.append(
+                                    f"retail_flow.periods.{pkey}.{key}[{idx}] missing return_pct (기간 수익률)"
+                                )
+                            elif row.get("return_pct") is not None and not math.isfinite(float(row["return_pct"])):
+                                errors.append(
+                                    f"retail_flow.periods.{pkey}.{key}[{idx}] invalid return_pct: {row.get('return_pct')}"
+                                )
+                if strict_returns:
+                    basis = block.get("return_basis") or {}
+                    if not basis:
+                        errors.append(f"retail_flow.periods.{pkey}.return_basis missing")
+                    elif pkey != "1D" and not basis.get("matches_returns_tab"):
+                        errors.append(
+                            f"retail_flow.periods.{pkey} 수익률이 기간 수익률 탭 기준이 아님 "
+                            f"(matches_returns_tab={basis.get('matches_returns_tab')})"
+                        )
                 for key in ("core_1x_top_buy", "core_1x_top_sell"):
                     for idx, row in enumerate(block.get(key) or [], 1):
                         if row.get("is_leveraged_inverse"):

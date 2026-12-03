@@ -473,6 +473,86 @@ class TestETFBoardV2(unittest.TestCase):
         self.assertEqual(block["top_buy"][0]["fluct_rate"], 2.46)
         self.assertIsNone(block["top_sell"][0]["fluct_rate"])
 
+    def test_period_block_uses_period_return_not_day_change(self):
+        """기간 개인 순매수 표의 수익률은 그 기간 수익률이어야 한다(당일 등락률 재사용 금지)."""
+        flows = [
+            {"ticker": "069500", "name": "KODEX 200", "buy_value": 300, "sell_value": 100,
+             "net_value": 200, "net_volume": 10, "flow_source": "krx_mdcstat04901"},
+            {"ticker": "360750", "name": "TIGER 미국S&P500", "buy_value": 100, "sell_value": 500,
+             "net_value": -400, "net_volume": -20, "flow_source": "krx_mdcstat04901"},
+        ]
+        prices = {
+            "069500": {"name": "KODEX 200", "change_pct": 2.46, "value": 100, "aum": 100},
+            "360750": {"name": "TIGER 미국S&P500", "change_pct": -1.11, "value": 90, "aum": 80},
+        }
+        block = build_retail_period_block(
+            flows, prices, "한달", "20261103", "20261203", None,
+            {"official": 2, "estimated": 0, "universe": 2},
+            period_returns={"069500": 12.34},
+            return_meta={
+                "label": "1개월", "start_date": "2026-11-03", "end_date": "2026-12-03",
+                "method": "KRX Official MDCSTAT04401 (Exchange-Adjusted)",
+            },
+        )
+        buy = block["top_buy"][0]
+        self.assertEqual(buy["return_pct"], 12.34)      # 기간 수익률
+        self.assertEqual(buy["change_pct"], 2.46)      # 당일 등락률은 그대로 남긴다
+        sell = block["top_sell"][0]
+        self.assertIsNone(sell["return_pct"])          # 기간 수익률 없음 → 당일 값을 대신 쓰지 않는다
+        basis = block["return_basis"]
+        self.assertEqual(basis["kind"], "period")
+        self.assertTrue(basis["matches_returns_tab"])
+        self.assertEqual(basis["missing_count"], 1)
+        self.assertEqual(basis["label"], "1개월")
+        self.assertEqual(basis["start_date"], "2026-11-03")
+
+    def test_validation_requires_period_return_in_period_rows(self):
+        def row(ticker, nv):
+            return {"ticker": ticker, "name": "x", "net_value": nv, "net_value_eok": nv / 1e8,
+                    "buy_value": 0, "sell_value": 0, "flow_source": "krx_mdcstat04901"}
+
+        periods = {}
+        for pkey in ("1D", "1W", "1M", "1Y", "YTD"):
+            periods[pkey] = {
+                "start_date": "2026-12-01", "end_date": "2026-12-03",
+                "market_summary": {"total_net_value_eok": 10.0},
+                "coverage": {"official": 1, "estimated": 0},
+                "top_buy": [row("069500", 100_0000_0000)],
+                "top_sell": [row("360750", -100_0000_0000)],
+                "core_1x_top_buy": [], "core_1x_top_sell": [],
+            }
+        data = {
+            "schema_version": "2.4.0", "is_sample": False, "as_of_date": "2026-12-03",
+            "total_etf_count": 900,
+            "validation": {"double_check": {
+                "overall_passed": True,
+                "retail_aggregate": {"enabled": True, "passed": True},
+            }},
+            "retail_flow": {
+                "available": True,
+                "market_summary": {"total_net_value_eok": 10.0, "total_buy_value_eok": 5.0,
+                                   "total_sell_value_eok": 1.0, "retail_source": "MDCSTAT04801"},
+                "top_buy": [row("069500", 100_0000_0000)],
+                "top_sell": [row("360750", -100_0000_0000)],
+                "periods": periods,
+            },
+            "returns": {},
+        }
+        errs = validate_daily_board(data, allow_sample=False)
+        self.assertTrue(any("return_pct" in e for e in errs))
+        self.assertTrue(any("return_basis missing" in e for e in errs))
+
+        for pkey, block in periods.items():
+            block["return_basis"] = {
+                "kind": "day" if pkey == "1D" else "period", "label": "1개월",
+                "matches_returns_tab": True, "missing_count": 0,
+            }
+            for key in ("top_buy", "top_sell"):
+                for r in block[key]:
+                    r["return_pct"] = 5.5
+        errs_fixed = validate_daily_board(data, allow_sample=False)
+        self.assertFalse(any("return_pct" in e or "return_basis" in e for e in errs_fixed))
+
     def test_estimated_rows_are_tagged_and_not_gated(self):
         flows = [
             {"ticker": "069500", "name": "KODEX 200", "buy_value": 300, "sell_value": 100,

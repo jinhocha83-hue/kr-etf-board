@@ -260,6 +260,10 @@ def build_retail_flow_rankings(
             "flow_source": flow_source,
             "change_pct": p.get("change_pct"),
             "fluct_rate": p.get("change_pct"),
+            # 당일 블록의 수익률 = 당일 등락률. 기간 블록은 기간 수익률로 덮어쓴다.
+            "return_pct": (
+                None if p.get("change_pct") is None else round(float(p["change_pct"]), 2)
+            ),
             "trade_value_eok": round((p.get("value", 0)) / 1e8, 2),
             "aum_eok": round((p.get("aum", 0)) / 1e8, 1),
             "is_leveraged_inverse": is_leveraged_or_inverse(name),
@@ -443,8 +447,16 @@ def build_retail_period_block(
     market_flow: Optional[Dict[str, Any]],
     coverage: Dict[str, Any],
     top_n: int = TOP_N,
+    period_returns: Optional[Dict[str, float]] = None,
+    return_meta: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Rank one period's per-ETF retail net flow (KRX 기간합계 + tagged estimates)."""
+    """Rank one period's per-ETF retail net flow (KRX 기간합계 + tagged estimates).
+
+    ``period_returns`` is the ticker → 기간 수익률 map of the matching period in
+    the returns section, so the 수익률 badge on a period tab is the period return and
+    not the day's change. A ticker without a period return keeps ``return_pct: None``
+    (shown as '수익률 -') instead of borrowing the day's number.
+    """
     enriched: List[Dict[str, Any]] = []
     official_row_count = 0
     estimated_row_count = 0
@@ -454,6 +466,7 @@ def build_retail_period_block(
     covered_trade_won = 0
     net_buy_count = 0
     net_sell_count = 0
+    return_missing = 0
 
     for row in flow_rows:
         ticker = row["ticker"]
@@ -474,6 +487,18 @@ def build_retail_period_block(
         elif nv < 0:
             net_sell_count += 1
         name = p.get("name") or row.get("name") or ""
+        period_ret: Optional[float] = None
+        if period_returns is not None:
+            raw_ret = period_returns.get(ticker)
+            if raw_ret is not None:
+                try:
+                    raw_float = float(raw_ret)
+                except (TypeError, ValueError):
+                    raw_float = None
+                if raw_float is not None and math.isfinite(raw_float):
+                    period_ret = round(raw_float, 2)
+            if period_ret is None:
+                return_missing += 1
         enriched.append({
             "ticker": ticker,
             "name": name,
@@ -485,6 +510,7 @@ def build_retail_period_block(
             "flow_source": source,
             "change_pct": p.get("change_pct"),
             "fluct_rate": p.get("change_pct"),
+            "return_pct": period_ret,
             "trade_value_eok": round((p.get("value", 0) or 0) / 1e8, 2),
             "aum_eok": round((p.get("aum", 0) or 0) / 1e8, 1),
             "is_leveraged_inverse": is_leveraged_or_inverse(name),
@@ -508,6 +534,18 @@ def build_retail_period_block(
         source += f" + 네이버 금융 일별 개인순매수 추정 {estimated_row_count}종목"
     if official:
         source += " / 시장 기간합계: KRX MDCSTAT04801"
+
+    return_basis = {
+        "kind": "period" if (period_returns is not None or return_meta is not None) else "day",
+        "label": (return_meta or {}).get("label") or label,
+        "start_date": (return_meta or {}).get("start_date") or format_iso_date(start_yyyymmdd),
+        "end_date": (return_meta or {}).get("end_date") or format_iso_date(end_yyyymmdd),
+        "method": (return_meta or {}).get("method") or "KRX Official Daily FLUC_RT",
+        "matches_returns_tab": period_returns is not None,
+        "missing_count": return_missing if period_returns is not None else 0,
+    }
+    if return_meta is not None and period_returns is None:
+        return_basis["note"] = "수급 기준일과 수익률 기준일이 달라 기간 수익률을 표시하지 않음"
 
     return {
         "label": label,
@@ -533,6 +571,7 @@ def build_retail_period_block(
             ),
         },
         "coverage": coverage,
+        "return_basis": return_basis,
         "top_buy": all_buys[:top_n],
         "top_sell": all_sells[:top_n],
         "core_1x_top_buy": core_buys[:top_n],
@@ -547,8 +586,14 @@ def collect_retail_periods(
     ordered_items: List[Dict[str, Any]],
     price_map: Dict[str, Dict[str, Any]],
     retail_flow: Dict[str, Any],
+    period_returns: Optional[Dict[str, Dict[str, float]]] = None,
+    returns_blocks: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Build the 당일/1주일/한달/1년/YTD retail blocks for the board."""
+    """Build the 당일/1주일/한달/1년/YTD retail blocks for the board.
+
+    ``period_returns`` (period → ticker → 수익률) and ``returns_blocks`` (the returns
+    section's own blocks) give each period tab the same 수익률 the 기간별 수익률 tab shows.
+    """
     periods: Dict[str, Any] = {}
     day_iso = format_iso_date(as_of_yyyymmdd)
     ms = retail_flow.get("market_summary") or {}
@@ -565,6 +610,15 @@ def collect_retail_periods(
             "estimated": int(ms.get("estimated_row_count") or 0),
             "universe": int(ms.get("covered_etf_count") or 0),
             "note": "당일 개인 순매수 = KRX 04901 종목별 공식 + 응답 거부 종목 네이버 추정",
+        },
+        "return_basis": {
+            "kind": "day",
+            "label": "당일",
+            "start_date": day_iso,
+            "end_date": day_iso,
+            "method": "KRX Official Daily FLUC_RT",
+            "matches_returns_tab": True,
+            "missing_count": 0,
         },
         "top_buy": retail_flow.get("top_buy") or [],
         "top_sell": retail_flow.get("top_sell") or [],
@@ -666,6 +720,8 @@ def collect_retail_periods(
             as_of_yyyymmdd,
             market_flow,
             coverage,
+            period_returns=(period_returns or {}).get(key),
+            return_meta=(returns_blocks or {}).get(key),
         )
         logger.info(
             "Retail period %s (%s~%s): official %d + estimated %d of %d candidates, %.1fs",
@@ -705,6 +761,8 @@ def collect_retail_flow(
     price_map: Dict[str, Dict[str, Any]],
     basic_info: Dict[str, Dict[str, Any]],
     now_kst: datetime,
+    period_returns: Optional[Dict[str, Dict[str, float]]] = None,
+    returns_blocks: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Build the retail block from KRX (official) plus a tagged Naver estimate for gaps."""
     items, missing_isin = build_retail_universe(price_map, basic_info)
@@ -840,6 +898,8 @@ def collect_retail_flow(
             ordered,
             price_map,
             retail_flow,
+            period_returns=period_returns,
+            returns_blocks=returns_blocks,
         )
     except Exception as exc:  # a period failure must not lose the 당일 block
         logger.warning("Retail period blocks skipped: %s", exc)
@@ -912,6 +972,12 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
         **build_return_rankings(d1_records, top_n=20),
     }
 
+    # 기간별 개인 순매수 표의 수익률 배지가 당일 등락률을 재사용하던 버그를 막기 위해,
+    # 수익률 섹션에서 실제로 계산한 종목별 기간 수익률을 그대로 넘겨준다.
+    period_return_map: Dict[str, Dict[str, float]] = {
+        "1D": {r["ticker"]: r["return_pct"] for r in d1_records}
+    }
+
     for pkey, plabel in PERIOD_SPECS[1:]:
         anchor_target = compute_anchor_target(as_of_date, pkey)
         start_yyyymmdd, start_rows = client.resolve_trading_day(anchor_target)
@@ -962,6 +1028,7 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
             "method": method_label,
             **build_return_rankings(period_records, top_n=20),
         }
+        period_return_map[pkey] = {r["ticker"]: r["return_pct"] for r in period_records}
 
     # Retail Flow (MDCSTAT04801 market total + MDCSTAT04901 per-ETF) + Double-check 2
     retail_flow: Dict[str, Any] = {
@@ -979,7 +1046,8 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
     retail_double_check: Dict[str, Any] = {"enabled": False, "passed": False}
 
     if has_login:
-        collected = collect_retail_flow(client, as_of_yyyymmdd, price_map, basic_info, now_kst)
+        collected = collect_retail_flow(client, as_of_yyyymmdd, price_map, basic_info, now_kst,
+                                       period_returns=period_return_map, returns_blocks=returns_by_period)
         if collected.get("available"):
             retail_flow = collected["retail_flow"]
             market_flow = collected.get("market_flow")
@@ -1026,6 +1094,13 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
                             ordered_universe,
                             price_map,
                             retail_flow,
+                            # 수급 기준일과 수익률 기준일이 같은 때만 기간 수익률을 붙인다.
+                            period_returns=(
+                                period_return_map
+                                if carried_iso == format_iso_date(as_of_yyyymmdd)
+                                else None
+                            ),
+                            returns_blocks=returns_by_period,
                         )
                     except Exception as exc:
                         logger.warning("Retail period blocks (carried day) skipped: %s", exc)
@@ -1053,7 +1128,7 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
     overall_ok = bool(price_ok and retail_ok)
 
     payload = {
-        "schema_version": "2.3.0",
+        "schema_version": "2.4.0",
         "is_sample": False,
         "generated_at_kst": now_kst.isoformat(timespec="seconds"),
         "as_of_date": format_iso_date(as_of_yyyymmdd),
@@ -1065,6 +1140,7 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
             "prices": "KRX Open API (etf_bydd_trd) + MDCSTAT04301 Double-Check",
             "retail_flow": retail_flow.get("source") or "KRX MDCSTAT04801 (ETF 전체 투자자별) + MDCSTAT04901 (ETF 개별종목 투자자별)",
             "period_returns": "KRX MDCSTAT04401 (수정등락률) / NAV 교차검증",
+            "retail_period_returns": "기간별 개인 순매수 표의 수익률 배지 = returns[pkey] 기간 수익률(종목별) 그대로 사용",
         },
         "validation": {
             "listing_age_filter": True,

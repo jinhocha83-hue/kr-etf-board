@@ -228,7 +228,7 @@
         </div>
         <span class="flex flex-col sm:flex-row sm:items-center sm:gap-1.5 text-xs text-slate-500 sm:text-right">
           <span id="ts-retail-flow" class="font-medium text-slate-600 tabular-nums">-</span>
-          <span class="text-slate-400">(단위: 억원 · 등락률 배지 = 당일 종가)</span>
+          <span class="text-slate-400">(단위: 억원 · 배지 = 선택 기간 수익률)</span>
         </span>
       </div>
 
@@ -247,7 +247,7 @@
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
                   <th class="py-2 px-3 w-9 text-center">#</th>
-                  <th class="py-2 px-3">종목명 / 당일 등락률</th>
+                  <th class="py-2 px-3">종목명 / <span class="retail-pct-label">당일 등락률</span></th>
                   <th class="py-2 px-3 text-right w-28">순매수(억)</th>
                   <th class="py-2 px-3 text-right w-20">거래대금</th>
                 </tr>
@@ -274,7 +274,7 @@
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
                   <th class="py-2 px-3 w-9 text-center">#</th>
-                  <th class="py-2 px-3">종목명 / 당일 등락률</th>
+                  <th class="py-2 px-3">종목명 / <span class="retail-pct-label">당일 등락률</span></th>
                   <th class="py-2 px-3 text-right w-28">순매도(억)</th>
                   <th class="py-2 px-3 text-right w-20">거래대금</th>
                 </tr>
@@ -902,7 +902,13 @@
       const periodBlock = (dailyRf.periods || {})[state.retailPeriod];
       const periodMissing = state.retailPeriod !== '1D' && !periodBlock;
       const isPeriodView = state.retailPeriod !== '1D' && !!periodBlock;
-      const rf = isPeriodView ? periodBlock : dailyRf;      const rawBuys = state.excludeLev && rf.core_1x_top_buy ? rf.core_1x_top_buy : (rf.top_buy || []);
+      const rf = isPeriodView ? periodBlock : dailyRf;
+      // 선택 기간 수익률 배지 라벨 — 당일 탭은 당일 등락률, 기간 탭은 그 기간 수익률.
+      const pctLabel = isPeriodView
+        ? ((periodBlock.return_basis && periodBlock.return_basis.label) || RETAIL_PERIOD_LABELS[state.retailPeriod] || '기간') + ' 수익률'
+        : '당일 등락률';
+      document.querySelectorAll('.retail-pct-label').forEach(el => { el.textContent = pctLabel; });
+      const rawBuys = state.excludeLev && rf.core_1x_top_buy ? rf.core_1x_top_buy : (rf.top_buy || []);
       const rawSells = state.excludeLev && rf.core_1x_top_sell ? rf.core_1x_top_sell : (rf.top_sell || []);
       const q = state.searchQuery.trim().toLowerCase();
       const filterFn = r => {
@@ -931,12 +937,14 @@
           const pctW = Math.min(100, Math.round((Math.abs(r.net_value_eok || 0) / maxAbs) * 100));
           const valCls = isBuy ? 'text-red-600' : 'text-blue-600';
           const barCls = isBuy ? 'bg-red-500' : 'bg-blue-500';
-          const chgRaw = (r.fluct_rate === undefined || r.fluct_rate === null) ? r.change_pct : r.fluct_rate;
+          const chgRaw = isPeriodView
+            ? r.return_pct
+            : ((r.fluct_rate === undefined || r.fluct_rate === null) ? r.change_pct : r.fluct_rate);
           const hasChg = chgRaw !== null && chgRaw !== undefined && !Number.isNaN(Number(chgRaw));
           const chgNum = hasChg ? Number(chgRaw) : 0;
           const chgBadge = hasChg
             ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border tabular-nums ${chgNum > 0 ? 'bg-red-50 text-red-600 border-red-200' : chgNum < 0 ? 'bg-blue-50 text-blue-600 border-blue-200' : 'bg-slate-100 text-slate-500 border-slate-200'}">${chgNum > 0 ? '\u25B2' : chgNum < 0 ? '\u25BC' : '\u2013'} ${fmtPct(chgNum)}</span>`
-            : '<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border bg-slate-100 text-slate-400 border-slate-200">등락 -</span>';
+            : `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border bg-slate-100 text-slate-400 border-slate-200">${isPeriodView ? '수익률 -' : '등락 -'}</span>`;
           const url = `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.ticker)}`;
           const estBadge = String(r.flow_source || '').startsWith('naver')
             ? '<span class="ml-1 px-1 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-bold align-middle">추정</span>'
@@ -969,8 +977,13 @@
         tsEl.textContent = `${RETAIL_PERIOD_LABELS[state.retailPeriod] || ''} 기간 데이터 준비 중 · 다음 갱신부터 제공`;
       } else if (isPeriodView) {
         const cov = periodBlock.coverage || {};
+        const rb = periodBlock.return_basis || {};
+        const basisNote = rb.matches_returns_tab
+          ? ` · 배지 = ${rb.label || periodBlock.label} 수익률(${rb.start_date || periodBlock.start_date}~${rb.end_date || periodBlock.end_date}, ${rb.method || 'KRX'} 기준)`
+          : (rb.note ? ` · ${rb.note}` : '');
         tsEl.textContent = `${periodBlock.start_date} ~ ${periodBlock.end_date} · 수집 ${stamp} `
-          + `(${periodBlock.label} 누적 · 공식 ${fmtNum(cov.official || 0)} + 추정 ${fmtNum(cov.estimated || 0)}종목)`;
+          + `(${periodBlock.label} 누적 · 공식 ${fmtNum(cov.official || 0)} + 추정 ${fmtNum(cov.estimated || 0)}종목)`
+          + basisNote;
       } else {
         tsEl.textContent = rfTs
           ? `기준일 ${rfTs.as_of_date} · 수집 ${rfTs.updated_at_kst} (${rfTs.status_label})`
@@ -1179,10 +1192,12 @@
         && !(state.excludeLev && r.is_leveraged_inverse);
       const take = (rows, n = 5) => (rows || []).filter(keep).slice(0, n);
       const chgText = r => {
-        const v = (r.fluct_rate === undefined || r.fluct_rate === null) ? r.change_pct : r.fluct_rate;
+        const v = isPeriod
+          ? r.return_pct
+          : ((r.fluct_rate === undefined || r.fluct_rate === null) ? r.change_pct : r.fluct_rate);
         return (v === null || v === undefined || Number.isNaN(Number(v))) ? '-' : fmtPct(v);
       };
-      const flowLine = (r, i) => `${i + 1}. ${r.name} (${r.ticker}) ${fmtEok(r.net_value_eok, true)}억 · ${chgText(r)}`;
+      const flowLine = (r, i) => `${i + 1}. ${r.name} (${r.ticker}) ${fmtEok(r.net_value_eok, true)}억 · ${isPeriod ? periodLabel + ' 수익률 ' : ''}${chgText(r)}`;
       const retLine = (r, i) => `${i + 1}. ${r.name} (${r.ticker}) ${fmtPct(r.return_pct)}`;
 
       const lines = [`[KR ETF Board] ${d.as_of_date || '-'} 기준`];
@@ -1210,7 +1225,9 @@
 
       lines.push('',
         state.excludeLev ? '· 레버리지·인버스 제외 기준' : '· 레버리지·인버스 포함',
-        '· 등락률은 당일 종가 기준 · 출처 KRX (2중 교차검증 통과 데이터)');
+        isPeriod
+          ? `· 개인 수급 수익률 배지 = ${periodLabel} 수익률(기간별 수익률 탭과 동일 기준) · 출처 KRX (2중 교차검증 통과 데이터)`
+          : '· 등락률은 당일 종가 기준 · 출처 KRX (2중 교차검증 통과 데이터)');
       return lines.join('\n');
     }
 
