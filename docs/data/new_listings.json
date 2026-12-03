@@ -2,31 +2,31 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-02T20:48:25+09:00",
+  "generated_at_kst": "2026-12-03T10:55:06+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
       "as_of": "2026-12-01",
-      "checked_at_kst": "2026-12-02 20:48 KST",
+      "checked_at_kst": "2026-12-03 10:55 KST",
       "label": "최근 7일 기준"
     },
     "DART_FILING": {
       "as_of": "2026-12-02",
-      "checked_at_kst": "2026-12-02 20:48 KST",
+      "checked_at_kst": "2026-12-03 10:55 KST",
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
       "as_of": "2026-11-27",
-      "checked_at_kst": "2026-12-02 20:48 KST",
+      "checked_at_kst": "2026-12-03 10:55 KST",
       "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-02T19:02:56+09:00",
+      "carryover_source": "previous_file:2026-12-02T20:48:25+09:00",
       "label": "지난 금요일(11/27) 발표 유지"
     }
   },
   "counts": {
-    "ISIN_ISSUED": 4,
-    "DART_FILING": 4,
+    "ISIN_ISSUED": 3,
+    "DART_FILING": 2,
     "KRX_LISTING": 3,
-    "total": 11
+    "total": 8
   },
   "stages": {
     "ISIN_ISSUED": [
@@ -68,19 +68,6 @@
         "is_amended": false,
         "source": "Telegram @NewETFKR",
         "url": "https://t.me/NewETFKR/620"
-      },
-      {
-        "id": "tg:NewETFKR/617",
-        "stage": "ISIN_ISSUED",
-        "date": "2026-11-25",
-        "product_name": "SOL 미국AI광통신TOP2플러스",
-        "title": "[표준코드 발급] 신한 SOL 미국AI광통신TOP2플러스증권상장지수투자신탁[주식]",
-        "summary": "",
-        "isin": "",
-        "issuer": "신한자산운용",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://t.me/NewETFKR/617"
       }
     ],
     "DART_FILING": [
@@ -109,32 +96,6 @@
         "is_amended": false,
         "source": "Telegram @NewETFKR",
         "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000812"
-      },
-      {
-        "id": "tg:NewETFKR/619",
-        "stage": "DART_FILING",
-        "date": "2026-11-25",
-        "product_name": "하나1Q200커버드콜액티브",
-        "title": "[DART 일괄신고서] 하나1Q200커버드콜액티브증권상장지수투자신탁",
-        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000435",
-        "isin": "",
-        "issuer": "하나자산운용",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000435"
-      },
-      {
-        "id": "tg:NewETFKR/618",
-        "stage": "DART_FILING",
-        "date": "2026-11-25",
-        "product_name": "DB마이티국고채10년액티브",
-        "title": "[DART 일괄신고서] DB마이티국고채10년액티브증권상장지수투자신탁",
-        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000168",
-        "isin": "",
-        "issuer": "기타운용사",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000168"
       }
     ],
     "KRX_LISTING": [
@@ -220,19 +181,6 @@
       "url": "https://t.me/NewETFKR/620"
     },
     {
-      "id": "tg:NewETFKR/617",
-      "stage": "ISIN_ISSUED",
-      "date": "2026-11-25",
-      "product_name": "SOL 미국AI광통신TOP2플러스",
-      "title": "[표준코드 발급] 신한 SOL 미국AI광통신TOP2플러스증권상장지수투자신탁[주식]",
-      "summary": "",
-      "isin": "",
-      "issuer": "신한자산운용",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://t.me/NewETFKR/617"
-    },
-    {
       "id": "tg:NewETFKR/624",
       "stage": "DART_FILING",
       "date": "2026-12-02",
@@ -257,32 +205,6 @@
       "is_amended": false,
       "source": "Telegram @NewETFKR",
       "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000812"
-    },
-    {
-      "id": "tg:NewETFKR/619",
-      "stage": "DART_FILING",
-      "date": "2026-11-25",
-      "product_name": "하나1Q200커버드콜액티브",
-      "title": "[DART 일괄신고서] 하나1Q200커버드콜액티브증권상장지수투자신탁",
-      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000435",
-      "isin": "",
-      "issuer": "하나자산운용",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000435"
-    },
-    {
-      "id": "tg:NewETFKR/618",
-      "stage": "DART_FILING",
-      "date": "2026-11-25",
-      "product_name": "DB마이티국고채10년액티브",
-      "title": "[DART 일괄신고서] DB마이티국고채10년액티브증권상장지수투자신탁",
-      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000168",
-      "isin": "",
-      "issuer": "기타운용사",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000168"
     },
     {
       "id": "krx:261116055:1",
