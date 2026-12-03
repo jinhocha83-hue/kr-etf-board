@@ -226,7 +226,7 @@
             <button data-retail-period="YTD" type="button" class="retail-period-pill px-3 py-1 rounded-lg text-xs font-bold transition">YTD</button>
           </div>
         </div>
-        <span class="flex flex-col sm:flex-row sm:items-center sm:gap-1.5 text-xs text-slate-500 sm:text-right">
+        <span class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:gap-1.5 text-xs text-slate-500 sm:text-right sm:justify-end">
           <span id="ts-retail-flow" class="font-medium text-slate-600 tabular-nums">-</span>
           <span class="text-slate-400">(단위: 억원 · 배지 = 선택 기간 수익률)</span>
         </span>
@@ -978,8 +978,10 @@
       } else if (isPeriodView) {
         const cov = periodBlock.coverage || {};
         const rb = periodBlock.return_basis || {};
+        const sameWindow = rb.start_date === periodBlock.start_date && rb.end_date === periodBlock.end_date;
+        const methodLabel = String(rb.method || '').includes('MDCSTAT04401') ? 'KRX 수정등락률' : '종가 기준';
         const basisNote = rb.matches_returns_tab
-          ? ` · 배지 = ${rb.label || periodBlock.label} 수익률(${rb.start_date || periodBlock.start_date}~${rb.end_date || periodBlock.end_date}, ${rb.method || 'KRX'} 기준)`
+          ? ` · 배지 = ${rb.label || periodBlock.label} 수익률(${sameWindow ? '' : `${rb.start_date}~${rb.end_date} · `}${methodLabel})`
           : (rb.note ? ` · ${rb.note}` : '');
         tsEl.textContent = `${periodBlock.start_date} ~ ${periodBlock.end_date} · 수집 ${stamp} `
           + `(${periodBlock.label} 누적 · 공식 ${fmtNum(cov.official || 0)} + 추정 ${fmtNum(cov.estimated || 0)}종목)`
