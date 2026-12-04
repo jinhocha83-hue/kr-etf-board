@@ -2,7 +2,7 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-04T15:51:22+09:00",
+  "generated_at_kst": "2026-12-04T16:05:30+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
       "as_of": "2026-12-03",
@@ -15,18 +15,18 @@
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
-      "as_of": "2026-11-27",
-      "checked_at_kst": "2026-12-04 15:51 KST",
-      "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-04T13:47:07+09:00",
-      "label": "지난 금요일(11/27) 발표 유지"
+      "as_of": "2026-12-04",
+      "checked_at_kst": "2026-12-04 16:05 KST",
+      "is_prev_week_carryover": false,
+      "carryover_source": "fetched",
+      "label": "금요일 KRX 보도자료 반영"
     }
   },
   "counts": {
     "ISIN_ISSUED": 4,
     "DART_FILING": 5,
-    "KRX_LISTING": 3,
-    "total": 12
+    "KRX_LISTING": 5,
+    "total": 14
   },
   "stages": {
     "ISIN_ISSUED": [
@@ -152,43 +152,69 @@
     ],
     "KRX_LISTING": [
       {
-        "id": "krx:261116055:1",
+        "id": "krx:261216083:1",
         "stage": "KRX_LISTING",
-        "date": "2026-11-27",
-        "product_name": "IBK K-AI반도체코어테크TOP3채권혼합50",
-        "title": "[신규상장 공지] IBK K-AI반도체코어테크TOP3채권혼합50 (상장 2026-12-01)",
-        "summary": "IBK자산운용 · FnGuide K-AI 반도체코어테크 TOP3 채권혼합 지수 · 총보수 0.18% (반도체 시총 상위 3종목 + 국고통안채 5:5)",
+        "date": "2026-12-04",
+        "product_name": "1Q 200커버드콜액티브",
+        "title": "[신규상장 공지] 1Q 200커버드콜액티브 (상장예정 2026-12-08)",
+        "summary": "하나자산운용 · 코스피 200 위클리 고정 30% 커버드콜 지수 · 총보수 0.491% · 실물(액티브) · 시황에 따라 옵션매도비중을 조정해 초과수익 추구",
         "isin": "",
-        "issuer": "IBK자산운용",
+        "issuer": "하나자산운용",
         "is_amended": false,
         "source": "KRX 보도자료",
-        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116055"
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216083"
       },
       {
-        "id": "krx:261116055:2",
+        "id": "krx:261216083:2",
         "stage": "KRX_LISTING",
-        "date": "2026-11-27",
-        "product_name": "ACE 미국AI TOP6 Plus",
-        "title": "[신규상장 공지] ACE 미국AI TOP6 Plus (상장 2026-12-01)",
-        "summary": "한국투자신탁운용 · Akros U.S. AI TOP6 Plus 지수 · 총보수 0.450% (미국 AI모델 6개사 + AI인프라 4개사 패시브)",
+        "date": "2026-12-04",
+        "product_name": "마이티 국고채10년액티브",
+        "title": "[신규상장 공지] 마이티 국고채10년액티브 (상장예정 2026-12-08)",
+        "summary": "DB자산운용 · KIS 국고채 10년지수(총수익) · 총보수 0.060% · 실물(액티브) · 10년 만기 국고채 3종목(지표물 및 직전 지표물 2종목) 투자",
         "isin": "",
-        "issuer": "한국투자신탁운용",
+        "issuer": "DB자산운용",
         "is_amended": false,
         "source": "KRX 보도자료",
-        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116055"
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216083"
       },
       {
-        "id": "krx:261116055:3",
+        "id": "krx:261216083:3",
         "stage": "KRX_LISTING",
-        "date": "2026-11-27",
-        "product_name": "TIGER 미국3개지수액티브",
-        "title": "[신규상장 공지] TIGER 미국3개지수액티브 (상장 2026-12-01)",
-        "summary": "미래에셋자산운용 · S&P 500 비교지수 · 총보수 0.03% (S&P500·나스닥100·다우존스 배당100 재간접 액티브)",
+        "date": "2026-12-04",
+        "product_name": "HANARO 글로벌AI반도체파운드리TOP3+",
+        "title": "[신규상장 공지] HANARO 글로벌AI반도체파운드리TOP3+ (상장예정 2026-12-08)",
+        "summary": "NH-Amundi자산운용 · Akros 글로벌AI반도체파운드리TOP3+ 지수 · 총보수 0.45% · 실물(패시브) · 한국·미국 AI 반도체 특화 파운드리 3종목(60%) 및 관련 공정 10종목 투자",
         "isin": "",
-        "issuer": "미래에셋자산운용",
+        "issuer": "NH-Amundi자산운용",
         "is_amended": false,
         "source": "KRX 보도자료",
-        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116055"
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216083"
+      },
+      {
+        "id": "krx:261216083:4",
+        "stage": "KRX_LISTING",
+        "date": "2026-12-04",
+        "product_name": "KIWOOM 미국반도체TOP10커버드콜",
+        "title": "[신규상장 공지] KIWOOM 미국반도체TOP10커버드콜 (상장예정 2026-12-08)",
+        "summary": "키움투자자산운용 · Akros 미국 반도체 TOP10 커버드콜 지수 · 총보수 0.45% · 실물(패시브) · 미 반도체 시총 상위 10종목 및 상위 5종목 30% 개별주식 콜옵션 매도",
+        "isin": "",
+        "issuer": "키움투자자산운용",
+        "is_amended": false,
+        "source": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216083"
+      },
+      {
+        "id": "krx:261216083:5",
+        "stage": "KRX_LISTING",
+        "date": "2026-12-04",
+        "product_name": "SOL 마이크론커버드콜채권혼합",
+        "title": "[신규상장 공지] SOL 마이크론커버드콜채권혼합 (상장예정 2026-12-08)",
+        "summary": "신한자산운용 · KEDI 마이크론커버드콜 채권혼합지수 · 총보수 0.35% · 실물(패시브) · 마이크론(MU) 위클리 커버드콜(30%) + 국내 단기 국고·통안채(70%) 혼합",
+        "isin": "",
+        "issuer": "신한자산운용",
+        "is_amended": false,
+        "source": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216083"
       }
     ]
   },
@@ -311,43 +337,69 @@
       "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000812"
     },
     {
-      "id": "krx:261116055:1",
+      "id": "krx:261216083:1",
       "stage": "KRX_LISTING",
-      "date": "2026-11-27",
-      "product_name": "IBK K-AI반도체코어테크TOP3채권혼합50",
-      "title": "[신규상장 공지] IBK K-AI반도체코어테크TOP3채권혼합50 (상장 2026-12-01)",
-      "summary": "IBK자산운용 · FnGuide K-AI 반도체코어테크 TOP3 채권혼합 지수 · 총보수 0.18% (반도체 시총 상위 3종목 + 국고통안채 5:5)",
+      "date": "2026-12-04",
+      "product_name": "1Q 200커버드콜액티브",
+      "title": "[신규상장 공지] 1Q 200커버드콜액티브 (상장예정 2026-12-08)",
+      "summary": "하나자산운용 · 코스피 200 위클리 고정 30% 커버드콜 지수 · 총보수 0.491% · 실물(액티브) · 시황에 따라 옵션매도비중을 조정해 초과수익 추구",
       "isin": "",
-      "issuer": "IBK자산운용",
+      "issuer": "하나자산운용",
       "is_amended": false,
       "source": "KRX 보도자료",
-      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116055"
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216083"
     },
     {
-      "id": "krx:261116055:2",
+      "id": "krx:261216083:2",
       "stage": "KRX_LISTING",
-      "date": "2026-11-27",
-      "product_name": "ACE 미국AI TOP6 Plus",
-      "title": "[신규상장 공지] ACE 미국AI TOP6 Plus (상장 2026-12-01)",
-      "summary": "한국투자신탁운용 · Akros U.S. AI TOP6 Plus 지수 · 총보수 0.450% (미국 AI모델 6개사 + AI인프라 4개사 패시브)",
+      "date": "2026-12-04",
+      "product_name": "마이티 국고채10년액티브",
+      "title": "[신규상장 공지] 마이티 국고채10년액티브 (상장예정 2026-12-08)",
+      "summary": "DB자산운용 · KIS 국고채 10년지수(총수익) · 총보수 0.060% · 실물(액티브) · 10년 만기 국고채 3종목(지표물 및 직전 지표물 2종목) 투자",
       "isin": "",
-      "issuer": "한국투자신탁운용",
+      "issuer": "DB자산운용",
       "is_amended": false,
       "source": "KRX 보도자료",
-      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116055"
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216083"
     },
     {
-      "id": "krx:261116055:3",
+      "id": "krx:261216083:3",
       "stage": "KRX_LISTING",
-      "date": "2026-11-27",
-      "product_name": "TIGER 미국3개지수액티브",
-      "title": "[신규상장 공지] TIGER 미국3개지수액티브 (상장 2026-12-01)",
-      "summary": "미래에셋자산운용 · S&P 500 비교지수 · 총보수 0.03% (S&P500·나스닥100·다우존스 배당100 재간접 액티브)",
+      "date": "2026-12-04",
+      "product_name": "HANARO 글로벌AI반도체파운드리TOP3+",
+      "title": "[신규상장 공지] HANARO 글로벌AI반도체파운드리TOP3+ (상장예정 2026-12-08)",
+      "summary": "NH-Amundi자산운용 · Akros 글로벌AI반도체파운드리TOP3+ 지수 · 총보수 0.45% · 실물(패시브) · 한국·미국 AI 반도체 특화 파운드리 3종목(60%) 및 관련 공정 10종목 투자",
       "isin": "",
-      "issuer": "미래에셋자산운용",
+      "issuer": "NH-Amundi자산운용",
       "is_amended": false,
       "source": "KRX 보도자료",
-      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116055"
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216083"
+    },
+    {
+      "id": "krx:261216083:4",
+      "stage": "KRX_LISTING",
+      "date": "2026-12-04",
+      "product_name": "KIWOOM 미국반도체TOP10커버드콜",
+      "title": "[신규상장 공지] KIWOOM 미국반도체TOP10커버드콜 (상장예정 2026-12-08)",
+      "summary": "키움투자자산운용 · Akros 미국 반도체 TOP10 커버드콜 지수 · 총보수 0.45% · 실물(패시브) · 미 반도체 시총 상위 10종목 및 상위 5종목 30% 개별주식 콜옵션 매도",
+      "isin": "",
+      "issuer": "키움투자자산운용",
+      "is_amended": false,
+      "source": "KRX 보도자료",
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216083"
+    },
+    {
+      "id": "krx:261216083:5",
+      "stage": "KRX_LISTING",
+      "date": "2026-12-04",
+      "product_name": "SOL 마이크론커버드콜채권혼합",
+      "title": "[신규상장 공지] SOL 마이크론커버드콜채권혼합 (상장예정 2026-12-08)",
+      "summary": "신한자산운용 · KEDI 마이크론커버드콜 채권혼합지수 · 총보수 0.35% · 실물(패시브) · 마이크론(MU) 위클리 커버드콜(30%) + 국내 단기 국고·통안채(70%) 혼합",
+      "isin": "",
+      "issuer": "신한자산운용",
+      "is_amended": false,
+      "source": "KRX 보도자료",
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216083"
     }
   ]
 }
