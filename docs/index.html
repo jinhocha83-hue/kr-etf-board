@@ -1000,8 +1000,10 @@
           : (cov.official || 0) > 0
             ? `공식 ${fmtNum(cov.official)} + 추정 ${fmtNum(cov.estimated)}종목`
             : `네이버 일별 합산 추정 ${fmtNum(cov.estimated || ranked)}종목`;
+        const lastDate = (periodBlock.market_summary || {}).period_last_date;
+        const lagNote = lastDate && lastDate !== periodBlock.end_date ? ` · 실데이터 ${lastDate}까지` : '';
         tsEl.textContent = `${periodBlock.start_date} ~ ${periodBlock.end_date}${days} · `
-          + `${periodBlock.label} 누적 개인 순매수(거래대금) · ${scope} ${fmtNum(ranked)}종목 순위 · ${srcNote}`
+          + `${periodBlock.label} 누적 개인 순매수(거래대금) · ${scope} ${fmtNum(ranked)}종목 순위 · ${srcNote}${lagNote}`
           + ` · 수집 ${stamp}` + basisNote;
         tsEl.title = cov.note || cov.scope || '';
       } else {
