@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import math
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -21,6 +22,24 @@ def _version_at_least(value: Any, target: tuple) -> bool:
     except ValueError:
         return False
     return parts >= target
+
+
+def _weekdays_between(start_iso: str, end_iso: str) -> int:
+    """Business days (Mon~Fri) in an inclusive ISO date window; 0 when unparseable."""
+    try:
+        start = date.fromisoformat(str(start_iso))
+        end = date.fromisoformat(str(end_iso))
+    except (TypeError, ValueError):
+        return 0
+    if end < start:
+        return 0
+    days = 0
+    cur = start
+    while cur <= end:
+        if cur.weekday() < 5:
+            days += 1
+        cur += timedelta(days=1)
+    return days
 
 
 def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> List[str]:
@@ -122,6 +141,7 @@ def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> Li
 
     if available and not stale and _version_at_least(data.get("schema_version"), (2, 3, 0)):
         strict_returns = _version_at_least(data.get("schema_version"), (2, 4, 0))
+        strict_coverage = _version_at_least(data.get("schema_version"), (2, 5, 0))
         periods = rf.get("periods")
         if not isinstance(periods, dict) or not periods:
             errors.append("retail_flow.periods missing (당일/1주일/한달/1년/YTD 기간별 수급).")
@@ -139,6 +159,8 @@ def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> Li
                     errors.append(f"retail_flow.periods.{pkey} covers zero ETFs")
                 if "total_net_value_eok" not in (block.get("market_summary") or {}):
                     errors.append(f"retail_flow.periods.{pkey}.market_summary missing total_net_value_eok")
+                if strict_coverage:
+                    errors.extend(_validate_period_basis(pkey, block))
                 for key, asc in (("top_buy", False), ("top_sell", True)):
                     prows = block.get(key) or []
                     if not prows:
@@ -197,6 +219,43 @@ def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> Li
                     if bucket == "core_1x" and r.get("is_leveraged_inverse"):
                         errors.append(f"{pkey}.core_1x.{side}[{idx}] leaked leveraged/inverse ETF")
                     prev = val
+    return errors
+
+
+def _validate_period_basis(pkey: str, block: Dict[str, Any]) -> List[str]:
+    """기간 수급이 실제 영업일 전체를 덮었는지 확인한다(네이버 50행 상한 재발 방지).
+
+    기간 값이 짧은 히스토리만 합산되면(예전 버그: 1주일·한달·갭년·YTD가 모두 최근 50영업일)
+    영업일 수가 창의 평일 수에 크게 못 미친다. 표본으로 거는 계산 게이트다.
+    """
+    errors: List[str] = []
+    ms = block.get("market_summary") or {}
+    cov = block.get("coverage") or {}
+    source = ms.get("retail_source")
+    if source not in ("MDCSTAT04801_PERIOD", "SUM_04901_PERIOD", "NAVER_PERIOD_SUM"):
+        errors.append(f"retail_flow.periods.{pkey}.market_summary unknown retail_source: {source}")
+    if not cov.get("scope"):
+        errors.append(f"retail_flow.periods.{pkey}.coverage missing scope(순위 모집단 설명)")
+    days = ms.get("period_trading_days")
+    if days is None:
+        errors.append(f"retail_flow.periods.{pkey}.market_summary missing period_trading_days")
+    elif pkey != "1D":
+        weekdays = _weekdays_between(block.get("start_date"), block.get("end_date"))
+        if weekdays and int(days) < max(1, int(0.6 * weekdays)):
+            errors.append(
+                f"retail_flow.periods.{pkey} 기간 영업일 부족: {days}일 "
+                f"(창의 평일 {weekdays}일) — 히스토리 누락 의심"
+            )
+    ranked = cov.get("ranked")
+    if ranked is None:
+        errors.append(f"retail_flow.periods.{pkey}.coverage missing ranked(순위 모집단 수)")
+    elif int(ranked) < 30:
+        errors.append(f"retail_flow.periods.{pkey} ranks only {ranked} ETFs")
+    universe = int(cov.get("universe") or 0)
+    if universe and int(ranked or 0) > universe:
+        errors.append(
+            f"retail_flow.periods.{pkey}.coverage ranked({ranked}) exceeds universe({universe})"
+        )
     return errors
 
 

@@ -9,6 +9,10 @@ Key upgrades:
   the top-traded ETFs are queried (TOP 20 always lies inside that basket) and the rest
   is filled with a Naver Finance 개인순매수 주수×종가 ESTIMATE, tagged per row with
   flow_source and counted in market_summary.official_row_count/estimated_row_count.
+- 기간(1주일/한달/1년/YTD) 수급: KRX MDCSTAT04901 기간합계가 오면 공식값을, 오지 않으면
+  (러너에서는 당일 배치 뒤 세션이 막혀 매번 오지 않는다) 네이버 금융 일별 개인순매수
+  주수×당일 종가를 창 안의 모든 영업일에 대해 누적한 추정치를 쓴다. 네이버는 page 파라미터를
+  무시하므로 bizdate 커서로 히스토리를 끝고 내려가며, 같은 날짜는 한 번만 센다.
 - Double-checks the sum of per-ETF retail net values against MDCSTAT04801.
 - Double-checks Open API daily FLUC_RT against KRX MDCSTAT04301 when both exist.
 - Excludes newly listed ETFs from period returns longer than their listing age.
@@ -59,8 +63,10 @@ TOP_N = 20
 # 조회하고, 나머지는 네이버 금융 개인순매수 주수×종가 추정치로 채운다.
 KRX_RETAIL_MAX_ITEMS = int(os.getenv("KRX_RETAIL_MAX_ITEMS", "400"))
 
-# 개인 수급 기간 보기(당일/1주일/한달/1년/YTD). 기간마다 MDCSTAT04901 기간합계를
-# 후보 종목에만 호출하므로(종목당 1회) 후보 수가 전체 실행 시간을 좌우한다.
+# 기간별 개인 수급(1주일/한달/1년/YTD)의 모집단.
+# - 1주일·한달: 당일 거래된 전종목(네이버 일별 50행 = 약 2.4개월이면 충분).
+# - 1년·YTD: 네이버 일별 히스토리를 더 깊이(약 5페이지) 받아야 해서 후보를 좁힌다.
+#   거래대금 상위 + 설정액 상위 + 한달 순매수 상위를 합쳐 "조용했지만 크게 산" 종목도 담는다.
 RETAIL_PERIOD_SPECS = [
     ("1D", "당일"),
     ("1W", "1주일"),
@@ -75,6 +81,11 @@ KRX_RETAIL_PERIOD_MAX_ITEMS = int(os.getenv("KRX_RETAIL_PERIOD_MAX_ITEMS", "300"
 # 유지한다. 후보는 거래대금 상위 + AUM 상위(장기간에 조용했던 대형 ETF 보완)로 구성한다.
 RETAIL_PERIOD_CALL_BUDGET = {"1W": 180, "1M": 160, "1Y": 110, "YTD": 110}
 RETAIL_PERIOD_AUM_SEED = 40
+
+# 1년·YTD 네이버 히스토리 수집 후보(전체 순위가 아니라 이 안에서 순위를 매긴다).
+RETAIL_DEEP_TRADE_TOP = int(os.getenv("RETAIL_DEEP_TRADE_TOP", "300"))
+RETAIL_DEEP_AUM_TOP = int(os.getenv("RETAIL_DEEP_AUM_TOP", "150"))
+RETAIL_DEEP_FLOW_TOP = int(os.getenv("RETAIL_DEEP_FLOW_TOP", "100"))
 
 
 def is_leveraged_or_inverse(name: str) -> bool:
@@ -467,6 +478,9 @@ def build_retail_period_block(
     net_buy_count = 0
     net_sell_count = 0
     return_missing = 0
+    trading_days = 0
+    first_dates: List[str] = []
+    last_dates: List[str] = []
 
     for row in flow_rows:
         ticker = row["ticker"]
@@ -486,6 +500,11 @@ def build_retail_period_block(
             net_buy_count += 1
         elif nv < 0:
             net_sell_count += 1
+        trading_days = max(trading_days, int(row.get("days") or 0))
+        if row.get("first_date"):
+            first_dates.append(str(row["first_date"]))
+        if row.get("last_date"):
+            last_dates.append(str(row["last_date"]))
         name = p.get("name") or row.get("name") or ""
         period_ret: Optional[float] = None
         if period_returns is not None:
@@ -508,6 +527,7 @@ def build_retail_period_block(
             "sell_value": int(row.get("sell_value") or 0),
             "net_volume": int(row.get("net_volume") or 0),
             "flow_source": source,
+            "days": int(row.get("days") or 0) or None,
             "change_pct": p.get("change_pct"),
             "fluct_rate": p.get("change_pct"),
             "return_pct": period_ret,
@@ -520,18 +540,27 @@ def build_retail_period_block(
     if official:
         total_net, total_buy, total_sell = official["net_value"], official["buy_value"], official["sell_value"]
         retail_source = "MDCSTAT04801_PERIOD"
-    else:
+    elif official_row_count:
         total_net, total_buy, total_sell = summed_net_won, summed_buy_won, summed_sell_won
         retail_source = "SUM_04901_PERIOD"
+    else:
+        total_net, total_buy, total_sell = summed_net_won, summed_buy_won, summed_sell_won
+        retail_source = "NAVER_PERIOD_SUM"
 
     all_buys = sorted([r for r in enriched if r["net_value"] > 0], key=lambda x: (-x["net_value"], x["ticker"]))
     all_sells = sorted([r for r in enriched if r["net_value"] < 0], key=lambda x: (x["net_value"], x["ticker"]))
     core_buys = [r for r in all_buys if not r["is_leveraged_inverse"]]
     core_sells = [r for r in all_sells if not r["is_leveraged_inverse"]]
 
-    source = "KRX MDCSTAT04901 기간합계 (ETF 개별종목 투자자별)"
+    source = ""
+    if official_row_count:
+        source = f"KRX MDCSTAT04901 기간합계 {official_row_count}종목 (개인 순매수 거래대금 = 매수−매도, 원)"
     if estimated_row_count:
-        source += f" + 네이버 금융 일별 개인순매수 추정 {estimated_row_count}종목"
+        if source:
+            source += " + "
+        source += (
+            f"네이버 금융 일별 개인순매수(주수×종가) 합산 {estimated_row_count}종목(추정)"
+        )
     if official:
         source += " / 시장 기간합계: KRX MDCSTAT04801"
 
@@ -565,6 +594,10 @@ def build_retail_period_block(
             "net_buy_etf_count": net_buy_count,
             "net_sell_etf_count": net_sell_count,
             "covered_etf_count": len(enriched),
+            "ranked_etf_count": len(enriched),
+            "period_trading_days": trading_days or None,
+            "period_first_date": min(first_dates) if first_dates else None,
+            "period_last_date": max(last_dates) if last_dates else None,
             "covered_trade_value_eok": round(covered_trade_won / 1e8, 1),
             "core_1x_net_value_eok": round(
                 sum(r["net_value"] for r in enriched if not r["is_leveraged_inverse"]) / 1e8, 2
@@ -579,6 +612,31 @@ def build_retail_period_block(
     }
 
 
+def select_deep_period_candidates(
+    ordered_items: List[Dict[str, Any]],
+    month_rows: Dict[str, Dict[str, Any]],
+    trade_top: int = RETAIL_DEEP_TRADE_TOP,
+    aum_top: int = RETAIL_DEEP_AUM_TOP,
+    flow_top: int = RETAIL_DEEP_FLOW_TOP,
+) -> List[Dict[str, Any]]:
+    """1년·YTD 네이버 히스토리를 깊게 받을 후보(거래대금·설정액·한달 순매수 상위 합집합)."""
+    chosen: Dict[str, Dict[str, Any]] = {}
+    index = {it["ticker"]: it for it in ordered_items}
+    for it in ordered_items[:trade_top]:
+        chosen.setdefault(it["ticker"], it)
+    for it in sorted(ordered_items, key=lambda x: -((x.get("aum") or 0)))[:aum_top]:
+        chosen.setdefault(it["ticker"], it)
+    by_month = sorted(
+        (r for r in (month_rows or {}).values() if r.get("net_value")),
+        key=lambda r: -abs(int(r["net_value"])),
+    )[:flow_top]
+    for row in by_month:
+        it = index.get(row["ticker"])
+        if it:
+            chosen.setdefault(it["ticker"], it)
+    return list(chosen.values())
+
+
 def collect_retail_periods(
     client: KRXClient,
     as_of_yyyymmdd: str,
@@ -590,6 +648,16 @@ def collect_retail_periods(
     returns_blocks: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Build the 당일/1주일/한달/1년/YTD retail blocks for the board.
+
+    기준(화면에도 그대로 표기한다):
+    · 개인 순매수 = 개인 순매수 거래대금(원) = 개인 매수대금 − 개인 매도대금.
+    1차 출처는 KRX MDCSTAT04901 기간합계다. KRX가 응답하지 않으면(세션 차단 등 실제로
+    매 실행 그랬다) 네이버 금융 일별 개인순매수 주수 × 그날 종가를 기간 내 모든 영업일에
+    대해 합산한 추정치를 쓴다 — 일별로는 KRX 공식 총계와 0.01% 안쪽으로 맞는다.
+    · 기간은 달력 기준 창(1주일=7일 전, 1년=1년 전 같은 날, YTD=1월 1일)이고 화면에
+    실제 시작~종료일과 영업일 수를 함께 표기한다.
+    · 1주일·한달은 당일 거래된 전종목, 1년·YTD는 거래대금·설정액·한달 순매수 상위 후보 안에서
+    순위를 매긴다(후보 범위는 coverage.scope에 기록).
 
     ``period_returns`` (period → ticker → 수익률) and ``returns_blocks`` (the returns
     section's own blocks) give each period tab the same 수익률 the 기간별 수익률 tab shows.
@@ -609,6 +677,10 @@ def collect_retail_periods(
             "official": int(ms.get("official_row_count") or 0),
             "estimated": int(ms.get("estimated_row_count") or 0),
             "universe": int(ms.get("covered_etf_count") or 0),
+            "ranked": int(ms.get("covered_etf_count") or 0),
+            "full_market": True,
+            "scope": "당일 거래 전종목",
+            "trading_days": 1,
             "note": "당일 개인 순매수 = KRX 04901 종목별 공식 + 응답 거부 종목 네이버 추정",
         },
         "return_basis": {
@@ -626,97 +698,118 @@ def collect_retail_periods(
         "core_1x_top_sell": retail_flow.get("core_1x_top_sell") or [],
     }
 
-    candidates_all = ordered_items
-    universe = len(candidates_all)
-    aum_ranked = sorted(candidates_all, key=lambda x: -((x.get("aum") or 0)))
-    plans: Dict[str, Dict[str, Any]] = {}
-    for key, label in RETAIL_PERIOD_SPECS:
-        if key == "1D":
-            continue
-        start_yyyymmdd = retail_period_window(as_of_date, key).strftime("%Y%m%d")
+    universe = len(ordered_items)
+    labels = {key: label for key, label in RETAIL_PERIOD_SPECS}
+    windows: Dict[str, tuple] = {
+        key: (retail_period_window(as_of_date, key).strftime("%Y%m%d"), as_of_yyyymmdd)
+        for key, _ in RETAIL_PERIOD_SPECS
+        if key != "1D"
+    }
+    if not windows or not ordered_items:
+        return periods
+
+    # ---- 1) KRX MDCSTAT04901 기간합계 (공식, 응답하면 최우선) -----------------
+    krx_official: Dict[str, Dict[str, Dict[str, Any]]] = {key: {} for key in windows}
+    krx_stats: Dict[str, Any] = {}
+    aum_ranked = sorted(ordered_items, key=lambda x: -((x.get("aum") or 0)))
+    krx_blocked = False
+    for key, (start, end) in windows.items():
+        if krx_blocked:
+            break
         limit = RETAIL_PERIOD_CALL_BUDGET.get(key, 120)
-        candidates = list(candidates_all[:limit])
+        candidates = list(ordered_items[:limit])
         seen = {it["ticker"] for it in candidates}
         for it in aum_ranked[:RETAIL_PERIOD_AUM_SEED]:
             if it["ticker"] not in seen:
                 candidates.append(it)
                 seen.add(it["ticker"])
-        plans[key] = {
-            "label": label,
-            "start": start_yyyymmdd,
-            "limit": limit,
-            "candidates": candidates,
-            "official": [],
-            "krx_stats": {},
-        }
-
-    # KRX 04901은 당일 400건을 연속 호출하면 세션을 잠시 막는다(에러페이지).
-    # 기간 조회는 첫 시도가 막히면 더 두드리지 않고 네이버 일별 합산으로 채운다.
-    krx_blocked = False
-    for key, plan in plans.items():
-        if krx_blocked:
-            break
-        flows = client.fetch_etf_retail_flows_range(
-            plan["start"], as_of_yyyymmdd, plan["candidates"], max_workers=8
-        )
-        plan["official"] = flows["rows"]
-        plan["krx_stats"] = flows["stats"]
+        flows = client.fetch_etf_retail_flows_range(start, end, candidates, max_workers=8)
+        krx_stats[key] = flows["stats"]
+        for row in flows["rows"]:
+            krx_official[key][row["ticker"]] = row
         if flows["stats"].get("probe_failed") or not flows["rows"]:
             krx_blocked = True
             logger.warning(
-                "KRX 04901 period calls are blocked this run (%s); using Naver daily sums for all periods",
-                key,
+                "KRX 04901 기간합계 호출이 이번 실행에서 차단됨(%s) — 네이버 일별 합산으로 계산", key
             )
 
-    # 네이버는 종목당 한 번만 받아(가장 긴 구간) 모든 기간을 합산한다.
-    naver_needed: Dict[str, Dict[str, Any]] = {}
-    for key, plan in plans.items():
-        covered = {r["ticker"] for r in plan["official"]}
-        for it in plan["candidates"]:
-            if it["ticker"] not in covered:
-                naver_needed.setdefault(it["ticker"], it)
-    naver_periods: Dict[str, List[Dict[str, Any]]] = {k: [] for k in plans}
+    # ---- 2) 네이버 금융 일별 개인순매수 합산 --------------------------------
+    naver_rows: Dict[str, Dict[str, Dict[str, Any]]] = {key: {} for key in windows}
     naver_stats: Dict[str, Any] = {}
-    if naver_needed:
-        windows = {k: (p["start"], as_of_yyyymmdd) for k, p in plans.items()}
-        naver = client.fetch_etf_period_flows_naver_multi(
-            windows, list(naver_needed.values())[:350], max_workers=6
-        )
-        naver_periods = naver["periods"]
-        naver_stats = naver["stats"]
+    items_all = [
+        {
+            "ticker": it["ticker"],
+            "name": it.get("name") or (price_map.get(it["ticker"]) or {}).get("name") or "",
+        }
+        for it in ordered_items
+    ]
+    shallow = {key: windows[key] for key in windows if key in ("1W", "1M")}
+    if shallow:
+        res = client.fetch_etf_period_flows_naver_multi(shallow, items_all, max_workers=6)
+        for key, rows in (res.get("periods") or {}).items():
+            naver_rows[key] = {r["ticker"]: r for r in rows}
+        naver_stats["shallow"] = res.get("stats") or {}
 
-    for key, plan in plans.items():
-        # 시장 전체 기간합계는 KRX MDCSTAT04801 기간 응답을 그대로 쓴다(공식).
-        # 응답이 없을 때만 조회 종목 합계로 대체한다.
+    deep_items = select_deep_period_candidates(ordered_items, naver_rows.get("1M") or {})
+    deeper = {key: windows[key] for key in windows if key not in shallow}
+    if deeper and deep_items:
+        deep_payload = [
+            {
+                "ticker": it["ticker"],
+                "name": it.get("name") or (price_map.get(it["ticker"]) or {}).get("name") or "",
+                "back_to": windows["1Y"][0],
+            }
+            for it in deep_items
+        ]
+        res2 = client.fetch_etf_period_flows_naver_multi(deeper, deep_payload, max_workers=6)
+        for key, rows in (res2.get("periods") or {}).items():
+            naver_rows[key].update({r["ticker"]: r for r in rows})
+        naver_stats["deep"] = {**(res2.get("stats") or {}), "candidate_count": len(deep_items)}
+
+    # ---- 3) 기간별 블록 ------------------------------------------------------
+    for key, (start, end) in windows.items():
+        merged: Dict[str, Dict[str, Any]] = dict(naver_rows.get(key) or {})
+        merged.update(krx_official.get(key) or {})  # 공식이 있으면 추정을 덮어쓴다
+        flow_rows = list(merged.values())
+
         market_flow: Optional[Dict[str, Any]] = None
         try:
-            market_flow = client.fetch_etf_retail_market_flow(plan["start"], as_of_yyyymmdd)
+            market_flow = client.fetch_etf_retail_market_flow(start, end)
         except KRXClientError as exc:
             logger.warning("Period market aggregate %s unavailable: %s", key, exc)
-        est_rows = naver_periods.get(key) or []
-        candidate_ids = {it["ticker"] for it in plan["candidates"]}
-        est_for_period = [r for r in est_rows if r["ticker"] in candidate_ids]
+
+        official_count = sum(
+            1 for r in flow_rows if not str(r.get("flow_source") or "").startswith("naver")
+        )
+        estimated_count = len(flow_rows) - official_count
+        full_market = universe > 0 and len(flow_rows) >= universe * 0.9
+        max_days = max((int(r.get("days") or 0) for r in flow_rows), default=0)
+        scope = "당일 거래 전종목" if full_market else (
+            f"거래대금 상위 {RETAIL_DEEP_TRADE_TOP} + 설정액 상위 {RETAIL_DEEP_AUM_TOP} "
+            f"+ 한달 순매수 상위 {RETAIL_DEEP_FLOW_TOP} 후보"
+        )
         coverage = {
-            "requested": len(plan["candidates"]),
-            "official": len(plan["official"]),
-            "estimated": len(est_for_period),
             "universe": universe,
-            "krx_failed": int((plan["krx_stats"] or {}).get("failed") or 0),
+            "ranked": len(flow_rows),
+            "official": official_count,
+            "estimated": estimated_count,
+            "full_market": full_market,
+            "scope": scope,
+            "trading_days": max_days or None,
+            "start_date": format_iso_date(start),
+            "end_date": format_iso_date(as_of_yyyymmdd),
+            "krx_failed": int((krx_stats.get(key) or {}).get("failed") or 0),
             "note": (
-                f"거래대금 상위 {plan['limit']}종목 + AUM 상위 {RETAIL_PERIOD_AUM_SEED}종목 기준 · "
-                "표시 순위는 이 범위 안에서 계산(시장 전체 순위 아님)"
-            ),
-            "elapsed_sec": round(
-                float((plan["krx_stats"] or {}).get("elapsed_sec") or 0)
-                + float(naver_stats.get("elapsed_sec") or 0) / max(1, len(plans)),
-                1,
+                f"{scope} {len(flow_rows)}종목 안에서 순위를 매김"
+                if not full_market
+                else "당일 거래된 전종목을 대상으로 순위를 매김"
             ),
         }
         periods[key] = build_retail_period_block(
-            plan["official"] + est_rows,
+            flow_rows,
             price_map,
-            plan["label"],
-            plan["start"],
+            labels.get(key, key),
+            start,
             as_of_yyyymmdd,
             market_flow,
             coverage,
@@ -724,9 +817,8 @@ def collect_retail_periods(
             return_meta=(returns_blocks or {}).get(key),
         )
         logger.info(
-            "Retail period %s (%s~%s): official %d + estimated %d of %d candidates, %.1fs",
-            key, plan["start"], as_of_yyyymmdd, coverage["official"], coverage["estimated"],
-            len(plan["candidates"]), coverage["elapsed_sec"],
+            "Retail period %s (%s~%s): official %d + estimated %d of %d ETFs (universe %d), %d days",
+            key, start, as_of_yyyymmdd, official_count, estimated_count, len(flow_rows), universe, max_days,
         )
     return periods
 
@@ -1128,7 +1220,7 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
     overall_ok = bool(price_ok and retail_ok)
 
     payload = {
-        "schema_version": "2.4.0",
+        "schema_version": "2.5.0",
         "is_sample": False,
         "generated_at_kst": now_kst.isoformat(timespec="seconds"),
         "as_of_date": format_iso_date(as_of_yyyymmdd),
@@ -1140,6 +1232,11 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
             "prices": "KRX Open API (etf_bydd_trd) + MDCSTAT04301 Double-Check",
             "retail_flow": retail_flow.get("source") or "KRX MDCSTAT04801 (ETF 전체 투자자별) + MDCSTAT04901 (ETF 개별종목 투자자별)",
             "period_returns": "KRX MDCSTAT04401 (수정등락률) / NAV 교차검증",
+            "retail_period_stats": (
+                "기간 개인 순매수 = 개인 순매수 거래대금(매수대금−매도대금). "
+                "1순위 KRX MDCSTAT04901 기간합계, 응답 없을 때 네이버 금융 일별 개인순매수 "
+                "(주수×당일 종가)를 기간 내 전 영업일에 대해 합산한 추정치"
+            ),
             "retail_period_returns": "기간별 개인 순매수 표의 수익률 배지 = returns[pkey] 기간 수익률(종목별) 그대로 사용",
         },
         "validation": {

@@ -228,7 +228,7 @@
         </div>
         <span class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:gap-1.5 text-xs text-slate-500 sm:text-right sm:justify-end">
           <span id="ts-retail-flow" class="font-medium text-slate-600 tabular-nums">-</span>
-          <span class="text-slate-400">(단위: 억원 · 배지 = 선택 기간 수익률)</span>
+          <span class="text-slate-400">(단위: 억원 · 순매수 거래대금 = 매수−매도 · 배지 = 선택 기간 수익률)</span>
         </span>
       </div>
 
@@ -405,6 +405,13 @@
           </ul>
         </div>
         <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1">
+          <div class="font-bold text-slate-900">개인 순매수 기준</div>
+          <p class="text-slate-600">• 값 = <strong>개인 순매수 거래대금(원) = 개인 매수대금 − 개인 매도대금</strong>이며, 주수 기준이 아닙니다.</p>
+          <p class="text-slate-600">• 당일: KRX MDCSTAT04901 종목별 공식값(응답 거부 종목은 네이버 금융 주수×종가 추정, '추정' 배지 표시).</p>
+          <p class="text-slate-600">• 기간(1주일·한달·1년·YTD): KRX MDCSTAT04901 기간합계가 오면 그 공식값, 없으면 네이버 금융 일별 개인순매수(주수×당일 종가)를 기간 내 <strong>모든 영업일</strong>에 대해 누적한 추정값. 화면에 기간 시작~종료일·영업일수·순위 모집단을 함께 표기합니다.</p>
+          <p class="text-slate-600">• 기간 창은 달력 기준(1주일=7일 전, 한달=1개월 전 같은 날, 1년=1년 전 같은 날, YTD=1월 1일)이고 양끝을 포함합니다.</p>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1">
           <div class="font-bold text-slate-900">자동 리프레쉬 스케줄 (KST)</div>
           <p class="text-slate-600">• 데일리 수급·수익률: 평일 <strong>15:40</strong> (장마감 잠정) + <strong>18:15</strong> (KRX 확정치 자동 보정)</p>
           <p class="text-slate-600">• 신규상장 파이프라인 (최근 7일): 평일 09:00 · 12:30 · 16:30 · 18:30 + <strong>금요일 15:00 · 16:00 · 17:00</strong></p>
@@ -416,7 +423,7 @@
   <footer class="border-t border-slate-200 bg-white mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
       <span>KR ETF Board · GitHub Actions + Official KRX / OpenDART Dual-Check Pipeline</span>
-      <span>모든 수치는 KRX 공식 공시 기준이며 2중 교차검증 통과 데이터만 배포됩니다.</span>
+      <span>시세·수익률·당일 수급은 KRX 공식 데이터, 기간 개인 수급은 KRX 기간합계 또는 네이버 금융 일별 합산(추정 표기)입니다.</span>
     </div>
   </footer>
 
@@ -668,7 +675,7 @@
             source: srf.source,
             estimated: true,
             market_summary: srf.market_summary,
-            coverage: { official: 942, estimated: 0, universe: 942 },
+            coverage: { official: 942, estimated: 0, universe: 942, ranked: 942, full_market: true, scope: '당일 거래 전종목', trading_days: 1 },
             top_buy: srf.top_buy || [],
             top_sell: srf.top_sell || [],
             core_1x_top_buy: srf.core_1x_top_buy || [],
@@ -868,9 +875,11 @@
         ? ` · 추정 ${fmtNum(ms.estimated_row_count)}종목 포함`
         : '';
       const periodNote = isPeriodView ? `${periodBlock.label} 누적 · ` : '';
+      const periodCov = isPeriodView ? (periodBlock.coverage || {}) : {};
       const officialPeriod = isPeriodView && ms.retail_source === 'MDCSTAT04801_PERIOD';
+      const fullMarketPeriod = isPeriodView && !!periodCov.full_market;
       document.getElementById('marketRetailTitle').textContent = isPeriodView
-        ? (officialPeriod
+        ? (officialPeriod || fullMarketPeriod
           ? `전체 ETF 개인 순매수 합계 (${periodBlock.label} 누적)`
           : `조회 종목 개인 순매수 합계 (${periodBlock.label} 누적)`)
         : '전체 ETF 개인 순매수 합계 (전종목)';
@@ -983,9 +992,17 @@
         const basisNote = rb.matches_returns_tab
           ? ` · 배지 = ${rb.label || periodBlock.label} 수익률(${sameWindow ? '' : `${rb.start_date}~${rb.end_date} · `}${methodLabel})`
           : (rb.note ? ` · ${rb.note}` : '');
-        tsEl.textContent = `${periodBlock.start_date} ~ ${periodBlock.end_date} · 수집 ${stamp} `
-          + `(${periodBlock.label} 누적 · 공식 ${fmtNum(cov.official || 0)} + 추정 ${fmtNum(cov.estimated || 0)}종목)`
-          + basisNote;
+        const days = cov.trading_days ? ` · ${fmtNum(cov.trading_days)}영업일` : '';
+        const ranked = cov.ranked ?? ((cov.official || 0) + (cov.estimated || 0));
+        const scope = cov.full_market ? '전종목' : (cov.scope || '후보');
+        const srcNote = (cov.official || 0) > 0 && !(cov.estimated || 0)
+          ? 'KRX 공식'
+          : (cov.official || 0) > 0
+            ? `공식 ${fmtNum(cov.official)} + 추정 ${fmtNum(cov.estimated)}종목`
+            : `네이버 일별 합산 추정 ${fmtNum(cov.estimated || ranked)}종목`;
+        tsEl.textContent = `${periodBlock.start_date} ~ ${periodBlock.end_date}${days} · `
+          + `${periodBlock.label} 누적 개인 순매수(거래대금) · ${scope} ${fmtNum(ranked)}종목 순위 · ${srcNote}`
+          + ` · 수집 ${stamp}` + basisNote;
       } else {
         tsEl.textContent = rfTs
           ? `기준일 ${rfTs.as_of_date} · 수집 ${rfTs.updated_at_kst} (${rfTs.status_label})`
@@ -1225,11 +1242,17 @@
       if (tops.length) tops.forEach((r, i) => lines.push(retLine(r, i)));
       else lines.push('- 해당 종목 없음');
 
-      lines.push('',
+      const footer = [
         state.excludeLev ? '· 레버리지·인버스 제외 기준' : '· 레버리지·인버스 포함',
         isPeriod
-          ? `· 개인 수급 수익률 배지 = ${periodLabel} 수익률(기간별 수익률 탭과 동일 기준) · 출처 KRX (2중 교차검증 통과 데이터)`
-          : '· 등락률은 당일 종가 기준 · 출처 KRX (2중 교차검증 통과 데이터)');
+          ? `· 개인 순매수 = 개인 순매수 거래대금(매수−매도) 누적, ${block.start_date}~${block.end_date}`
+            + `${(block.coverage || {}).trading_days ? ` ${fmtNum(block.coverage.trading_days)}영업일` : ''}`
+            + ` · ${(block.coverage || {}).full_market ? '전종목' : ((block.coverage || {}).scope || '후보')} 순위`
+            + ` · 출처 ${(block.coverage || {}).official ? 'KRX 04901 기간합계 포함' : '네이버 금융 일별 개인순매수(주수×종가) 합산'}`
+          : '· 등락률은 당일 종가 기준 · 출처 KRX (2중 교차검증 통과 데이터)',
+      ];
+      if (isPeriod) footer.push(`· 개인 수급 수익률 배지 = ${periodLabel} 수익률(기간별 수익률 탭과 동일 기준)`);
+      lines.push('', ...footer);
       return lines.join('\n');
     }
 

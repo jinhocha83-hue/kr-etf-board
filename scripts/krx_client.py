@@ -93,6 +93,12 @@ def normalize_investor_name(raw: Any) -> str:
     return name
 
 
+def format_iso(yyyymmdd: str) -> str:
+    """20261203 -> 2026-12-03 (empty string stays empty)."""
+    value = str(yyyymmdd or "").strip()
+    return f"{value[:4]}-{value[4:6]}-{value[6:8]}" if len(value) == 8 else ""
+
+
 def investor_row_name(row: Dict[str, Any]) -> str:
     """Investor label field differs by bld: 04801 uses INVST_NM, 04901 uses INVST_TP_NM."""
     return normalize_investor_name(row.get("INVST_NM") or row.get("INVST_TP_NM"))
@@ -199,6 +205,11 @@ class KRXClient:
         self.request_jitter = request_jitter
         # Payload shape MDCSTAT04901 accepted (discovered once, reused for period calls).
         self._retail_plan: Optional[Dict[str, Any]] = None
+        # Naver daily investor trend rows per ticker (newest first). One run needs the
+        # same ticker for the 당일 fallback and every period, so the deepest fetch is
+        # kept and shallower windows reuse it instead of asking Naver again.
+        self._trend_cache: Dict[str, List[Dict[str, Any]]] = {}
+        self._trend_lock = threading.Lock()
 
     # ------------------------------------------------------------------ HTTP
     def _throttle(self) -> None:
@@ -464,6 +475,18 @@ class KRXClient:
             )
         return {"date": yyyymmdd, "end_date": end, "investors": investors, "retail": retail}
 
+    @staticmethod
+    def _add_flow(acc: Dict[str, Any], row: Dict[str, Any]) -> Dict[str, Any]:
+        """Add one parsed investor row onto an accumulator (range sums)."""
+        for key in ("sell_volume", "buy_volume", "sell_value", "buy_value"):
+            acc[key] = int(acc.get(key) or 0) + int(row.get(key) or 0)
+        acc["net_volume"] = acc["buy_volume"] - acc["sell_volume"]
+        acc["net_value"] = acc["buy_value"] - acc["sell_value"]
+        acc["net_volume_identity_ok"] = True
+        acc["net_value_identity_ok"] = True
+        acc["rows"] = int(acc.get("rows") or 0) + 1
+        return acc
+
     def fetch_etf_retail_item(
         self,
         yyyymmdd: str,
@@ -478,7 +501,12 @@ class KRXClient:
         KRX accepts this bld with just strtDd/endDd/isuCd (pykrx sends nothing else),
         so the minimal payload is the default; `minimal=False` reproduces the older
         share/money form for comparison.
+
+        When the request covers a date range KRX may answer with one row per day per
+        investor; those rows are summed here (매수-매도 누적) so a range call can never
+        silently keep only the last day's number.
         """
+        multi_day = bool(strt and end and strt != end)
         params: Dict[str, Any] = {
             "strtDd": strt or yyyymmdd,
             "endDd": end or yyyymmdd,
@@ -497,7 +525,11 @@ class KRXClient:
             name = investor_row_name(row)
             if not name:
                 continue
-            investors[name] = parse_investor_flow(row)
+            flow = parse_investor_flow(row)
+            if name in investors and multi_day:
+                investors[name] = self._add_flow(investors[name], flow)
+            else:
+                investors[name] = flow
         retail = investors.get(RETAIL_INVESTOR)
         if retail is None:
             if return_raw:
@@ -861,18 +893,23 @@ class KRXClient:
         """
         total_value = 0
         total_qty = 0
-        days = 0
+        seen_dates: set = set()
+        first_date = ""
+        last_date = ""
         for row in trend_rows or []:
             biz = str(row.get("bizdate", "")).replace("-", "").replace(".", "").strip()
-            if not biz or biz < start_yyyymmdd or biz > end_yyyymmdd:
+            if not biz or biz < start_yyyymmdd or biz > end_yyyymmdd or biz in seen_dates:
                 continue
             net_qty = parse_int(row.get("individualPureBuyQuant"))
             if net_qty is None:
                 continue
             px = parse_int(row.get("closePrice")) or 0
+            seen_dates.add(biz)
             total_value += net_qty * px
             total_qty += net_qty
-            days += 1
+            first_date = biz if not first_date else min(first_date, biz)
+            last_date = biz if not last_date else max(last_date, biz)
+        days = len(seen_dates)
         if days == 0:
             return None
         return {
@@ -888,6 +925,8 @@ class KRXClient:
             "flow_source": "naver_period_estimate",
             "total_trade_value": 0,
             "days": days,
+            "first_date": format_iso(first_date),
+            "last_date": format_iso(last_date),
         }
 
     def fetch_etf_retail_flow_batch_naver(
@@ -939,7 +978,7 @@ class KRXClient:
             self._throttle()
             resp = self._thread_session().get(
                 NAVER_TREND_URL.format(ticker=ticker),
-                params={"pageSize": 10, "page": 1},
+                params={"pageSize": NAVER_TREND_PAGE_SIZE},
                 headers={"Referer": NAVER_STOCK_REFERER.format(ticker=ticker)},
                 timeout=12,
             )
@@ -952,6 +991,8 @@ class KRXClient:
                 trend_rows = payload.get("result") or payload.get("chartData") or []
             else:
                 trend_rows = []
+            # Keep the 50 days for the period pass (no extra requests there).
+            self._trend_store(ticker, trend_rows)
             rec = self.parse_naver_trend_for_date(
                 trend_rows, yyyymmdd, int(item.get("close") or 0), ticker, item.get("name") or ""
             )
@@ -1129,20 +1170,59 @@ class KRXClient:
         )
         return {"rows": rows, "stats": stats}
 
+    # Cached daily trend rows (newest first) so periods reuse one fetch per ticker.
+    def _trend_cached(self, ticker: str) -> List[Dict[str, Any]]:
+        with self._trend_lock:
+            return list(self._trend_cache.get(ticker) or [])
+
+    def _trend_store(self, ticker: str, rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Merge rows into the per-ticker cache, keeping one row per business date."""
+        if not ticker or not rows:
+            return self._trend_cached(ticker)
+        with self._trend_lock:
+            merged: Dict[str, Dict[str, Any]] = {}
+            for row in list(self._trend_cache.get(ticker) or []) + list(rows):
+                biz = str(row.get("bizdate", "")).replace("-", "").replace(".", "").strip()
+                if biz:
+                    merged[biz] = row
+            ordered = [merged[k] for k in sorted(merged, reverse=True)]
+            self._trend_cache[ticker] = ordered
+            return list(ordered)
+
     def _fetch_naver_trend_rows(
-        self, ticker: str, start_yyyymmdd: str, max_pages: int = 7
+        self, ticker: str, start_yyyymmdd: str, max_pages: int = 8
     ) -> List[Dict[str, Any]]:
-        """Daily investor-trend rows back to `start_yyyymmdd` (newest first)."""
-        trend_rows: List[Dict[str, Any]] = []
-        for page in range(1, max_pages + 1):
+        """Daily investor-trend rows back to `start_yyyymmdd` (newest first, no duplicates).
+
+        Naver ignores the `page` parameter (every page returns the first 50 rows), so
+        history is walked with the `bizdate` cursor: passing a date returns the 50 rows
+        that come before it. Without that, the same 50 days are fetched over and over
+        and a period sum counts every day several times.
+        """
+        rows = self._trend_cached(ticker)
+        dates = [str(r.get("bizdate", "")) for r in rows]
+        cursor = min((d for d in dates if d), default="")
+        if cursor and cursor <= start_yyyymmdd:
+            return rows
+
+        for _ in range(max(1, max_pages)):
+            params: Dict[str, Any] = {"pageSize": NAVER_TREND_PAGE_SIZE}
+            if cursor:
+                params["bizdate"] = cursor
             self._throttle()
-            resp = self._thread_session().get(
-                NAVER_TREND_URL.format(ticker=ticker),
-                params={"pageSize": NAVER_TREND_PAGE_SIZE, "page": page},
-                headers={"Referer": NAVER_STOCK_REFERER.format(ticker=ticker)},
-                timeout=12,
-            )
-            if resp.status_code != 200:
+            resp = None
+            for attempt in (1, 2):
+                resp = self._thread_session().get(
+                    NAVER_TREND_URL.format(ticker=ticker),
+                    params=params,
+                    headers={"Referer": NAVER_STOCK_REFERER.format(ticker=ticker)},
+                    timeout=12,
+                )
+                if resp.status_code == 200:
+                    break
+                if resp.status_code in (429, 500, 502, 503, 504) and attempt == 1:
+                    time.sleep(1.5 + random.uniform(0.0, 1.0))
+                    continue
                 raise KRXClientError(f"naver HTTP {resp.status_code}")
             payload = resp.json()
             if isinstance(payload, list):
@@ -1151,26 +1231,37 @@ class KRXClient:
                 batch = payload.get("result") or payload.get("chartData") or []
             else:
                 batch = []
-            trend_rows.extend(batch)
-            if len(batch) < NAVER_TREND_PAGE_SIZE:
+            if not batch:
                 break
-            dates = [str(r.get("bizdate", "")).replace("-", "").replace(".", "").strip() for r in batch]
-            if dates and min(dates) < start_yyyymmdd:
+            rows = self._trend_store(ticker, batch)
+            batch_dates = [
+                str(r.get("bizdate", "")).replace("-", "").replace(".", "").strip() for r in batch
+            ]
+            oldest = min((d for d in batch_dates if d), default="")
+            if not oldest or oldest == cursor:
+                break  # Naver stopped moving the cursor
+            cursor = oldest
+            if cursor <= start_yyyymmdd or len(batch) < NAVER_TREND_PAGE_SIZE:
                 break
-        return trend_rows
+        return rows
 
     def fetch_etf_period_flows_naver_multi(
         self,
         periods: Dict[str, Tuple[str, str]],
         items: List[Dict[str, Any]],
         max_workers: int = 6,
-        max_pages: int = 7,
+        max_pages: int = 8,
     ) -> Dict[str, Any]:
         """One Naver pass per ETF fills every period at once (estimates).
 
         `periods` maps a key to (start_yyyymmdd, end_yyyymmdd). The longest window is
-        fetched once and each period is summed from the same daily rows, so adding
-        periods costs no extra requests.
+        fetched once (or reused from the per-ticker cache seeded by the daily fallback)
+        and each period is summed from the same daily rows, so adding periods costs no
+        extra requests.
+
+        An item may carry `back_to` to ask for more (or less) history than the longest
+        period; rows already cached are reused, so a second pass for a few hundred
+        candidates only pays for the extra pages.
         """
         started = time.time()
         keys = list(periods)
@@ -1187,7 +1278,8 @@ class KRXClient:
             ticker = str(item.get("ticker") or "").strip()
             if not ticker:
                 return {}
-            trend_rows = self._fetch_naver_trend_rows(ticker, longest_start, max_pages=max_pages)
+            back_to = str(item.get("back_to") or longest_start)
+            trend_rows = self._fetch_naver_trend_rows(ticker, back_to, max_pages=max_pages)
             out: Dict[str, Dict[str, Any]] = {}
             for key in keys:
                 start, end = periods[key]

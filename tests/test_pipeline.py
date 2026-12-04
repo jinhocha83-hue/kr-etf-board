@@ -779,6 +779,63 @@ class TestETFBoardV2(unittest.TestCase):
         self.assertEqual(rec["net_volume"], 6)
         self.assertEqual(rec["days"], 2)
         self.assertEqual(rec["flow_source"], "naver_period_estimate")
+        self.assertEqual(rec["first_date"], "2026-12-01")
+        self.assertEqual(rec["last_date"], "2026-12-02")
+
+    def test_parse_naver_trend_period_never_double_counts_a_day(self):
+        """예전 버그: page 파라미터가 무시돼 같은 50영업일을 7번 더했다(정확히 7배)."""
+        day = {"bizdate": "20261202", "individualPureBuyQuant": "+10", "closePrice": "1,000"}
+        rec = KRXClient.parse_naver_trend_period([day] * 7, "20261125", "20261202", "069500", "KODEX 200")
+        self.assertEqual(rec["net_value"], 10 * 1000)
+        self.assertEqual(rec["days"], 1)
+
+    def test_naver_history_walks_bizdate_cursor_without_duplicates(self):
+        """Naver ignores `page`; history must be walked with the bizdate cursor."""
+        from datetime import date, timedelta
+
+        def page_of(end: date, count: int = 50):
+            out = []
+            cur = end
+            while len(out) < count:
+                out.append({"bizdate": cur.strftime("%Y%m%d"),
+                            "individualPureBuyQuant": "+1", "closePrice": "1,000"})
+                cur -= timedelta(days=1)
+            return out
+
+        pages = {
+            None: page_of(date(2026, 12, 3)),
+            "20261015": page_of(date(2026, 10, 14)),
+            "20260826": page_of(date(2026, 8, 25)),
+        }
+        seen: list = []
+
+        class Resp:
+            status_code = 200
+
+            def __init__(self, payload):
+                self._payload = payload
+
+            def json(self):
+                return self._payload
+
+        class Session:
+            def get(self, url, params=None, **kwargs):
+                biz = (params or {}).get("bizdate")
+                seen.append(biz)
+                return Resp(pages.get(biz, []))
+
+        client = KRXClient(KRXCredentials())
+        client.min_request_interval = 0
+        with patch.object(KRXClient, "_thread_session", lambda self: Session()):
+            rows = client._fetch_naver_trend_rows("069500", "20260801") 
+        dates = [r["bizdate"] for r in rows]
+        self.assertEqual(len(dates), len(set(dates)))       # 중복 없음
+        self.assertEqual(len(dates), 150)                   # 3페이지 = 150영업일
+        self.assertEqual(seen[0], None)
+        self.assertEqual(seen[1], "20261015")               # 1페이지 최고 오래된 날짜로 커서 이동
+        # 캐시 재사용: 같은 구간 재요청은 네트워크를 타지 않는다
+        client._fetch_naver_trend_rows("069500", "20261001")
+        self.assertEqual(len(seen), 3)
 
     def _period_payload(self):
         def block(key, label, start, buy_tickers, sell_tickers):
@@ -833,6 +890,41 @@ class TestETFBoardV2(unittest.TestCase):
         self.assertTrue(any("periods.1W missing" in e for e in errs))
         self.assertTrue(any("periods.1M.top_buy sorting violated" in e for e in errs))
 
+    def _period_payload_v25(self):
+        payload = self._period_payload()
+        payload["schema_version"] = "2.5.0"
+        days = {"1D": 1, "1W": 6, "1M": 22, "1Y": 245, "YTD": 230}
+        for key, block in payload["retail_flow"]["periods"].items():
+            block["coverage"].update({
+                "universe": 900, "ranked": 300, "scope": "거래대금 상위 300 + 설정액 상위 150 후보",
+                "full_market": False, "trading_days": days[key],
+            })
+            block["market_summary"].update({
+                "retail_source": "NAVER_PERIOD_SUM", "period_trading_days": days[key],
+            })
+            block["return_basis"] = {
+                "label": block["label"], "start_date": block["start_date"],
+                "end_date": block["end_date"], "matches_returns_tab": True,
+            }
+            for row in block["top_buy"] + block["top_sell"]:
+                row["return_pct"] = 1.0
+        return payload
+
+    def test_validation_accepts_period_basis_metadata(self):
+        errs = [e for e in validate_daily_board(self._period_payload_v25()) if "periods" in e]
+        self.assertEqual(errs, [])
+
+    def test_validation_flags_missing_or_short_period_history(self):
+        payload = self._period_payload_v25()
+        del payload["retail_flow"]["periods"]["1M"]["market_summary"]["period_trading_days"]
+        payload["retail_flow"]["periods"]["1Y"]["coverage"]["trading_days"] = 50  # 50영업일 상한 재발
+        payload["retail_flow"]["periods"]["1Y"]["market_summary"]["period_trading_days"] = 50
+        payload["retail_flow"]["periods"]["YTD"]["market_summary"]["period_trading_days"] = 50
+        errs = validate_daily_board(payload)
+        self.assertTrue(any("periods.1M.market_summary missing period_trading_days" in e for e in errs))
+        self.assertTrue(any("periods.1Y 기간 영업일 부족" in e for e in errs))
+        self.assertTrue(any("periods.YTD 기간 영업일 부족" in e for e in errs))
+
     def test_validation_requires_1w_returns(self):
         payload = self._period_payload()
         payload["returns"] = {k: {"label": k, "all": {"top": [], "bottom": []},
@@ -870,12 +962,15 @@ class TestETFBoardV2(unittest.TestCase):
 
         # KRX was probed once, then abandoned instead of hammered 4 more times
         self.assertEqual(calls["range"], 1)
-        self.assertEqual(calls["naver"], 1)
+        # 네이버는 전종목 얕은 패스(1W·1M) + 심층 후보 패스(1Y·YTD) 두 번
+        self.assertEqual(calls["naver"], 2)
         for key in ("1W", "1M", "1Y", "YTD"):
             self.assertEqual(blocks[key]["coverage"]["official"], 0)
             self.assertEqual(blocks[key]["coverage"]["estimated"], len(items))
             self.assertTrue(blocks[key]["top_buy"])
             self.assertEqual(blocks[key]["market_summary"]["retail_source"], "MDCSTAT04801_PERIOD")
+            self.assertTrue(blocks[key]["coverage"]["scope"])
+            self.assertEqual(blocks[key]["coverage"]["universe"], len(items))
 
 
 if __name__ == "__main__":
