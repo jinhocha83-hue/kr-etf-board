@@ -994,7 +994,7 @@
           : (rb.note ? ` · ${rb.note}` : '');
         const days = cov.trading_days ? ` · ${fmtNum(cov.trading_days)}영업일` : '';
         const ranked = cov.ranked ?? ((cov.official || 0) + (cov.estimated || 0));
-        const scope = cov.full_market ? '전종목' : (cov.scope || '후보');
+        const scope = cov.full_market ? '전종목' : '후보';
         const srcNote = (cov.official || 0) > 0 && !(cov.estimated || 0)
           ? 'KRX 공식'
           : (cov.official || 0) > 0
@@ -1003,6 +1003,7 @@
         tsEl.textContent = `${periodBlock.start_date} ~ ${periodBlock.end_date}${days} · `
           + `${periodBlock.label} 누적 개인 순매수(거래대금) · ${scope} ${fmtNum(ranked)}종목 순위 · ${srcNote}`
           + ` · 수집 ${stamp}` + basisNote;
+        tsEl.title = cov.note || cov.scope || '';
       } else {
         tsEl.textContent = rfTs
           ? `기준일 ${rfTs.as_of_date} · 수집 ${rfTs.updated_at_kst} (${rfTs.status_label})`
