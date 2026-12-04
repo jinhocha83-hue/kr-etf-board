@@ -925,6 +925,18 @@ class TestETFBoardV2(unittest.TestCase):
         self.assertTrue(any("periods.1Y 기간 영업일 부족" in e for e in errs))
         self.assertTrue(any("periods.YTD 기간 영업일 부족" in e for e in errs))
 
+    def test_validation_accepts_the_daily_block_reused_for_the_1d_period(self):
+        """1D 기간 블록은 당일 retail_flow.market_summary를 그대로 쓴다(KRX 04801)."""
+        from validate_data import _validate_period_basis
+
+        block = {
+            "market_summary": {"retail_source": "MDCSTAT04801", "official_row_count": 226},
+            "coverage": {"scope": "당일 거래 전종목", "ranked": 1186, "universe": 1186,
+                         "official": 226, "estimated": 960},
+            "start_date": "2026-12-03", "end_date": "2026-12-03",
+        }
+        self.assertEqual(_validate_period_basis("1D", block), [])
+
     def test_validation_requires_1w_returns(self):
         payload = self._period_payload()
         payload["returns"] = {k: {"label": k, "all": {"top": [], "bottom": []},

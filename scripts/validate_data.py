@@ -231,15 +231,19 @@ def _validate_period_basis(pkey: str, block: Dict[str, Any]) -> List[str]:
     errors: List[str] = []
     ms = block.get("market_summary") or {}
     cov = block.get("coverage") or {}
+    if not cov.get("scope"):
+        errors.append(f"retail_flow.periods.{pkey}.coverage missing scope(순위 모집단 설명)")
+    if pkey == "1D":
+        # 당일 블록은 retail_flow.market_summary(KRX 04801/04901)를 그대로 쓰므로
+        # 출처·기간 일수는 위쪽 당일 게이트가 이미 본다.
+        return errors
     source = ms.get("retail_source")
     if source not in ("MDCSTAT04801_PERIOD", "SUM_04901_PERIOD", "NAVER_PERIOD_SUM"):
         errors.append(f"retail_flow.periods.{pkey}.market_summary unknown retail_source: {source}")
-    if not cov.get("scope"):
-        errors.append(f"retail_flow.periods.{pkey}.coverage missing scope(순위 모집단 설명)")
     days = ms.get("period_trading_days")
     if days is None:
         errors.append(f"retail_flow.periods.{pkey}.market_summary missing period_trading_days")
-    elif pkey != "1D":
+    else:
         weekdays = _weekdays_between(block.get("start_date"), block.get("end_date"))
         if weekdays and int(days) < max(1, int(0.6 * weekdays)):
             errors.append(
