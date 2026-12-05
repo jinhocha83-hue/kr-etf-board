@@ -1,7 +1,8 @@
-name: Daily ETF Board Update (15:40 & 18:15 KST)
+name: Daily ETF Board Update (07:00, 15:40 & 18:15 KST)
 
 on:
   schedule:
+    - cron: "0 22 * * 0-4"
     - cron: "40 6 * * 1-5"
     - cron: "15 9 * * 1-5"
   workflow_dispatch:
@@ -38,6 +39,8 @@ jobs:
         run: |
           if [ -n "${{ github.event.inputs.target_date }}" ]; then
             python scripts/fetch_daily_board.py --date "${{ github.event.inputs.target_date }}"
+          elif [ "${{ github.event.schedule }}" = "0 22 * * 0-4" ]; then
+            python scripts/fetch_daily_board.py --date "$(TZ=Asia/Seoul date -d 'yesterday' +%Y%m%d)"
           else
             python scripts/fetch_daily_board.py
           fi
