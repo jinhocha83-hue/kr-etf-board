@@ -418,6 +418,15 @@
     </div>
   </div>
 
+  <!-- 첫 로딩 커버: 실데이터가 도착하기 전에 예시 수치가 보이지 않게 한다 -->
+  <div id="bootOverlay" class="hidden fixed inset-0 z-40 bg-slate-50/95 flex items-center justify-center">
+    <div class="text-center px-6">
+      <div class="mx-auto h-8 w-8 rounded-full border-4 border-slate-200 border-t-slate-900 animate-spin"></div>
+      <p class="mt-3 text-sm font-semibold text-slate-700">최신 데이터를 불러오는 중…</p>
+      <p class="mt-1 text-[11px] text-slate-400">KRX 기준일 데이터를 확인하고 있습니다 (보통 1~3초)</p>
+    </div>
+  </div>
+
   <!-- ETF Detail Sheet (기간별 한눈 보기) -->
   <div id="etfDetailModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl shadow-xl border border-slate-200 overflow-hidden max-h-[88vh] flex flex-col">
@@ -1746,11 +1755,15 @@
           updated = true;
         }
         renderAll();
+        setBootOverlay(false);
         if (isManual) {
           showToast(updated ? '최신 데이터를 불러왔습니다.' : '데이터를 불러오지 못했습니다.');
         }
       } catch (err) {
         console.warn('Live JSON fetch skipped:', err);
+        // 실데이터를 못 받으면 예시 데이터를 그대로 보여주되, 미리보기 배너가 함께 뜨게 한다.
+        renderAll();
+        setBootOverlay(false);
         if (isManual) showToast('새로고침 중 오류가 발생했습니다.');
       } finally {
         if (isManual && btn) {
@@ -1763,7 +1776,20 @@
     if (refreshBtnEl) {
       refreshBtnEl.addEventListener('click', () => loadLiveGitHubPagesData(true));
     }
-    renderAll();
+    function setBootOverlay(show) {
+      const overlay = document.getElementById('bootOverlay');
+      if (!overlay) return;
+      overlay.classList.toggle('hidden', !show);
+      clearTimeout(setBootOverlay._t);
+      if (show) setBootOverlay._t = setTimeout(() => overlay.classList.add('hidden'), 12000);
+    }
+
+    if (window.location.protocol !== 'file:') {
+      // 실제 배포 페이지에서는 예시([예시]) 수치가 잠깐 보이는 일이 없도록 가린 뒤 바로 불러온다.
+      setBootOverlay(true);
+    } else {
+      renderAll();
+    }
     loadLiveGitHubPagesData(false);
   </script>
 </body>
