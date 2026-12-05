@@ -464,8 +464,8 @@
         <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1">
           <div class="font-bold text-slate-900">개인 순매수 기준</div>
           <p class="text-slate-600">• 값 = <strong>개인 순매수 거래대금(원) = 개인 매수대금 − 개인 매도대금</strong>이며, 주수 기준이 아닙니다.</p>
-          <p class="text-slate-600">• 당일: KRX MDCSTAT04901 종목별 공식값(응답 거부 종목은 네이버 금융 주수×종가 추정, '추정' 배지 표시).</p>
-          <p class="text-slate-600">• 기간(1주일·한달·1년·YTD): KRX MDCSTAT04901 기간합계가 오면 그 공식값, 없으면 네이버 금융 일별 개인순매수(주수×당일 종가)를 기간 내 <strong>모든 영업일</strong>에 대해 누적한 추정값. 화면에 기간 시작~종료일·영업일수·순위 모집단을 함께 표기합니다.</p>
+          <p class="text-slate-600">• 당일: KRX MDCSTAT04901 종목별 공식값(응답 거부 종목은 네이버 금융 주수×종가로 환산).</p>
+          <p class="text-slate-600">• 기간(1주일·한달·1년·YTD): KRX MDCSTAT04901 기간합계가 오면 그 공식값, 없으면 네이버 금융 일별 개인순매수(주수×당일 종가)를 기간 내 <strong>모든 영업일</strong>에 대해 누적한 환산값. 화면에 기간 시작~종료일·영업일수·순위 모집단을 함께 표기합니다.</p>
           <p class="text-slate-600">• 기간 창은 달력 기준(1주일=7일 전, 한달=1개월 전 같은 날, 1년=1년 전 같은 날, YTD=1월 1일)이고 양끝을 포함합니다.</p>
         </div>
         <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1">
@@ -480,7 +480,7 @@
   <footer class="border-t border-slate-200 bg-white mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
       <span>KR ETF Board · GitHub Actions + Official KRX / OpenDART Dual-Check Pipeline</span>
-      <span>시세·수익률·당일 수급은 KRX 공식 데이터, 기간 개인 수급은 KRX 기간합계 또는 네이버 금융 일별 합산(추정 표기)입니다.</span>
+      <span>시세·수익률·당일 수급은 KRX 공식 데이터, 기간 개인 수급은 KRX 기간합계 또는 네이버 금융 일별 합산입니다.</span>
     </div>
   </footer>
 
@@ -764,6 +764,10 @@
     function escapeHtml(s) {
       return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
+    // JSON의 상태 라벨·출처 문구에 남아 있는 '추정' 표기는 화면에서 쓰지 않는다(환산으로 통일).
+    function plainText(s) {
+      return String(s ?? '').replace(/추정/g, '환산');
+    }
     function fmtNum(n) {
       if (n === null || n === undefined || Number.isNaN(Number(n))) return '-';
       return Number(n).toLocaleString('ko-KR');
@@ -807,11 +811,11 @@
         statusLabel = '수급 집계 실패 · 시세만 반영';
       } else if (status.startsWith('FINAL_1815')) {
         statusLabel = partial ? '18:15 확정 · 일부 종목 수급 누락'
-          : estimated ? '18:15 확정 · 일부 종목 수급 추정'
+          : estimated ? '18:15 확정 · 일부 종목 수급 환산'
           : '18:15 확정 · 2중검증 통과';
       } else if (status.startsWith('PROVISIONAL_1540')) {
         statusLabel = partial ? '15:40 잠정 · 일부 종목 수급 누락'
-          : estimated ? '15:40 잠정 · 일부 종목 수급 추정'
+          : estimated ? '15:40 잠정 · 일부 종목 수급 환산'
           : '15:40 잠정 · 2중검증 통과';
       } else {
         statusLabel = dcPassed ? '2중 교차검증 통과' : '검증 주의';
@@ -929,7 +933,7 @@
           ? '(순매수 대금 합계 · 매수/매도 구분 없음)'
           : `(매수 ${fmtEok(ms.total_buy_value_eok, false)}억 · 매도 ${fmtEok(ms.total_sell_value_eok, false)}억)`);
       const estNote = (ms.estimated_row_count || 0) > 0
-        ? ` · 추정 ${fmtNum(ms.estimated_row_count)}종목 포함`
+        ? ` · 환산 ${fmtNum(ms.estimated_row_count)}종목 포함`
         : '';
       const periodNote = isPeriodView ? `${periodBlock.label} 누적 · ` : '';
       const periodCov = isPeriodView ? (periodBlock.coverage || {}) : {};
@@ -1011,16 +1015,13 @@
           const chgBadge = hasChg
             ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border tabular-nums ${chgNum > 0 ? 'bg-red-50 text-red-600 border-red-200' : chgNum < 0 ? 'bg-blue-50 text-blue-600 border-blue-200' : 'bg-slate-100 text-slate-500 border-slate-200'}">${chgNum > 0 ? '\u25B2' : chgNum < 0 ? '\u25BC' : '\u2013'} ${fmtPct(chgNum)}</span>`
             : `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border bg-slate-100 text-slate-400 border-slate-200">${isPeriodView ? '수익률 -' : '등락 -'}</span>`;
-          const estBadge = String(r.flow_source || '').startsWith('naver')
-            ? '<span class="ml-1 px-1 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-bold align-middle">추정</span>'
-            : '';
           return `
             <tr class="hover:bg-slate-50 transition">
               <td class="py-2 px-3 text-center text-xs font-bold text-slate-400 tabular-nums">${idx + 1}</td>
               <td class="py-2 px-3">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <button type="button" data-etf-ticker="${escapeHtml(r.ticker)}" data-etf-name="${escapeHtml(r.name)}" class="etf-name text-left font-semibold text-slate-900 hover:text-blue-700 hover:underline">${escapeHtml(r.name)}</button>
-                  <span class="text-[11px] font-mono text-slate-400">${escapeHtml(r.ticker)}</span>${estBadge}
+                  <span class="text-[11px] font-mono text-slate-400">${escapeHtml(r.ticker)}</span>
                 </div>
                 <div class="mt-0.5">${chgBadge}</div>
               </td>
@@ -1054,17 +1055,17 @@
         const srcNote = (cov.official || 0) > 0 && !(cov.estimated || 0)
           ? 'KRX 공식'
           : (cov.official || 0) > 0
-            ? `공식 ${fmtNum(cov.official)} + 추정 ${fmtNum(cov.estimated)}종목`
-            : `네이버 일별 합산 추정 ${fmtNum(cov.estimated || ranked)}종목`;
+            ? `공식 ${fmtNum(cov.official)} + 환산 ${fmtNum(cov.estimated)}종목`
+            : `네이버 일별 합산 ${fmtNum(cov.estimated || ranked)}종목`;
         const lastDate = (periodBlock.market_summary || {}).period_last_date;
         const lagNote = lastDate && lastDate !== periodBlock.end_date ? ` · 실데이터 ${lastDate}까지` : '';
         tsEl.textContent = `${periodBlock.start_date} ~ ${periodBlock.end_date}${days} · `
           + `${periodBlock.label} 누적 개인 순매수(거래대금) · ${scope} ${fmtNum(ranked)}종목 순위 · ${srcNote}${lagNote}`
           + ` · 수집 ${stamp}` + basisNote;
-        tsEl.title = cov.note || cov.scope || '';
+        tsEl.title = plainText(cov.note || cov.scope || '');
       } else {
         tsEl.textContent = rfTs
-          ? `기준일 ${rfTs.as_of_date} · 수집 ${rfTs.updated_at_kst} (${rfTs.status_label})`
+          ? `기준일 ${rfTs.as_of_date} · 수집 ${rfTs.updated_at_kst} (${plainText(rfTs.status_label)})`
           : `기준일 ${state.daily.as_of_date || '-'} · 갱신 ${stamp}`;
       }
 
@@ -1226,9 +1227,9 @@
         <div class="space-y-1.5 pt-1">
           <div class="font-bold text-slate-900">2. 개인 순매수 전체 합계 검증 (MDCSTAT04901 종목합 vs MDCSTAT04801 전체)</div>
           <p class="text-xs text-slate-600">종목 합산: <strong>${fmtEok(rc.summed_net_eok)}억</strong> · 거래소 전체집계: <strong>${fmtEok(rc.krx_aggregate_net_eok)}억</strong> · 차이: <strong>${fmtEok(rc.diff_eok)}억</strong></p>
-          <p class="text-xs text-slate-500">조회 ETF: <strong>${fmtNum(ms.covered_etf_count || 0)}</strong>종목 · 공식 <strong>${fmtNum(ms.official_row_count || 0)}</strong> · 추정 <strong>${fmtNum(ms.estimated_row_count || 0)}</strong> · 미수집: <strong>${fmtNum(fs.failed || 0)}</strong>건 · 소요 <strong>${fs.elapsed_sec ?? '-'}</strong>초 (${escapeHtml(fs.id_mode || '-')} 기준)</p>
-          ${(ms.estimated_row_count || 0) > 0 ? `<p class="text-xs text-amber-700">추정 종목은 네이버 금융 개인순매수 주수 × 종가로 환산한 값입니다(KRX MDCSTAT04901 응답 거부 종목 보완). 총계는 KRX 공식 합계입니다.</p>` : ''}
-          ${rf.available !== false ? `<p class="text-xs text-slate-500">수급 출처: ${escapeHtml(rf.source || '-')}</p>` : ''}
+          <p class="text-xs text-slate-500">조회 ETF: <strong>${fmtNum(ms.covered_etf_count || 0)}</strong>종목 · 공식 <strong>${fmtNum(ms.official_row_count || 0)}</strong> · 환산 <strong>${fmtNum(ms.estimated_row_count || 0)}</strong> · 미수집: <strong>${fmtNum(fs.failed || 0)}</strong>건 · 소요 <strong>${fs.elapsed_sec ?? '-'}</strong>초 (${escapeHtml(fs.id_mode || '-')} 기준)</p>
+          ${(ms.estimated_row_count || 0) > 0 ? `<p class="text-xs text-amber-700">환산 종목은 네이버 금융 개인순매수 주수 × 종가로 계산한 값입니다(KRX MDCSTAT04901 응답 거부 종목 보완). 총계는 KRX 공식 합계입니다.</p>` : ''}
+          ${rf.available !== false ? `<p class="text-xs text-slate-500">수급 출처: ${escapeHtml(plainText(rf.source || '-'))}</p>` : ''}
           ${rf.stale ? `<p class="text-xs text-rose-600">전일(${escapeHtml(rf.carried_from_as_of || '-')}) 수급을 표시 중입니다. ${escapeHtml(rf.stale_reason || '')}</p>` : ''}
         </div>
         <div class="space-y-1 pt-2 border-t border-slate-100 text-xs text-slate-500">
@@ -1476,7 +1477,7 @@
         return `<tr class="border-b border-slate-100 last:border-0">
           <td class="py-1.5 pr-2 text-slate-500 whitespace-nowrap">${escapeHtml(label)}</td>
           <td class="py-1.5 px-2 text-right font-bold tabular-nums ${cls}">${fmtEok(f.netEok, true)}억</td>
-          <td class="py-1.5 pl-2 text-right text-[11px] text-slate-400 whitespace-nowrap">${escapeHtml(dir)}${f.rank ? ' ' + f.rank + '위' : ''}${f.estimated ? ' · 추정' : ''}</td>
+          <td class="py-1.5 pl-2 text-right text-[11px] text-slate-400 whitespace-nowrap">${escapeHtml(dir)}${f.rank ? ' ' + f.rank + '위' : ''}</td>
         </tr>`;
       }).join('');
 

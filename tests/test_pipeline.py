@@ -708,7 +708,8 @@ class TestETFBoardV2(unittest.TestCase):
         self.assertIn("종가", final["returns"]["basis_label"])
 
         partial = build_section_timestamps(now, "20261202", {"available": True}, "PROVISIONAL_1540_ESTIMATED")
-        self.assertIn("추정", partial["retail_flow"]["status_label"])
+        self.assertIn("환산", partial["retail_flow"]["status_label"])
+        self.assertNotIn("추정", partial["retail_flow"]["status_label"])
         self.assertTrue(partial["retail_flow"]["status_label"].startswith("15:40"))
 
         stale = build_section_timestamps(

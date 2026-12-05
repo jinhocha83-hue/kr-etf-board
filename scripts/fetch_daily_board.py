@@ -195,7 +195,7 @@ def double_check_retail_aggregate(
         # 추정치가 섞인 종목합은 공식 총계와 정확히 일치할 수 없다 — 숫자는 참고용으로
         # 남기되 발행 게이트에서는 제외한다(공식/추정 구분은 retail_flow에 기록).
         result["enforced"] = False
-        result["note"] = f"추정 {estimate_row_count}종목 포함 — 참고용(발행 게이트 제외)"
+        result["note"] = f"환산 {estimate_row_count}종목 포함 — 참고용(발행 게이트 제외)"
         return result
     if not passed and failed_count and total_trade_won:
         # Missing ETFs explain the gap only if it is small against daily turnover.
@@ -310,7 +310,7 @@ def build_retail_flow_rankings(
 
     source = "KRX MDCSTAT04901 (ETF 개별종목 투자자별)"
     if estimated_row_count:
-        source += f" + 네이버 금융 개인순매수 추정 {estimated_row_count}종목 (주수×종가)"
+        source += f" + 네이버 금융 개인순매수 환산 {estimated_row_count}종목 (주수×종가)"
     if official:
         source += " / 시장 총계: KRX MDCSTAT04801"
 
@@ -404,7 +404,7 @@ def retail_status_label(retail_flow: Dict[str, Any], data_status: str) -> str:
         return "KRX 수급 미제공 · 시세만 반영"
     base = "18:15 KRX 확정" if str(data_status).startswith("FINAL_1815") else "15:40 장마감 잠정"
     if str(data_status).endswith("_ESTIMATED"):
-        return base + " · 일부 종목 추정 포함"
+        return base + " · 일부 종목 환산 포함"
     if str(data_status).endswith("_PARTIAL"):
         return base + " · 일부 종목 누락"
     return base
@@ -559,7 +559,7 @@ def build_retail_period_block(
         if source:
             source += " + "
         source += (
-            f"네이버 금융 일별 개인순매수(주수×종가) 합산 {estimated_row_count}종목(추정)"
+            f"네이버 금융 일별 개인순매수(주수×종가) 합산 {estimated_row_count}종목(환산)"
         )
     if official:
         source += " / 시장 기간합계: KRX MDCSTAT04801"
@@ -681,7 +681,7 @@ def collect_retail_periods(
             "full_market": True,
             "scope": "당일 거래 전종목",
             "trading_days": 1,
-            "note": "당일 개인 순매수 = KRX 04901 종목별 공식 + 응답 거부 종목 네이버 추정",
+            "note": "당일 개인 순매수 = KRX 04901 종목별 공식 + 응답 거부 종목 네이버 환산",
         },
         "return_basis": {
             "kind": "day",
@@ -1295,7 +1295,7 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
             "retail_period_stats": (
                 "기간 개인 순매수 = 개인 순매수 거래대금(매수대금−매도대금). "
                 "1순위 KRX MDCSTAT04901 기간합계, 응답 없을 때 네이버 금융 일별 개인순매수 "
-                "(주수×당일 종가)를 기간 내 전 영업일에 대해 합산한 추정치"
+                "(주수×당일 종가)를 기간 내 전 영업일에 대해 합산한 값"
             ),
             "retail_period_returns": "기간별 개인 순매수 표의 수익률 배지 = returns[pkey] 기간 수익률(종목별) 그대로 사용",
         },
