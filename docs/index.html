@@ -203,6 +203,15 @@
         </div>
       </div>
 
+      <!-- 전종목 검색 결과 (TOP20 밖 종목도 여기서 바로 연다) -->
+      <div id="universeSearchBar" class="hidden pt-2.5 border-t border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <span class="text-[11px] font-semibold text-slate-500">전종목에서 찾기 <span id="universeSearchCount" class="tabular-nums text-slate-400"></span></span>
+          <span class="text-[11px] text-slate-400">종목을 누르면 기간별 수익률·수급 상세가 열립니다</span>
+        </div>
+        <div id="universeSearchList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
       <!-- Quick issuer filter + live match count -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
         <div id="issuerQuickFilters" class="flex flex-wrap items-center gap-1" role="group" aria-label="운용사 빠른 필터">
@@ -1114,6 +1123,7 @@
       paintIssuerChips();
       renderRetailTables();
       renderReturnTables();
+      renderUniverseSearch();
     }
 
     function renderReturnTables() {
@@ -1323,6 +1333,28 @@
         return e;
       };
 
+      // 전종목 블록이 있으면 먼저 깔아 두고, 아래에서 TOP20 순위로 보강한다.
+      const universeItems = (d.etf_universe || {}).items;
+      if (Array.isArray(universeItems)) {
+        universeItems.forEach(it => {
+          const e = ensure(it.t, it.n);
+          if (!e) return;
+          if (it.n) e.name = it.n;
+          if (it.i) e.issuer = it.i;
+          if (it.l) e.listDate = it.l;
+          if (it.x === 0 || it.x === 1) e.lev = it.x === 1;
+          if (typeof it.v === 'number') e.tradeEok = it.v;
+          if (it.r && typeof it.r === 'object') {
+            RET_PERIOD_ORDER.forEach(pk => {
+              if (it.r[pk] !== undefined && it.r[pk] !== null) e.ret[pk] = it.r[pk];
+            });
+          }
+          if (typeof it.f === 'number' && !e.flow['1D']) {
+            e.flow['1D'] = { netEok: it.f, side: it.f >= 0 ? 'buy' : 'sell', rank: null, estimated: false };
+          }
+        });
+      }
+
       RET_PERIOD_ORDER.forEach(pk => {
         const block = (d.returns || {})[pk];
         if (!block) return;
@@ -1410,7 +1442,7 @@
         const v = e.ret[pk];
         const has = v !== undefined && v !== null && !Number.isNaN(Number(v));
         const rk = e.retRank[pk];
-        const note = rk ? `${rk.side === 'up' ? '상위' : '하위'} ${rk.rank}위` : (block ? 'TOP20 밖' : '데이터 없음');
+        const note = rk ? `${rk.side === 'up' ? '상위' : '하위'} ${rk.rank}위` : (has ? '순위 밖' : '데이터 없음');
         const valCls = has ? (Number(v) > 0 ? 'text-red-600' : Number(v) < 0 ? 'text-blue-600' : 'text-slate-600') : 'text-slate-300';
         return `<tr class="border-b border-slate-100 last:border-0">
           <td class="py-1.5 pr-2 text-slate-500 whitespace-nowrap">${escapeHtml(label)}</td>
@@ -1435,7 +1467,7 @@
         return `<tr class="border-b border-slate-100 last:border-0">
           <td class="py-1.5 pr-2 text-slate-500 whitespace-nowrap">${escapeHtml(label)}</td>
           <td class="py-1.5 px-2 text-right font-bold tabular-nums ${cls}">${fmtEok(f.netEok, true)}억</td>
-          <td class="py-1.5 pl-2 text-right text-[11px] text-slate-400 whitespace-nowrap">${escapeHtml(dir)} ${f.rank}위${f.estimated ? ' · 추정' : ''}</td>
+          <td class="py-1.5 pl-2 text-right text-[11px] text-slate-400 whitespace-nowrap">${escapeHtml(dir)}${f.rank ? ' ' + f.rank + '위' : ''}${f.estimated ? ' · 추정' : ''}</td>
         </tr>`;
       }).join('');
 
@@ -1463,13 +1495,41 @@
           <button id="etfDetailCopyBtn" type="button" class="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-700 text-[11px] font-semibold text-white transition">📋 이 종목 요약 복사</button>
           <a href="${naverUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">네이버 금융에서 보기 ↗</a>
         </div>
-        <p class="text-[11px] leading-relaxed text-slate-400">이 보드는 각 기간 TOP20(레버리지·인버스 포함)에 든 종목만 담습니다. TOP20 밖 기간은 '-'로 표시되며, 수치는 KRX 공식 데이터입니다.</p>
+        <p class="text-[11px] leading-relaxed text-slate-400">수익률은 전종목 기준(기간 시작일 이후 상장 종목·이상치 제외)이고, 순위는 각 기간 TOP20 안에서의 위치입니다. 개인 수급은 TOP20에 든 기간만 순위가 있으며 나머지는 '-'입니다. 수치 출처는 KRX 공식 데이터입니다.</p>
       `;
       const copyBtn = document.getElementById('etfDetailCopyBtn');
       if (copyBtn) {
         copyBtn.addEventListener('click', () => copyText(buildEtfDetailText(key), '이 종목 요약을 클립보드에 복사했습니다.'));
       }
       document.getElementById('etfDetailModal').classList.remove('hidden');
+    }
+
+    function renderUniverseSearch() {
+      const wrap = document.getElementById('universeSearchBar');
+      const listEl = document.getElementById('universeSearchList');
+      if (!wrap || !listEl) return;
+      const items = ((state.daily || {}).etf_universe || {}).items || [];
+      const q = state.searchQuery.trim().toLowerCase();
+      if (!items.length || !q) {
+        wrap.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      const hits = items.filter(it => `${it.n || ''} ${it.t || ''}`.toLowerCase().includes(q));
+      wrap.classList.remove('hidden');
+      document.getElementById('universeSearchCount').textContent = `· ${fmtNum(hits.length)}종목`;
+      listEl.innerHTML = hits.slice(0, 12).map(it => {
+        const r = it.r || {};
+        const bits = ['1D', '1M', '1Y'].filter(pk => r[pk] !== undefined && r[pk] !== null)
+          .map(pk => `${(state.daily.returns || {})[pk] ? ((state.daily.returns || {})[pk].label || pk) : pk} ${fmtPct(r[pk])}`);
+        return `<button type="button" data-etf-ticker="${escapeHtml(it.t)}" data-etf-name="${escapeHtml(it.n)}" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] transition">
+          <span class="font-semibold text-slate-800">${escapeHtml(it.n)}</span>
+          <span class="font-mono text-slate-400">${escapeHtml(it.t)}</span>
+          ${bits.length ? `<span class="text-slate-500 tabular-nums">${bits.join(' · ')}</span>` : ''}
+        </button>`;
+      }).join('') + (hits.length > 12
+        ? `<span class="self-center text-[11px] text-slate-400">외 ${fmtNum(hits.length - 12)}종목 · 검색어를 더 좁혀 주세요</span>`
+        : '');
     }
 
     function renderAll() {
@@ -1481,6 +1541,7 @@
       renderReturnTables();
       renderAuditModal();
       paintIssuerChips();
+      renderUniverseSearch();
     }
 
     // Event Delegation for clickable new-listing product pills
@@ -1511,6 +1572,7 @@
       paintIssuerChips();
       renderRetailTables();
       renderReturnTables();
+      renderUniverseSearch();
     });
 
     document.querySelectorAll('.issuer-chip').forEach(btn => {

@@ -847,6 +847,66 @@ def build_retail_universe(
     return items, missing_isin
 
 
+def build_etf_universe(
+    price_map: Dict[str, Dict[str, Any]],
+    basic_info: Dict[str, Dict[str, Any]],
+    period_return_map: Dict[str, Dict[str, float]],
+    retail_flow: Dict[str, Any],
+    as_of_iso: str,
+) -> Dict[str, Any]:
+    """전종목 기간 수익률 조회용 축약 블록(화면의 종목 검색·상세 시트가 쓴다).
+
+    보드의 표는 기간별 TOP20만 담지만, 상담 중 특정 ETF의 기간 수익률을 바로 보려면
+    전종목 값이 필요하다. 이미 계산해 둔 price_map·period_return_map을 그대로 축약해
+    넣으므로 추가 조회는 없다. 키는 길이를 줄이기 위해 줄임말을 쓴다.
+    """
+    retail_1d: Dict[str, float] = {}
+    for key in ("top_buy", "top_sell", "core_1x_top_buy", "core_1x_top_sell"):
+        for row in retail_flow.get(key) or []:
+            ticker = str(row.get("ticker") or "").strip()
+            if ticker and ticker not in retail_1d:
+                retail_1d[ticker] = round(float(row.get("net_value_eok") or 0.0), 2)
+
+    period_keys = [p for p, _ in PERIOD_SPECS]
+    items: List[Dict[str, Any]] = []
+    for ticker, cur in price_map.items():
+        meta = basic_info.get(ticker, {})
+        item: Dict[str, Any] = {
+            "t": ticker,
+            "n": cur.get("name") or meta.get("name") or "",
+            "i": meta.get("issuer", "") or "",
+            "l": format_iso_date(meta["list_date"]) if meta.get("list_date") else "",
+            "x": 1 if is_leveraged_or_inverse(cur.get("name") or "") else 0,
+            "v": round((cur.get("value") or 0) / 1e8, 1),
+        }
+        rets: Dict[str, float] = {}
+        for pkey in period_keys:
+            value = (period_return_map.get(pkey) or {}).get(ticker)
+            if value is not None:
+                rets[pkey] = round(float(value), 2)
+        item["r"] = rets
+        if ticker in retail_1d:
+            item["f"] = retail_1d[ticker]
+        items.append(item)
+
+    items.sort(key=lambda r: -(r.get("v") or 0))
+    return {
+        "as_of_date": as_of_iso,
+        "count": len(items),
+        "fields": {
+            "t": "티커",
+            "n": "종목명",
+            "i": "운용사",
+            "l": "상장일",
+            "x": "레버리지·인버스 여부(1/0)",
+            "v": "당일 거래대금(억원)",
+            "r": "기간별 수익률(%, 종목별)",
+            "f": "당일 개인 순매수(억원, TOP20에 든 경우만)",
+        },
+        "items": items,
+    }
+
+
 def collect_retail_flow(
     client: KRXClient,
     as_of_yyyymmdd: str,
@@ -1220,7 +1280,7 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
     overall_ok = bool(price_ok and retail_ok)
 
     payload = {
-        "schema_version": "2.5.0",
+        "schema_version": "2.6.0",
         "is_sample": False,
         "generated_at_kst": now_kst.isoformat(timespec="seconds"),
         "as_of_date": format_iso_date(as_of_yyyymmdd),
@@ -1252,6 +1312,10 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
         },
         "retail_flow": retail_flow,
         "returns": returns_by_period,
+        # 전종목 조회용 축약 블록(화면 검색·종목 상세가 TOP20 밖 종목도 보여주게 한다).
+        "etf_universe": build_etf_universe(
+            price_map, basic_info, period_return_map, retail_flow, format_iso_date(as_of_yyyymmdd)
+        ),
     }
     atomic_write_json(output_path, payload)
     logger.info(

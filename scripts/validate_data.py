@@ -219,6 +219,51 @@ def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> Li
                     if bucket == "core_1x" and r.get("is_leveraged_inverse"):
                         errors.append(f"{pkey}.core_1x.{side}[{idx}] leaked leveraged/inverse ETF")
                     prev = val
+
+    errors.extend(_validate_etf_universe(data, allow_sample))
+    return errors
+
+
+def _validate_etf_universe(data: Dict[str, Any], allow_sample: bool) -> List[str]:
+    """전종목 조회 블록이 보드와 같은 기준일·같은 종목 수를 담는지 확인한다."""
+    errors: List[str] = []
+    block = data.get("etf_universe")
+    if not block:
+        # 구버전 페이로드(블록 도입 전)는 통과시키고, 있는 경우만 검사한다.
+        return errors
+    items = block.get("items") or []
+    if not items:
+        return ["etf_universe present but has no items."]
+    if block.get("as_of_date") != data.get("as_of_date"):
+        errors.append(
+            f"etf_universe.as_of_date({block.get('as_of_date')}) differs from board({data.get('as_of_date')})"
+        )
+    total = int(data.get("total_etf_count") or 0)
+    if not allow_sample and abs(len(items) - total) > 1:
+        errors.append(f"etf_universe count({len(items)}) differs from total_etf_count({total})")
+    seen = set()
+    missing_1d = 0
+    for idx, it in enumerate(items, 1):
+        ticker = str(it.get("t") or "").strip()
+        if not ticker or not it.get("n"):
+            errors.append(f"etf_universe.items[{idx}] missing ticker/name")
+            continue
+        if ticker in seen:
+            errors.append(f"etf_universe duplicated ticker: {ticker}")
+        seen.add(ticker)
+        rets = it.get("r")
+        if not isinstance(rets, dict) or not rets:
+            errors.append(f"etf_universe.items[{idx}] missing returns")
+            continue
+        if "1D" not in rets:
+            missing_1d += 1
+        for pkey, val in rets.items():
+            if pkey not in REQUIRED_PERIODS:
+                errors.append(f"etf_universe.items[{idx}] unknown period {pkey}")
+            elif not isinstance(val, (int, float)) or not math.isfinite(val) or abs(val) > 1000:
+                errors.append(f"etf_universe.items[{idx}].r.{pkey} out of range: {val}")
+    if not allow_sample and items and missing_1d > len(items) * 0.05:
+        errors.append(f"etf_universe items without 1D return: {missing_1d}/{len(items)}")
     return errors
 
 

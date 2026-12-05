@@ -12,6 +12,7 @@ from fetch_daily_board import (
     PERIOD_SPECS,
     RETAIL_PERIOD_SPECS,
     build_retail_flow_rankings,
+    build_etf_universe,
     build_retail_period_block,
     build_return_rankings,
     build_section_timestamps,
@@ -983,6 +984,57 @@ class TestETFBoardV2(unittest.TestCase):
             self.assertEqual(blocks[key]["market_summary"]["retail_source"], "MDCSTAT04801_PERIOD")
             self.assertTrue(blocks[key]["coverage"]["scope"])
             self.assertEqual(blocks[key]["coverage"]["universe"], len(items))
+
+
+class TestEtfUniverse(unittest.TestCase):
+    """전종목 조회 블록: 이미 계산된 값만 축약해 담고, 검증 게이트를 통과해야 한다."""
+
+    def _universe(self):
+        price_map = {
+            "360750": {"name": "TIGER 미국S&P500", "value": 791_650_000_000, "close": 18500},
+            "233740": {"name": "KODEX 코스닥150레버리지", "value": 1_094_003_000_000, "close": 6000},
+        }
+        basic_info = {
+            "360750": {"issuer": "미래에셋자산운용", "list_date": "20160804", "isin": "KR7360750005"},
+            "233740": {"issuer": "삼성자산운용", "list_date": "20161117", "isin": "KR7233740008"},
+        }
+        period_returns = {"1D": {"360750": -1.034, "233740": -14.401}}
+        for key in ("1W", "1M", "3M", "6M", "1Y", "YTD"):
+            period_returns[key] = {"360750": 1.234}
+        retail_flow = {"top_buy": [{"ticker": "360750", "net_value_eok": 186.97}], "top_sell": []}
+        return build_etf_universe(price_map, basic_info, period_returns, retail_flow, "2026-12-04")
+
+    def test_universe_items_round_and_flag(self):
+        universe = self._universe()
+        self.assertEqual(universe["count"], 2)
+        by_ticker = {it["t"]: it for it in universe["items"]}
+        self.assertEqual(by_ticker["360750"]["r"]["1D"], -1.03)
+        self.assertEqual(by_ticker["360750"]["f"], 186.97)
+        self.assertNotIn("f", by_ticker["233740"])
+        self.assertEqual(by_ticker["233740"]["x"], 1)
+        self.assertEqual(by_ticker["360750"]["x"], 0)
+        self.assertEqual(by_ticker["360750"]["v"], 7916.5)
+        self.assertEqual(by_ticker["360750"]["i"], "미래에셋자산운용")
+        self.assertEqual(by_ticker["360750"]["l"], "2016-08-04")
+        # 없는 기간은 비워 둔다(추정으로 채우지 않는다).
+        self.assertNotIn("1M", by_ticker["233740"]["r"])
+
+    def test_universe_passes_validation_and_flags_mismatch(self):
+        universe = self._universe()
+        payload = {
+            "schema_version": "2.6.0",
+            "as_of_date": "2026-12-04",
+            "total_etf_count": 2,
+            "retail_flow": {"available": False, "unavailable_reason": "test", "top_buy": [], "top_sell": []},
+            "returns": {},
+            "etf_universe": universe,
+        }
+        errs = [e for e in validate_daily_board(payload, allow_sample=True) if "etf_universe" in e]
+        self.assertEqual(errs, [])
+
+        payload["etf_universe"]["as_of_date"] = "2026-12-03"
+        errs = validate_daily_board(payload, allow_sample=True)
+        self.assertTrue(any("etf_universe.as_of_date" in e for e in errs))
 
 
 if __name__ == "__main__":
