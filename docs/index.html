@@ -24,6 +24,31 @@
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .bar-fill { transition: width 0.3s ease; }
+    .unit { display: none; }
+    /* 좁은 화면(휴대폰·미니앱 iframe)에서는 TOP20 표를 카드형으로 바꿔 가로 스크롤 없이 읽는다. */
+    .table-scroll { container-type: inline-size; }
+    @container (max-width: 30rem) {
+      .etf-table thead { display: none; }
+      .etf-table, .etf-table tbody { display: block; width: 100%; }
+      .etf-table tr {
+        display: grid;
+        grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+        grid-template-areas: "rank name value" "rank name trade";
+        align-items: center;
+        column-gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        border-bottom: 1px solid #f1f5f9;
+      }
+      .etf-table td { display: block; padding: 0 !important; }
+      .etf-table td:nth-child(1) { grid-area: rank; }
+      .etf-table td:nth-child(2) { grid-area: name; }
+      .etf-table td:nth-child(3) { grid-area: value; text-align: right; }
+      .etf-table td:nth-child(4) { grid-area: trade; text-align: right; font-size: 0.6875rem; color: #94a3b8; }
+      .etf-table td:nth-child(4)::before { content: "거래대금 "; }
+      .etf-table td:nth-child(3) .unit,
+      .etf-table td:nth-child(4) .unit { display: inline; font-size: 0.6875rem; margin-left: 1px; }
+      .etf-table td:nth-child(3) .bar-fill-wrap { margin-left: auto; width: 4.5rem; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -242,8 +267,8 @@
               순매수 대금 기준
             </span>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+          <div class="overflow-x-auto table-scroll">
+            <table class="etf-table w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
                   <th class="py-2 px-3 w-9 text-center">#</th>
@@ -269,8 +294,8 @@
               순매도 대금 기준
             </span>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+          <div class="overflow-x-auto table-scroll">
+            <table class="etf-table w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
                   <th class="py-2 px-3 w-9 text-center">#</th>
@@ -325,8 +350,8 @@
               KRX 수정등락률
             </span>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+          <div class="overflow-x-auto table-scroll">
+            <table class="etf-table w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
                   <th class="py-2 px-3 w-9 text-center">#</th>
@@ -352,8 +377,8 @@
               KRX 수정등락률
             </span>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+          <div class="overflow-x-auto table-scroll">
+            <table class="etf-table w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
                   <th class="py-2 px-3 w-9 text-center">#</th>
@@ -381,6 +406,20 @@
         <button data-close-modal="auditModal" type="button" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">&times;</button>
       </div>
       <div id="auditModalBody" class="p-5 space-y-3 text-xs sm:text-sm text-slate-700"></div>
+    </div>
+  </div>
+
+  <!-- ETF Detail Sheet (기간별 한눈 보기) -->
+  <div id="etfDetailModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl shadow-xl border border-slate-200 overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div id="etfDetailName" class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug"></div>
+          <div id="etfDetailMeta" class="text-[11px] text-slate-500 mt-1 flex flex-wrap items-center gap-1.5"></div>
+        </div>
+        <button data-close-modal="etfDetailModal" type="button" class="shrink-0 text-slate-400 hover:text-slate-700 text-lg font-bold px-2 leading-none">&times;</button>
+      </div>
+      <div id="etfDetailBody" class="p-4 space-y-3 overflow-y-auto text-xs sm:text-sm text-slate-700"></div>
     </div>
   </div>
 
@@ -954,7 +993,6 @@
           const chgBadge = hasChg
             ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border tabular-nums ${chgNum > 0 ? 'bg-red-50 text-red-600 border-red-200' : chgNum < 0 ? 'bg-blue-50 text-blue-600 border-blue-200' : 'bg-slate-100 text-slate-500 border-slate-200'}">${chgNum > 0 ? '\u25B2' : chgNum < 0 ? '\u25BC' : '\u2013'} ${fmtPct(chgNum)}</span>`
             : `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border bg-slate-100 text-slate-400 border-slate-200">${isPeriodView ? '수익률 -' : '등락 -'}</span>`;
-          const url = `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.ticker)}`;
           const estBadge = String(r.flow_source || '').startsWith('naver')
             ? '<span class="ml-1 px-1 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-bold align-middle">추정</span>'
             : '';
@@ -963,18 +1001,18 @@
               <td class="py-2 px-3 text-center text-xs font-bold text-slate-400 tabular-nums">${idx + 1}</td>
               <td class="py-2 px-3">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <a href="${url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 hover:text-blue-700 hover:underline">${escapeHtml(r.name)}</a>
+                  <button type="button" data-etf-ticker="${escapeHtml(r.ticker)}" data-etf-name="${escapeHtml(r.name)}" class="etf-name text-left font-semibold text-slate-900 hover:text-blue-700 hover:underline">${escapeHtml(r.name)}</button>
                   <span class="text-[11px] font-mono text-slate-400">${escapeHtml(r.ticker)}</span>${estBadge}
                 </div>
                 <div class="mt-0.5">${chgBadge}</div>
               </td>
               <td class="py-2 px-3 text-right">
-                <div class="font-bold tabular-nums ${valCls}">${fmtEok(r.net_value_eok, true)}</div>
+                <div class="font-bold tabular-nums ${valCls}">${fmtEok(r.net_value_eok, true)}<span class="unit">억</span></div>
                 <div class="mt-0.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
                   <div class="bar-fill h-full ${barCls} rounded-full" style="width:${pctW}%"></div>
                 </div>
               </td>
-              <td class="py-2 px-3 text-right tabular-nums text-slate-500">${fmtNum(r.trade_value_eok)}</td>
+              <td class="py-2 px-3 text-right tabular-nums text-slate-500">${fmtNum(r.trade_value_eok)}<span class="unit">억</span></td>
             </tr>
           `;
         }).join('');
@@ -1109,12 +1147,11 @@
           const val = Number(r.return_pct || 0);
           const valCls = val > 0 ? 'text-red-600' : val < 0 ? 'text-blue-600' : 'text-slate-600';
           const barCls = val >= 0 ? 'bg-red-500' : 'bg-blue-500';
-          const url = `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.ticker)}`;
           return `
             <tr class="hover:bg-slate-50 transition">
               <td class="py-2 px-3 text-center text-xs font-bold text-slate-400 tabular-nums">${idx + 1}</td>
               <td class="py-2 px-3">
-                <a href="${url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 hover:text-blue-700 hover:underline">${escapeHtml(r.name)}</a>
+                <button type="button" data-etf-ticker="${escapeHtml(r.ticker)}" data-etf-name="${escapeHtml(r.name)}" class="etf-name text-left font-semibold text-slate-900 hover:text-blue-700 hover:underline">${escapeHtml(r.name)}</button>
                 <span class="ml-1.5 text-[11px] font-mono text-slate-400">${escapeHtml(r.ticker)}</span>
               </td>
               <td class="py-2 px-3 text-right">
@@ -1123,7 +1160,7 @@
                   <div class="bar-fill h-full ${barCls} rounded-full" style="width:${pctW}%"></div>
                 </div>
               </td>
-              <td class="py-2 px-3 text-right tabular-nums text-slate-500">${fmtNum(r.trade_value_eok)}</td>
+              <td class="py-2 px-3 text-right tabular-nums text-slate-500">${fmtNum(r.trade_value_eok)}<span class="unit">억</span></td>
             </tr>
           `;
         }).join('');
@@ -1232,6 +1269,7 @@
       const buys = take(rf.top_buy);
       const sells = take(rf.top_sell);
       const tops = take(rBucket.top);
+      const bottoms = take(rBucket.bottom);
 
       lines.push('', `■ 개인 순매수 TOP ${buys.length} (${periodLabel})`);
       if (buys.length) buys.forEach((r, i) => lines.push(flowLine(r, i)));
@@ -1243,6 +1281,10 @@
 
       lines.push('', `■ 수익률 TOP ${tops.length} (${pdata.label || state.activePeriod})`);
       if (tops.length) tops.forEach((r, i) => lines.push(retLine(r, i)));
+      else lines.push('- 해당 종목 없음');
+
+      lines.push('', `■ 수익률 하위 TOP ${bottoms.length} (${pdata.label || state.activePeriod})`);
+      if (bottoms.length) bottoms.forEach((r, i) => lines.push(retLine(r, i)));
       else lines.push('- 해당 종목 없음');
 
       const footer = [
@@ -1257,6 +1299,177 @@
       if (isPeriod) footer.push(`· 개인 수급 수익률 배지 = ${periodLabel} 수익률(기간별 수익률 탭과 동일 기준)`);
       lines.push('', ...footer);
       return lines.join('\n');
+    }
+
+    // ------------------------------------------------------------------
+    // 종목 상세: 기간별 수익률·개인수급을 한 화면에서 본다.
+    // 보드가 담는 범위는 각 기간 TOP20(1배수 포함)이므로, 그 밖의 값은 '-'로 둔다.
+    // ------------------------------------------------------------------
+    const RET_PERIOD_ORDER = ['1D', '1W', '1M', '3M', '6M', '1Y', 'YTD'];
+    const FLOW_PERIOD_ORDER = ['1D', '1W', '1M', '1Y', 'YTD'];
+
+    function buildEtfIndex() {
+      const d = state.daily || {};
+      const idx = new Map();
+      const ensure = (ticker, name) => {
+        const key = String(ticker || '').trim();
+        if (!key) return null;
+        let e = idx.get(key);
+        if (!e) {
+          e = { ticker: key, name: '', issuer: '', listDate: '', lev: null, ret: {}, retRank: {}, flow: {}, tradeEok: null };
+          idx.set(key, e);
+        }
+        if (!e.name && name) e.name = name;
+        return e;
+      };
+
+      RET_PERIOD_ORDER.forEach(pk => {
+        const block = (d.returns || {})[pk];
+        if (!block) return;
+        ['all', 'core_1x'].forEach(bk => {
+          const bucket = block[bk];
+          if (!bucket) return;
+          [['top', 'up'], ['bottom', 'down']].forEach(([pos, side]) => {
+            (bucket[pos] || []).forEach((r, i) => {
+              const e = ensure(r.ticker, r.name);
+              if (!e) return;
+              if (e.ret[pk] === undefined) e.ret[pk] = r.return_pct;
+              if (!e.retRank[pk]) e.retRank[pk] = { side, rank: i + 1 };
+              if (r.issuer && !e.issuer) e.issuer = r.issuer;
+              if (r.list_date && !e.listDate) e.listDate = r.list_date;
+              if (typeof r.is_leveraged_inverse === 'boolean') e.lev = r.is_leveraged_inverse;
+              if (r.trade_value_eok) e.tradeEok = Math.max(e.tradeEok || 0, Number(r.trade_value_eok));
+            });
+          });
+        });
+      });
+
+      const periods = (d.retail_flow || {}).periods || {};
+      FLOW_PERIOD_ORDER.forEach(pk => {
+        const block = pk === '1D' ? (d.retail_flow || {}) : periods[pk];
+        if (!block) return;
+        [['top_buy', 'buy'], ['top_sell', 'sell'], ['core_1x_top_buy', 'buy'], ['core_1x_top_sell', 'sell']].forEach(([key, side]) => {
+          const rows = block[key] || [];
+          rows.forEach((r, i) => {
+            const e = ensure(r.ticker, r.name);
+            if (!e) return;
+            // 수급 표의 당일 등락률은 1D 수익률과 같은 값이다(수익률 TOP20에 없는 종목도 1일 값은 알 수 있다).
+            if (pk === '1D' && e.ret['1D'] === undefined) {
+              const chg = (r.fluct_rate === undefined || r.fluct_rate === null) ? r.change_pct : r.fluct_rate;
+              if (chg !== undefined && chg !== null && !Number.isNaN(Number(chg))) e.ret['1D'] = Number(chg);
+            }
+            if (typeof r.is_leveraged_inverse === 'boolean' && e.lev === null) e.lev = r.is_leveraged_inverse;
+            if (e.flow[pk]) return;
+            e.flow[pk] = {
+              netEok: Number(r.net_value_eok || 0),
+              side,
+              rank: i + 1,
+              days: r.days || (block.market_summary || {}).period_trading_days || null,
+              estimated: String(r.flow_source || '').startsWith('naver')
+            };
+          });
+        });
+      });
+      return idx;
+    }
+
+    function buildEtfDetailText(ticker) {
+      const idx = buildEtfIndex();
+      const e = idx.get(String(ticker || '').trim());
+      if (!e) return '';
+      const rets = RET_PERIOD_ORDER
+        .filter(pk => e.ret[pk] !== undefined && e.ret[pk] !== null)
+        .map(pk => `${((state.daily.returns || {})[pk] || {}).label || pk} ${fmtPct(e.ret[pk])}`);
+      const flows = FLOW_PERIOD_ORDER
+        .filter(pk => e.flow[pk])
+        .map(pk => `${RETAIL_PERIOD_LABELS[pk] || pk} ${fmtEok(e.flow[pk].netEok, true)}억`);
+      const lines = [`[${e.name} (${e.ticker})]`, `수익률: ${rets.length ? rets.join(' · ') : '-'}`];
+      if (flows.length) lines.push(`개인 순매수: ${flows.join(' · ')}`);
+      if (e.tradeEok) lines.push(`거래대금: ${fmtNum(e.tradeEok)}억`);
+      lines.push(`기준일 ${state.daily.as_of_date || '-'} · KR ETF Board`);
+      return lines.join('\n');
+    }
+
+    function openEtfDetail(ticker, fallbackName) {
+      const key = String(ticker || '').trim();
+      const idx = buildEtfIndex();
+      const e = idx.get(key) || { ticker: key, name: fallbackName || '', ret: {}, retRank: {}, flow: {}, tradeEok: null };
+      const nameEl = document.getElementById('etfDetailName');
+      nameEl.textContent = e.name || fallbackName || key;
+
+      const metaBits = [`<span class="font-mono">${escapeHtml(key)}</span>`];
+      if (e.issuer) metaBits.push(`<span>${escapeHtml(e.issuer)}</span>`);
+      if (e.listDate) metaBits.push(`<span>상장 ${escapeHtml(e.listDate)}</span>`);
+      if (e.lev === true) metaBits.push('<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 font-semibold">레버리지·인버스</span>');
+      else if (e.lev === false) metaBits.push('<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 font-semibold">1배수</span>');
+      document.getElementById('etfDetailMeta').innerHTML = metaBits.join('<span class="text-slate-300">·</span>');
+
+      const retRows = RET_PERIOD_ORDER.map(pk => {
+        const block = (state.daily.returns || {})[pk];
+        const label = (block || {}).label || pk;
+        const v = e.ret[pk];
+        const has = v !== undefined && v !== null && !Number.isNaN(Number(v));
+        const rk = e.retRank[pk];
+        const note = rk ? `${rk.side === 'up' ? '상위' : '하위'} ${rk.rank}위` : (block ? 'TOP20 밖' : '데이터 없음');
+        const valCls = has ? (Number(v) > 0 ? 'text-red-600' : Number(v) < 0 ? 'text-blue-600' : 'text-slate-600') : 'text-slate-300';
+        return `<tr class="border-b border-slate-100 last:border-0">
+          <td class="py-1.5 pr-2 text-slate-500 whitespace-nowrap">${escapeHtml(label)}</td>
+          <td class="py-1.5 px-2 text-right font-bold tabular-nums ${valCls}">${has ? fmtPct(v) : '-'}</td>
+          <td class="py-1.5 pl-2 text-right text-[11px] text-slate-400 whitespace-nowrap">${escapeHtml(note)}</td>
+        </tr>`;
+      }).join('');
+
+      const flowRows = FLOW_PERIOD_ORDER.map(pk => {
+        const label = RETAIL_PERIOD_LABELS[pk] || pk;
+        const f = e.flow[pk];
+        const block = pk === '1D' ? (state.daily.retail_flow || {}) : ((state.daily.retail_flow || {}).periods || {})[pk];
+        if (!f) {
+          return `<tr class="border-b border-slate-100 last:border-0">
+            <td class="py-1.5 pr-2 text-slate-500 whitespace-nowrap">${escapeHtml(label)}</td>
+            <td class="py-1.5 px-2 text-right font-bold text-slate-300 tabular-nums">-</td>
+            <td class="py-1.5 pl-2 text-right text-[11px] text-slate-400 whitespace-nowrap">${block ? 'TOP20 밖' : '데이터 없음'}</td>
+          </tr>`;
+        }
+        const cls = f.netEok > 0 ? 'text-red-600' : f.netEok < 0 ? 'text-blue-600' : 'text-slate-600';
+        const dir = f.side === 'buy' ? '순매수' : '순매도';
+        return `<tr class="border-b border-slate-100 last:border-0">
+          <td class="py-1.5 pr-2 text-slate-500 whitespace-nowrap">${escapeHtml(label)}</td>
+          <td class="py-1.5 px-2 text-right font-bold tabular-nums ${cls}">${fmtEok(f.netEok, true)}억</td>
+          <td class="py-1.5 pl-2 text-right text-[11px] text-slate-400 whitespace-nowrap">${escapeHtml(dir)} ${f.rank}위${f.estimated ? ' · 추정' : ''}</td>
+        </tr>`;
+      }).join('');
+
+      const naverUrl = `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(key)}`;
+      document.getElementById('etfDetailBody').innerHTML = `
+        <div class="grid grid-cols-2 gap-2">
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="text-[11px] text-slate-500">당일 거래대금</div>
+            <div class="font-bold text-slate-900 tabular-nums">${e.tradeEok ? fmtNum(e.tradeEok) + '억' : '-'}</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="text-[11px] text-slate-500">기준일</div>
+            <div class="font-bold text-slate-900 tabular-nums">${escapeHtml(state.daily.as_of_date || '-')}</div>
+          </div>
+        </div>
+        <div>
+          <div class="font-bold text-slate-900 mb-1">기간별 수익률</div>
+          <table class="w-full"><tbody>${retRows}</tbody></table>
+        </div>
+        <div>
+          <div class="font-bold text-slate-900 mb-1">기간별 개인 순매수 <span class="font-normal text-[11px] text-slate-400">(TOP20에 든 기간만)</span></div>
+          <table class="w-full"><tbody>${flowRows}</tbody></table>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button id="etfDetailCopyBtn" type="button" class="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-700 text-[11px] font-semibold text-white transition">📋 이 종목 요약 복사</button>
+          <a href="${naverUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">네이버 금융에서 보기 ↗</a>
+        </div>
+        <p class="text-[11px] leading-relaxed text-slate-400">이 보드는 각 기간 TOP20(레버리지·인버스 포함)에 든 종목만 담습니다. TOP20 밖 기간은 '-'로 표시되며, 수치는 KRX 공식 데이터입니다.</p>
+      `;
+      const copyBtn = document.getElementById('etfDetailCopyBtn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => copyText(buildEtfDetailText(key), '이 종목 요약을 클립보드에 복사했습니다.'));
+      }
+      document.getElementById('etfDetailModal').classList.remove('hidden');
     }
 
     function renderAll() {
@@ -1391,10 +1604,18 @@
       });
     });
 
-    ['auditModal', 'guideModal'].forEach(id => {
+    ['auditModal', 'guideModal', 'etfDetailModal'].forEach(id => {
       document.getElementById(id).addEventListener('click', e => {
         if (e.target.id === id) document.getElementById(id).classList.add('hidden');
       });
+    });
+
+    // 표의 종목명을 누르면 기간별 수익률·개인수급 상세가 열린다(같은 종목은 다시 누를 때 닫는다).
+    document.addEventListener('click', e => {
+      const trigger = e.target.closest && e.target.closest('[data-etf-ticker]');
+      if (!trigger) return;
+      e.preventDefault();
+      openEtfDetail(trigger.dataset.etfTicker, trigger.dataset.etfName);
     });
 
     document.getElementById('jsonUploadInput').addEventListener('change', e => {
