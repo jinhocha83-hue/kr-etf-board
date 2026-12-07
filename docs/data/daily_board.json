@@ -1,19 +1,19 @@
 {
   "schema_version": "2.7.0",
   "is_sample": false,
-  "generated_at_kst": "2026-12-08T06:23:41+09:00",
+  "generated_at_kst": "2026-12-08T07:49:58+09:00",
   "as_of_date": "2026-12-07",
   "data_status": "PROVISIONAL_1540_ESTIMATED",
   "total_etf_count": 1194,
   "section_timestamps": {
     "retail_flow": {
       "as_of_date": "2026-12-07",
-      "updated_at_kst": "2026-12-08 06:23 KST",
+      "updated_at_kst": "2026-12-08 07:49 KST",
       "status_label": "15:40 장마감 잠정 · 일부 종목 환산 포함"
     },
     "returns": {
       "as_of_date": "2026-12-07",
-      "updated_at_kst": "2026-12-08 06:23 KST",
+      "updated_at_kst": "2026-12-08 07:49 KST",
       "basis_label": "KRX 정규장 종가(15:30 마감) 기준"
     }
   },
@@ -49,7 +49,7 @@
   },
   "sources": {
     "prices": "KRX Open API (etf_bydd_trd) + MDCSTAT04301 Double-Check",
-    "retail_flow": "KRX MDCSTAT04901 (ETF 개별종목 투자자별) + 네이버 금융 개인순매수 환산 785종목 (주수×종가) / 시장 총계: KRX MDCSTAT04801",
+    "retail_flow": "KRX MDCSTAT04901 (ETF 개별종목 투자자별) + 네이버 금융 개인순매수 환산 810종목 (주수×종가) / 시장 총계: KRX MDCSTAT04801",
     "period_returns": "KRX MDCSTAT04401 (수정등락률) / NAV 교차검증",
     "retail_period_stats": "기간 개인 순매수 = 개인 순매수 거래대금(매수대금−매도대금). 1순위 KRX MDCSTAT04901 기간합계, 응답 없을 때 네이버 금융 일별 개인순매수 (주수×당일 종가)를 기간 내 전 영업일에 대해 합산한 값",
     "retail_period_returns": "기간별 개인 순매수 표의 수익률 배지 = returns[pkey] 기간 수익률(종목별) 그대로 사용"
@@ -70,14 +70,14 @@
       },
       "retail_aggregate": {
         "enabled": true,
-        "summed_net_eok": 1939.21,
+        "summed_net_eok": 1939.04,
         "krx_aggregate_net_eok": 1939.44,
-        "diff_eok": -0.231,
+        "diff_eok": -0.4,
         "failed_count": 0,
-        "estimate_row_count": 785,
+        "estimate_row_count": 810,
         "passed": true,
         "enforced": false,
-        "note": "환산 785종목 포함 — 참고용(발행 게이트 제외)"
+        "note": "환산 810종목 포함 — 참고용(발행 게이트 제외)"
       },
       "overall_passed": true
     }
@@ -85,26 +85,26 @@
   "retail_flow": {
     "available": true,
     "completeness": "ESTIMATED_PARTIAL",
-    "source": "KRX MDCSTAT04901 (ETF 개별종목 투자자별) + 네이버 금융 개인순매수 환산 785종목 (주수×종가) / 시장 총계: KRX MDCSTAT04801",
+    "source": "KRX MDCSTAT04901 (ETF 개별종목 투자자별) + 네이버 금융 개인순매수 환산 810종목 (주수×종가) / 시장 총계: KRX MDCSTAT04801",
     "market_summary": {
       "total_net_value": 193944428278,
       "total_net_value_eok": 1939.44,
       "total_buy_value_eok": 38241.57,
       "total_sell_value_eok": 36302.13,
       "retail_source": "MDCSTAT04801",
-      "official_row_count": 400,
-      "estimated_row_count": 785,
-      "summed_net_value": 193921345973,
-      "summed_net_value_eok": 1939.21,
-      "summed_buy_value_eok": 37933.03,
-      "summed_sell_value_eok": 35982.51,
+      "official_row_count": 375,
+      "estimated_row_count": 810,
+      "summed_net_value": 193904477952,
+      "summed_net_value_eok": 1939.04,
+      "summed_buy_value_eok": 37877.42,
+      "summed_sell_value_eok": 35926.52,
       "official_net_value_eok": 1939.44,
       "net_buy_etf_count": 657,
       "net_sell_etf_count": 515,
       "covered_etf_count": 1185,
       "covered_trade_value_eok": 159886.7,
       "total_etf_trade_value_eok": 159886.7,
-      "core_1x_net_value_eok": 1790.43
+      "core_1x_net_value_eok": 1790.28
     },
     "investor_breakdown": {
       "금융투자": {
@@ -1399,12 +1399,12 @@
       {
         "ticker": "453010",
         "name": "PLUS KOFR금리",
-        "net_value": -787294535,
+        "net_value": -787294365,
         "net_value_eok": -7.87,
-        "buy_value": 11404220,
-        "sell_value": 798698755,
+        "buy_value": 0,
+        "sell_value": 0,
         "net_volume": -7111,
-        "flow_source": "krx_mdcstat04901",
+        "flow_source": "naver_estimated_close_x_qty",
         "change_pct": 0.01,
         "fluct_rate": 0.01,
         "return_pct": 0.01,
@@ -1463,15 +1463,28 @@
     ],
     "fetch_stats": {
       "requested": 1185,
-      "succeeded": 400,
+      "succeeded": 375,
       "failed": 0,
       "failed_ratio": 0.0,
       "missing_id": 0,
       "id_mode": "minimal_single_isin",
       "workers": 8,
       "identity_mismatch": 0,
-      "errors": [],
-      "elapsed_sec": 137.9,
+      "errors": [
+        "0066W0: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "422420: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "0105D0: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "0172V0: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "157490: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "409820: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "490490: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "332930: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "0233J0: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "0018Z0: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "453010: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "0022T0: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)"
+      ],
+      "elapsed_sec": 179.4,
       "probe": {
         "tried": [
           {
@@ -1483,16 +1496,17 @@
         "raw": "parsed_ok",
         "chosen": "minimal_single_isin"
       },
-      "error_count": 0,
+      "retried": 25,
+      "error_count": 50,
       "krx_requested": 400,
-      "krx_succeeded": 400,
-      "naver_requested": 785,
-      "naver_succeeded": 785,
+      "krx_succeeded": 375,
+      "naver_requested": 810,
+      "naver_succeeded": 810,
       "naver_no_data": 0,
       "naver_workers": 3,
       "naver_error_samples": [],
-      "official_row_count": 400,
-      "estimated_row_count": 785,
+      "official_row_count": 375,
+      "estimated_row_count": 810,
       "covered": 1185,
       "universe": 1185
     },
@@ -1501,7 +1515,7 @@
         "label": "당일",
         "start_date": "2026-12-07",
         "end_date": "2026-12-07",
-        "source": "KRX MDCSTAT04901 (ETF 개별종목 투자자별) + 네이버 금융 개인순매수 환산 785종목 (주수×종가) / 시장 총계: KRX MDCSTAT04801",
+        "source": "KRX MDCSTAT04901 (ETF 개별종목 투자자별) + 네이버 금융 개인순매수 환산 810종목 (주수×종가) / 시장 총계: KRX MDCSTAT04801",
         "estimated": true,
         "market_summary": {
           "total_net_value": 193944428278,
@@ -1509,24 +1523,24 @@
           "total_buy_value_eok": 38241.57,
           "total_sell_value_eok": 36302.13,
           "retail_source": "MDCSTAT04801",
-          "official_row_count": 400,
-          "estimated_row_count": 785,
-          "summed_net_value": 193921345973,
-          "summed_net_value_eok": 1939.21,
-          "summed_buy_value_eok": 37933.03,
-          "summed_sell_value_eok": 35982.51,
+          "official_row_count": 375,
+          "estimated_row_count": 810,
+          "summed_net_value": 193904477952,
+          "summed_net_value_eok": 1939.04,
+          "summed_buy_value_eok": 37877.42,
+          "summed_sell_value_eok": 35926.52,
           "official_net_value_eok": 1939.44,
           "net_buy_etf_count": 657,
           "net_sell_etf_count": 515,
           "covered_etf_count": 1185,
           "covered_trade_value_eok": 159886.7,
           "total_etf_trade_value_eok": 159886.7,
-          "core_1x_net_value_eok": 1790.43
+          "core_1x_net_value_eok": 1790.28
         },
         "coverage": {
           "requested": 1185,
-          "official": 400,
-          "estimated": 785,
+          "official": 375,
+          "estimated": 810,
           "universe": 1185,
           "ranked": 1185,
           "full_market": true,
@@ -2769,12 +2783,12 @@
           {
             "ticker": "453010",
             "name": "PLUS KOFR금리",
-            "net_value": -787294535,
+            "net_value": -787294365,
             "net_value_eok": -7.87,
-            "buy_value": 11404220,
-            "sell_value": 798698755,
+            "buy_value": 0,
+            "sell_value": 0,
             "net_volume": -7111,
-            "flow_source": "krx_mdcstat04901",
+            "flow_source": "naver_estimated_close_x_qty",
             "change_pct": 0.01,
             "fluct_rate": 0.01,
             "return_pct": 0.01,
@@ -34113,7 +34127,7 @@
     "status": "REUSED_UP_TO_DATE",
     "as_of": "2026-12-07",
     "fetched_at_kst": "2026-12-08T06:13:03+09:00",
-    "checked_at_kst": "2026-12-08T06:29:51+09:00",
+    "checked_at_kst": "2026-12-08T07:56:36+09:00",
     "matched_count": 1193,
     "universe_count": 1194,
     "unmatched": [
