@@ -25,12 +25,13 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 import time
 import unicodedata
 import urllib.error
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
@@ -46,8 +47,10 @@ PRODUCT_URL = TO_BASE + "/discover/etf/product/{code}"
 HOLDINGS_LIMIT = 7
 CATALOG_PAGE_SIZE = 100
 MAX_WORKERS = 6
-REQUEST_TIMEOUT = 25
-RETRIES = 2
+REQUEST_TIMEOUT = 15
+RETRIES = 1
+# 전체 크롤 시간 예산(초). TO+가 느리거나 일부를 막아도 파이프라인이 멈추지 않게 한다.
+DEFAULT_CRAWL_BUDGET = 720
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/122.0 Safari/537.36 kr-etf-board/1.0"
@@ -138,19 +141,45 @@ def _probe_base_date(sample_codes: Iterable[str]) -> Optional[str]:
     return None
 
 
-def _crawl(codes: Dict[str, str]) -> Dict[str, Dict[str, Any]]:
-    results: Dict[str, Dict[str, Any]] = {}
-    lock_free = list(codes.items())
+def _crawl(codes: Dict[str, str], budget_seconds: int = DEFAULT_CRAWL_BUDGET) -> Tuple[Dict[str, Dict[str, Any]], bool]:
+    """종목별 상위 7구성종목을 병렬 수집한다. (결과, 완료여부)를 돌려준다.
 
-    def work(pair: Tuple[str, str]) -> Tuple[str, Optional[Dict[str, Any]]]:
-        ticker, code = pair
-        return ticker, fetch_preview(code)
+    universe는 거래대금 순이라 예산을 넘기면 거래가 많은 종목부터 남는다.
+    """
+    results: Dict[str, Dict[str, Any]] = {}
+    queue = list(codes.items())
+    started = time.time()
+    timed_out = False
+    idx = 0
+
+    def submit_next(pool: ThreadPoolExecutor, futures: Dict[Any, str]) -> None:
+        nonlocal idx
+        while idx < len(queue) and len(futures) < MAX_WORKERS * 2:
+            ticker, code = queue[idx]
+            idx += 1
+            futures[pool.submit(fetch_preview, code)] = ticker
 
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-        for ticker, entry in pool.map(work, lock_free):
-            if entry:
-                results[ticker] = entry
-    return results
+        futures: Dict[Any, str] = {}
+        submit_next(pool, futures)
+        while futures:
+            done, _ = wait(list(futures.keys()), return_when=FIRST_COMPLETED)
+            for future in done:
+                ticker = futures.pop(future)
+                try:
+                    entry = future.result()
+                except Exception:  # noqa: BLE001 - 개별 종목 실패는 건너뛴다
+                    entry = None
+                if entry:
+                    results[ticker] = entry
+            if time.time() - started > budget_seconds:
+                timed_out = True
+                logger.warning("TO+ 구성종목 수집 시간 예산(%ds) 초과 — %d/%d종목에서 중단", budget_seconds, len(results), len(codes))
+                for future in futures:
+                    future.cancel()
+                break
+            submit_next(pool, futures)
+    return results, (not timed_out and len(results) == len(codes))
 
 
 def build_holdings_block(
@@ -229,14 +258,25 @@ def build_holdings_block(
         fetched_at = now_kst
 
     missing = [t for t in codes if t not in items]
+    crawl_complete = True
     if missing:
         logger.info("TO+ 구성종목 수집 %d종목 시작", len(missing))
         started = time.time()
-        crawled = _crawl({t: codes[t] for t in missing})
+        budget = int(os.environ.get("TO_HOLDINGS_MAX_SECONDS", DEFAULT_CRAWL_BUDGET))
+        crawled, crawl_complete = _crawl({t: codes[t] for t in missing}, budget_seconds=budget)
         items.update(crawled)
         logger.info(
-            "TO+ 구성종목 수집 완료 %d/%d종목 (%.1fs)", len(crawled), len(missing), time.time() - started
+            "TO+ 구성종목 수집 %d/%d종목 (%.1fs, %s)",
+            len(crawled), len(missing), time.time() - started, "완료" if crawl_complete else "부분",
         )
+        # 시간 예산/일부 실패로 못 받은 종목은 직전 회차 값(자체 기준일 포함)을 그대로 둔다.
+        carried = 0
+        for t in missing:
+            if t not in items and t in prev_items:
+                items[t] = prev_items[t]
+                carried += 1
+        if carried:
+            logger.info("직전 회차 구성종목 %d종목 이월", carried)
 
     if not items:
         logger.warning("TO+ 구성종목을 하나도 받지 못했습니다 — 이전 블록 유지")
@@ -256,9 +296,15 @@ def build_holdings_block(
     as_of = max(dates.items(), key=lambda kv: (kv[1], kv[0]))[0] if dates else (probe_as_of or None)
 
     block = dict(base_block)
+    if reused and not missing:
+        status = "REUSED_UP_TO_DATE"
+    elif crawl_complete:
+        status = "FRESH"
+    else:
+        status = "PARTIAL_CRAWL"
     block.update(
         {
-            "status": "REUSED_UP_TO_DATE" if reused and not missing else "FRESH",
+            "status": status,
             "as_of": as_of,
             "fetched_at_kst": fetched_at,
             "checked_at_kst": now_kst,

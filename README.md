@@ -37,7 +37,7 @@ GitHub Actions + GitHub Pages를 활용해 **매일 자동 갱신**되는 국내
 - 출처: 한국투자신탁운용 「투자플러스 TO+」 공개 API — `GET https://to-plus.co.kr/api/v1/etf/{TO+코드}/holdings/preview?limit=7` (종목명·편입비중·기준일).
 - 브라우저에서 직접 호출할 수 없다: TO+ API 응답에 `Access-Control-Allow-Origin` 헤더가 없어 GitHub Pages 오리진에서 CORS로 막힌다(프리플라이트 403). 그래서 **수집은 파이프라인(`scripts/fetch_holdings.py`)이 맡고 결과를 `daily_board.json`의 `etf_holdings` 블록으로 함께 내려보낸다.** 별도 데이터 파일이 없어 기존 워크플로우(`git add docs/data/daily_board.json`)만으로 자동 커밋·배포된다.
 - 단축코드 → TO+ 코드 매핑: TO+ 검색 API(`/api/v1/search/etf?page=&size=`)가 내려주는 1,193종목 카탈로그와 KRX 종목명을 정규화(공백·`증권상장지수투자신탁` 제거)해 매칭한다(현재 1,193/1,194, 미매칭은 `ACE 러시아MSCI(합성)` 등 거래정지·상폐 종목). 매칭된 TO+ 코드는 `items[ticker].c`에 남아 상품 상세 링크로 쓰인다.
-- 갱신: 매 실행마다 대표 종목으로 기준일만 확인하고, 직전 블록과 기준일이 같으면 전체 크롤(1,193회)을 건너뛰고 이전 값을 재사용한다 → 실제 전체 수집은 하루 1회(약 2~3분, 동시 6). TO+ 카탈로그/수집이 통째로 실패하면 직전 블록을 그대로 유지하고 보드 생성은 계속한다.
+- 갱신: 매 실행마다 대표 종목으로 기준일만 확인하고, 직전 블록과 기준일이 같으면 전체 크롤(1,193회)을 건너뛰고 이전 값을 재사용한다 → 실제 전체 수집은 하루 1회(약 2~3분, 동시 6). 전체 크롤에는 12분 시간 예산(`TO_HOLDINGS_MAX_SECONDS`)이 걸려 있어 TO+가 느리거나 일부를 막아도 파이프라인을 붙잡지 않는다(미수집 종목은 직전 회차 값을 이월하고 `status: PARTIAL_CRAWL`). TO+ 카탈로그/수집이 통째로 실패하면 직전 블록을 그대로 유지하고 보드 생성은 계속한다.
 - `etf_holdings` 구조: `{source, as_of, fetched_at_kst, matched_count, unmatched[], items{ticker:{c:TO+코드, d:기준일, n:전체 종목수, h:[[종목명, 비중%], …7]}}}`. 선물 매도 노출이 있는 인버스·레버리지 ETF는 비중이 음수로 나오고, 화면에 `음수 비중은 선물 매도(숏) 노출`이라고 밝힌다.
 
 ### 섹션별 기준 시각
