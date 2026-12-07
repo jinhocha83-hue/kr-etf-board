@@ -1428,12 +1428,77 @@
       const lines = [`[${e.name} (${e.ticker})]`, `수익률: ${rets.length ? rets.join(' · ') : '-'}`];
       if (flows.length) lines.push(`개인 순매수: ${flows.join(' · ')}`);
       if (e.tradeEok) lines.push(`거래대금: ${fmtNum(e.tradeEok)}억`);
+      const hEntry = getHoldingsEntry(ticker);
+      if (hEntry && Array.isArray(hEntry.h) && hEntry.h.length) {
+        const top = hEntry.h.slice(0, 5).map(([name, weight]) => `${name} ${Number(weight).toFixed(2)}%`).join(' · ');
+        lines.push(`구성종목: ${top}${hEntry.n ? ` (상위 ${hEntry.h.length}/${fmtNum(hEntry.n)}종목)` : ''}`);
+      }
       lines.push(`기준일 ${state.daily.as_of_date || '-'} · KR ETF Board`);
       return lines.join('\n');
     }
 
+    // ------------------------------------------------------------------
+    // 주요 구성종목 TOP 7 — TO+ 공시(편입 비중 %).
+    // TO+ API는 GitHub Pages에서 CORS로 막혀 있어 파이프라인이 매일 수집해
+    // daily_board.json의 etf_holdings 블록으로 함께 내려보낸다.
+    // ------------------------------------------------------------------
+    function getHoldingsEntry(ticker) {
+      const block = (state.daily || {}).etf_holdings || {};
+      const items = block.items || {};
+      return items[String(ticker || '').trim()] || null;
+    }
+
+    function renderHoldingsSection(ticker) {
+      const entry = getHoldingsEntry(ticker);
+      const block = (state.daily || {}).etf_holdings || {};
+      const head = (right) => `
+        <div class="flex items-baseline justify-between gap-2 mb-1.5">
+          <div class="font-bold text-slate-900">주요 구성종목 <span class="text-slate-400 font-normal">TOP 7</span> <span class="font-normal text-[11px] text-slate-400">편입 비중 %</span></div>
+          <div class="text-[11px] text-slate-400 whitespace-nowrap">${right}</div>
+        </div>`;
+
+      if (!entry || !Array.isArray(entry.h) || !entry.h.length) {
+        const reason = block.status && block.status !== 'FRESH' && block.status !== 'REUSED_UP_TO_DATE'
+          ? '구성종목 데이터를 아직 받지 못했습니다.'
+          : 'TO+에 이 종목의 구성종목 공시가 없습니다.';
+        return `<div class="p-2.5 rounded-lg bg-slate-50 border border-dashed border-slate-200">
+          ${head('')}
+          <div class="text-[11px] text-slate-400">${escapeHtml(reason)}</div>
+        </div>`;
+      }
+
+      const rows = entry.h.slice(0, 7);
+      const maxW = Math.max(...rows.map(r => Math.abs(Number(r[1]) || 0)), 1);
+      const hasShort = rows.some(r => Number(r[1]) < 0);
+      const bars = rows.map(([name, weight]) => {
+        const w = Number(weight) || 0;
+        const neg = w < 0;
+        const width = Math.max(2, Math.min(100, Math.abs(w) / maxW * 100));
+        return `<div class="mb-1.5 last:mb-0">
+          <div class="flex items-center gap-2 leading-tight">
+            <div class="flex-1 min-w-0 truncate text-slate-700" title="${escapeHtml(name)}">${escapeHtml(name)}</div>
+            <div class="shrink-0 font-semibold tabular-nums ${neg ? 'text-blue-600' : 'text-slate-900'}">${w.toFixed(2)}%</div>
+          </div>
+          <div class="mt-0.5 h-1 rounded-full bg-slate-100 overflow-hidden">
+            <div class="h-full rounded-full ${neg ? 'bg-blue-300' : 'bg-slate-400'}" style="width:${width.toFixed(1)}%"></div>
+          </div>
+        </div>`;
+      }).join('');
+
+      const totalBit = entry.n ? `전체 ${fmtNum(entry.n)}종목` : '';
+      const dateBit = entry.d ? `${escapeHtml(entry.d)} 기준` : '';
+      const footBits = [totalBit, '출처 한국투자신탁운용 TO+'].filter(Boolean).join(' · ');
+      return `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+        ${head(dateBit)}
+        ${bars}
+        ${hasShort ? '<div class="mt-1 text-[10px] text-slate-400">음수 비중은 선물 매도(숏) 노출입니다.</div>' : ''}
+        <div class="mt-1 text-[10px] text-slate-400">${escapeHtml(footBits)}</div>
+      </div>`;
+    }
+
     function openEtfDetail(ticker, fallbackName) {
       const key = String(ticker || '').trim();
+      const holdingsEntry = getHoldingsEntry(key);
       const idx = buildEtfIndex();
       const e = idx.get(key) || { ticker: key, name: fallbackName || '', ret: {}, retRank: {}, flow: {}, tradeEok: null };
       const nameEl = document.getElementById('etfDetailName');
@@ -1493,6 +1558,7 @@
             <div class="font-bold text-slate-900 tabular-nums">${escapeHtml(state.daily.as_of_date || '-')}</div>
           </div>
         </div>
+        ${renderHoldingsSection(key)}
         <div>
           <div class="font-bold text-slate-900 mb-1">기간별 수익률</div>
           <table class="w-full"><tbody>${retRows}</tbody></table>
@@ -1504,8 +1570,9 @@
         <div class="flex flex-wrap items-center gap-2 pt-1">
           <button id="etfDetailCopyBtn" type="button" class="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-700 text-[11px] font-semibold text-white transition">📋 이 종목 요약 복사</button>
           <a href="${naverUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">네이버 금융에서 보기 ↗</a>
+          ${holdingsEntry && holdingsEntry.c ? `<a href="https://to-plus.co.kr/discover/etf/product/${encodeURIComponent(holdingsEntry.c)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">TO+에서 전체 구성종목 보기 ↗</a>` : ''}
         </div>
-        <p class="text-[11px] leading-relaxed text-slate-400">수익률은 전종목 기준(기간 시작일 이후 상장 종목·이상치 제외)이고, 순위는 각 기간 TOP20 안에서의 위치입니다. 개인 수급은 TOP20에 든 기간만 순위가 있으며 나머지는 '-'입니다. 수치 출처는 KRX 공식 데이터입니다.</p>
+        <p class="text-[11px] leading-relaxed text-slate-400">수익률은 전종목 기준(기간 시작일 이후 상장 종목·이상치 제외)이고, 순위는 각 기간 TOP20 안에서의 위치입니다. 개인 수급은 TOP20에 든 기간만 순위가 있으며 나머지는 '-'입니다. 수치 출처는 KRX 공식 데이터, 구성종목은 한국투자신탁운용 투자플러스 TO+ 공시입니다.</p>
       `;
       const copyBtn = document.getElementById('etfDetailCopyBtn');
       if (copyBtn) {

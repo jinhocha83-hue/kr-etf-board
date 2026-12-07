@@ -36,6 +36,7 @@ from typing import Any, Dict, List, Optional
 from dateutil.relativedelta import relativedelta
 
 from krx_client import KRXClient, KRXClientError
+import fetch_holdings
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("fetch_daily_board")
@@ -1062,6 +1063,38 @@ def collect_retail_flow(
     return {"available": True, "retail_flow": retail_flow, "market_flow": market_flow, "fetch_stats": stats}
 
 
+def build_holdings_block(
+    universe_block: Dict[str, Any], output_path: Path
+) -> Dict[str, Any]:
+    """TO+ 구성종목 TOP 7 블록.
+
+    브라우저에서 TO+ API를 직접 부를 수 없어(CORS 미허용) 수집은 이 파이프라인이 맡고,
+    결과를 daily_board.json 안에 함께 실어 정적 서빙한다. 워크플로우의 commit 단계가
+    이미 daily_board.json을 add하므로 별도 파일·워크플로우 수정이 필요 없다.
+
+    - TO+가 같은 기준일 데이터를 계속 주면 전체 크롤을 건너뛰고 직전 값을 재사용한다.
+    - 수집이 실패해도 보드 생성은 계속된다(직전 블록 유지).
+    """
+    items = universe_block.get("items") or []
+    if os.environ.get("SKIP_TO_HOLDINGS", "").strip() in ("1", "true", "yes"):
+        previous = fetch_holdings.load_previous_block(output_path) or {}
+        block = dict(previous) if previous else {
+            "source": "한국투자신탁운용 투자플러스 TO+ (to-plus.co.kr)",
+            "status": "SKIPPED",
+            "as_of": None,
+            "items": {},
+        }
+        return block
+    force = os.environ.get("TO_HOLDINGS_FORCE", "").strip() in ("1", "true", "yes")
+    started = time.time()
+    block = fetch_holdings.run(items, output_path, force=force)
+    logger.info(
+        "TO+ holdings block: status=%s as_of=%s matched=%s (%.1fs)",
+        block.get("status"), block.get("as_of"), block.get("matched_count"), time.time() - started,
+    )
+    return block
+
+
 def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Dict[str, Any]:
     now_kst = datetime.now(KST)
     target_date = datetime.strptime(target_date_str, "%Y%m%d").date() if target_date_str else now_kst.date()
@@ -1279,8 +1312,13 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
     )
     overall_ok = bool(price_ok and retail_ok)
 
+    universe_block = build_etf_universe(
+        price_map, basic_info, period_return_map, retail_flow, format_iso_date(as_of_yyyymmdd)
+    )
+    holdings_block = build_holdings_block(universe_block, output_path)
+
     payload = {
-        "schema_version": "2.6.0",
+        "schema_version": "2.7.0",
         "is_sample": False,
         "generated_at_kst": now_kst.isoformat(timespec="seconds"),
         "as_of_date": format_iso_date(as_of_yyyymmdd),
@@ -1313,9 +1351,9 @@ def run_pipeline(output_path: Path, target_date_str: Optional[str] = None) -> Di
         "retail_flow": retail_flow,
         "returns": returns_by_period,
         # 전종목 조회용 축약 블록(화면 검색·종목 상세가 TOP20 밖 종목도 보여주게 한다).
-        "etf_universe": build_etf_universe(
-            price_map, basic_info, period_return_map, retail_flow, format_iso_date(as_of_yyyymmdd)
-        ),
+        "etf_universe": universe_block,
+        # 종목 상세 시트의 「주요 구성종목 TOP 7」 — TO+ 공개 API에서 수집(별도 파일 없이 이 JSON에 동봉).
+        "etf_holdings": holdings_block,
     }
     atomic_write_json(output_path, payload)
     logger.info(
