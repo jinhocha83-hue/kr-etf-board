@@ -2,34 +2,47 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-08T09:51:57+09:00",
+  "generated_at_kst": "2026-12-08T13:35:44+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
-      "as_of": "2026-12-03",
-      "checked_at_kst": "2026-12-08 09:51 KST",
+      "as_of": "2026-12-08",
+      "checked_at_kst": "2026-12-08 13:35 KST",
       "label": "최근 7일 기준"
     },
     "DART_FILING": {
       "as_of": "2026-12-04",
-      "checked_at_kst": "2026-12-08 09:51 KST",
+      "checked_at_kst": "2026-12-08 13:35 KST",
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
       "as_of": "2026-12-04",
-      "checked_at_kst": "2026-12-08 09:51 KST",
+      "checked_at_kst": "2026-12-08 13:35 KST",
       "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-07T19:46:58+09:00",
+      "carryover_source": "previous_file:2026-12-08T09:51:57+09:00",
       "label": "지난 금요일(12/4) 발표 유지"
     }
   },
   "counts": {
-    "ISIN_ISSUED": 4,
+    "ISIN_ISSUED": 5,
     "DART_FILING": 5,
     "KRX_LISTING": 5,
-    "total": 14
+    "total": 15
   },
   "stages": {
     "ISIN_ISSUED": [
+      {
+        "id": "tg:NewETFKR/630",
+        "stage": "ISIN_ISSUED",
+        "date": "2026-12-08",
+        "product_name": "흥국 HK 28-12 회사채(AA-이상)액티브[채권]",
+        "title": "[표준코드 발급] 흥국 HK 28-12 회사채(AA-이상)액티브증권상장지수투자신탁[채권]",
+        "summary": "",
+        "isin": "",
+        "issuer": "기타운용사",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://t.me/NewETFKR/630"
+      },
       {
         "id": "tg:NewETFKR/626",
         "stage": "ISIN_ISSUED",
@@ -219,6 +232,19 @@
     ]
   },
   "items": [
+    {
+      "id": "tg:NewETFKR/630",
+      "stage": "ISIN_ISSUED",
+      "date": "2026-12-08",
+      "product_name": "흥국 HK 28-12 회사채(AA-이상)액티브[채권]",
+      "title": "[표준코드 발급] 흥국 HK 28-12 회사채(AA-이상)액티브증권상장지수투자신탁[채권]",
+      "summary": "",
+      "isin": "",
+      "issuer": "기타운용사",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://t.me/NewETFKR/630"
+    },
     {
       "id": "tg:NewETFKR/626",
       "stage": "ISIN_ISSUED",
