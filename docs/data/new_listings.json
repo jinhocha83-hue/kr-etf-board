@@ -2,31 +2,31 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-08T19:33:23+09:00",
+  "generated_at_kst": "2026-12-09T09:58:13+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
       "as_of": "2026-12-08",
-      "checked_at_kst": "2026-12-08 19:33 KST",
+      "checked_at_kst": "2026-12-09 09:58 KST",
       "label": "최근 7일 기준"
     },
     "DART_FILING": {
-      "as_of": "2026-12-04",
-      "checked_at_kst": "2026-12-08 19:33 KST",
+      "as_of": "2026-12-08",
+      "checked_at_kst": "2026-12-09 09:58 KST",
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
       "as_of": "2026-12-04",
-      "checked_at_kst": "2026-12-08 19:33 KST",
+      "checked_at_kst": "2026-12-09 09:58 KST",
       "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-08T17:46:51+09:00",
+      "carryover_source": "previous_file:2026-12-08T19:33:23+09:00",
       "label": "지난 금요일(12/4) 발표 유지"
     }
   },
   "counts": {
-    "ISIN_ISSUED": 5,
-    "DART_FILING": 5,
+    "ISIN_ISSUED": 3,
+    "DART_FILING": 8,
     "KRX_LISTING": 5,
-    "total": 15
+    "total": 16
   },
   "stages": {
     "ISIN_ISSUED": [
@@ -68,35 +68,61 @@
         "is_amended": false,
         "source": "Telegram @NewETFKR",
         "url": "https://t.me/NewETFKR/625"
-      },
+      }
+    ],
+    "DART_FILING": [
       {
-        "id": "tg:NewETFKR/622",
-        "stage": "ISIN_ISSUED",
-        "date": "2026-12-01",
-        "product_name": "IBK IBK 12월만기자동연장은행채(AAA)액티브[채권]",
-        "title": "[표준코드 발급] IBK IBK 12월만기자동연장은행채(AAA)액티브증권상장지수투자신탁[채권]",
-        "summary": "",
+        "id": "tg:NewETFKR/634",
+        "stage": "DART_FILING",
+        "date": "2026-12-08",
+        "product_name": "신한SOL미국AI광통신TOP2플러스",
+        "title": "[DART 일괄신고서] 신한SOL미국AI광통신TOP2플러스증권상장지수투자신탁",
+        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000115",
         "isin": "",
-        "issuer": "IBK자산운용",
+        "issuer": "신한자산운용",
         "is_amended": false,
         "source": "Telegram @NewETFKR",
-        "url": "https://t.me/NewETFKR/622"
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000115"
       },
       {
-        "id": "tg:NewETFKR/621",
-        "stage": "ISIN_ISSUED",
-        "date": "2026-12-01",
-        "product_name": "KODEX 코스닥150커버드콜액티브",
-        "title": "[표준코드 발급] 삼성 KODEX 코스닥150커버드콜액티브증권상장지수투자신탁[주식-파생형]",
-        "summary": "",
+        "id": "tg:NewETFKR/633",
+        "stage": "DART_FILING",
+        "date": "2026-12-08",
+        "product_name": "삼성KODEX29-12회사채(AA-이상)액티브",
+        "title": "[DART 일괄신고서] 삼성KODEX29-12회사채(AA-이상)액티브증권상장지수투자신탁",
+        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000089",
         "isin": "",
         "issuer": "삼성자산운용",
         "is_amended": false,
         "source": "Telegram @NewETFKR",
-        "url": "https://t.me/NewETFKR/621"
-      }
-    ],
-    "DART_FILING": [
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000089"
+      },
+      {
+        "id": "tg:NewETFKR/632",
+        "stage": "DART_FILING",
+        "date": "2026-12-08",
+        "product_name": "KBRISE200커버드콜액티브",
+        "title": "[DART 일괄신고서] KBRISE200커버드콜액티브증권상장지수투자신탁",
+        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000332",
+        "isin": "",
+        "issuer": "KB자산운용",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000332"
+      },
+      {
+        "id": "tg:NewETFKR/631",
+        "stage": "DART_FILING",
+        "date": "2026-12-08",
+        "product_name": "유리SKY미국코어반도체액티브",
+        "title": "[DART 일괄신고서] 유리SKY미국코어반도체액티브증권상장지수투자신탁",
+        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000159",
+        "isin": "",
+        "issuer": "기타운용사",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000159"
+      },
       {
         "id": "tg:NewETFKR/629",
         "stage": "DART_FILING",
@@ -148,19 +174,6 @@
         "is_amended": false,
         "source": "Telegram @NewETFKR",
         "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000596"
-      },
-      {
-        "id": "tg:NewETFKR/623",
-        "stage": "DART_FILING",
-        "date": "2026-12-01",
-        "product_name": "키움KIWOOM미국반도체TOP10커버드콜",
-        "title": "[DART 일괄신고서] 키움KIWOOM미국반도체TOP10커버드콜증권상장지수투자신탁",
-        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000812",
-        "isin": "",
-        "issuer": "키움투자자산운용",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000812"
       }
     ],
     "KRX_LISTING": [
@@ -272,30 +285,56 @@
       "url": "https://t.me/NewETFKR/625"
     },
     {
-      "id": "tg:NewETFKR/622",
-      "stage": "ISIN_ISSUED",
-      "date": "2026-12-01",
-      "product_name": "IBK IBK 12월만기자동연장은행채(AAA)액티브[채권]",
-      "title": "[표준코드 발급] IBK IBK 12월만기자동연장은행채(AAA)액티브증권상장지수투자신탁[채권]",
-      "summary": "",
+      "id": "tg:NewETFKR/634",
+      "stage": "DART_FILING",
+      "date": "2026-12-08",
+      "product_name": "신한SOL미국AI광통신TOP2플러스",
+      "title": "[DART 일괄신고서] 신한SOL미국AI광통신TOP2플러스증권상장지수투자신탁",
+      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000115",
       "isin": "",
-      "issuer": "IBK자산운용",
+      "issuer": "신한자산운용",
       "is_amended": false,
       "source": "Telegram @NewETFKR",
-      "url": "https://t.me/NewETFKR/622"
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000115"
     },
     {
-      "id": "tg:NewETFKR/621",
-      "stage": "ISIN_ISSUED",
-      "date": "2026-12-01",
-      "product_name": "KODEX 코스닥150커버드콜액티브",
-      "title": "[표준코드 발급] 삼성 KODEX 코스닥150커버드콜액티브증권상장지수투자신탁[주식-파생형]",
-      "summary": "",
+      "id": "tg:NewETFKR/633",
+      "stage": "DART_FILING",
+      "date": "2026-12-08",
+      "product_name": "삼성KODEX29-12회사채(AA-이상)액티브",
+      "title": "[DART 일괄신고서] 삼성KODEX29-12회사채(AA-이상)액티브증권상장지수투자신탁",
+      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000089",
       "isin": "",
       "issuer": "삼성자산운용",
       "is_amended": false,
       "source": "Telegram @NewETFKR",
-      "url": "https://t.me/NewETFKR/621"
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000089"
+    },
+    {
+      "id": "tg:NewETFKR/632",
+      "stage": "DART_FILING",
+      "date": "2026-12-08",
+      "product_name": "KBRISE200커버드콜액티브",
+      "title": "[DART 일괄신고서] KBRISE200커버드콜액티브증권상장지수투자신탁",
+      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000332",
+      "isin": "",
+      "issuer": "KB자산운용",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000332"
+    },
+    {
+      "id": "tg:NewETFKR/631",
+      "stage": "DART_FILING",
+      "date": "2026-12-08",
+      "product_name": "유리SKY미국코어반도체액티브",
+      "title": "[DART 일괄신고서] 유리SKY미국코어반도체액티브증권상장지수투자신탁",
+      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000159",
+      "isin": "",
+      "issuer": "기타운용사",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000159"
     },
     {
       "id": "tg:NewETFKR/629",
@@ -348,19 +387,6 @@
       "is_amended": false,
       "source": "Telegram @NewETFKR",
       "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000596"
-    },
-    {
-      "id": "tg:NewETFKR/623",
-      "stage": "DART_FILING",
-      "date": "2026-12-01",
-      "product_name": "키움KIWOOM미국반도체TOP10커버드콜",
-      "title": "[DART 일괄신고서] 키움KIWOOM미국반도체TOP10커버드콜증권상장지수투자신탁",
-      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000812",
-      "isin": "",
-      "issuer": "키움투자자산운용",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000812"
     },
     {
       "id": "krx:261216083:1",
