@@ -378,7 +378,8 @@ def load_previous_retail(output_path: Path) -> Optional[Dict[str, Any]]:
     if rf.get("available") and rf.get("top_buy") and rf.get("market_summary"):
         carried = dict(rf)
         carried["stale"] = True
-        carried["carried_from_as_of"] = prev.get("as_of_date")
+        # 이월이 반복되어도(전일도 이월이었던 경우) 기준일은 원래 확정 공표일을 유지한다.
+        carried["carried_from_as_of"] = rf.get("carried_from_as_of") or prev.get("as_of_date")
         return carried
     return None
 

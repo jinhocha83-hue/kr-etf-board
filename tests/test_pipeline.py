@@ -1172,6 +1172,29 @@ class TestEtfUniverse(unittest.TestCase):
                                                    "retail_aggregate": {"enabled": False, "passed": False}}}
         self.assertEqual(validate_daily_board(carried, allow_sample=True), [])
 
+    def test_repeated_carryover_keeps_the_original_confirmed_date(self):
+        """이틀 연속 이월이어도 기준일은 실제 공표일을 가리켜야 한다."""
+        import tempfile
+        from pathlib import Path as _Path
+
+        import fetch_daily_board as fdb
+
+        prior = {
+            "as_of_date": "2026-12-08",
+            "retail_flow": {
+                "available": True, "completeness": "STALE", "stale": True,
+                "stale_reason": "당일 개인순매수 집계 전", "carried_from_as_of": "2026-12-05",
+                "market_summary": {"total_net_value_eok": 1466.8, "retail_source": "MDCSTAT04801"},
+                "top_buy": [{"ticker": "069500", "net_value": 1}], "top_sell": [],
+            },
+        }
+        with tempfile.TemporaryDirectory() as td:
+            out = _Path(td) / "daily_board.json"
+            out.write_text(json.dumps(prior, ensure_ascii=False), encoding="utf-8")
+            got = fdb.load_previous_retail(out)
+        self.assertTrue(got["stale"])
+        self.assertEqual(got["carried_from_as_of"], "2026-12-05")
+
     def test_pipeline_carries_over_retail_when_same_day_stats_are_pending(self):
         """15:40 회차 전체 흐름: 시세는 당일, 수급은 전일 확정치 이월 → 종료코드 0."""
         import tempfile
