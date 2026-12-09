@@ -17,6 +17,8 @@ from fetch_daily_board import (
     build_return_rankings,
     build_section_timestamps,
     collect_retail_periods,
+    collect_retail_flow,
+    same_day_retail_not_ready,
     compute_anchor_target,
     compute_simple_return_pct,
     detect_split_anomaly,
@@ -1036,6 +1038,232 @@ class TestEtfUniverse(unittest.TestCase):
         payload["etf_universe"]["as_of_date"] = "2026-12-03"
         errs = validate_daily_board(payload, allow_sample=True)
         self.assertTrue(any("etf_universe.as_of_date" in e for e in errs))
+
+    # ---- 장 마감 직후 회차: 당일 수급 미공표는 실패가 아니라 '전일 확정 수급' 폴백 ----
+
+    def _intraday_client(self, official_count: int, universe: int, naver_no_data: int):
+        """KRX가 일부만 응답하고 네이버 당일치가 없는 장 마감 직후 상황."""
+        items = [
+            {"ticker": f"{i:06d}", "isin": f"KR7{i:09d}", "name": f"ETF{i}",
+             "trade_value": 10_000 - i, "close": 10_000, "aum": 1_000}
+            for i in range(universe)
+        ]
+        for it in items:
+            it["isin"] = f"KR7{int(it['ticker']):09d}"
+        price_map = {it["ticker"]: {"name": it["name"], "change_pct": 1.23,
+                                     "value": it["trade_value"], "aum": it["aum"]}
+                     for it in items}
+        basic_info = {it["ticker"]: {"isin": it["isin"]} for it in items}
+        rows = [
+            {"ticker": it["ticker"], "name": it["name"], "isin": it["isin"],
+             "buy_value": 3_000_000, "sell_value": 1_000_000, "net_value": 2_000_000,
+             "buy_volume": 30, "sell_volume": 10, "net_volume": 20,
+             "flow_source": "krx_mdcstat04901"}
+            for it in items[:official_count]
+        ]
+
+        class FakeClient:
+            def fetch_etf_retail_market_flow(self, yyyymmdd):
+                return {
+                    "retail": {"buy_value": 9_000_000_000_000, "sell_value": 7_000_000_000_000,
+                               "net_value": 2_000_000_000_000},
+                    "investors": {},
+                }
+
+            def fetch_etf_retail_flows(self, yyyymmdd, batch, max_workers=8):
+                return {
+                    "rows": rows[: len(batch)],
+                    "stats": {"requested": len(batch), "succeeded": len(rows[: len(batch)]),
+                              "failed": 0, "failed_ratio": 0.0, "elapsed_sec": 1.0,
+                              "id_mode": "minimal_single_isin", "errors": []},
+                }
+
+            def fetch_etf_retail_flow_batch_naver(self, yyyymmdd, batch,
+                                                 max_workers=3, min_interval=0.05):
+                return {"rows": [], "stats": {"no_data": naver_no_data, "errors": [],
+                                              "workers": 3, "elapsed_sec": 1.0,
+                                              "succeeded": 0, "failed": 0}}
+
+        return FakeClient(), price_map, basic_info
+
+    def test_same_day_partial_retail_falls_back_to_previous_day(self):
+        """12/7·12/8 15:40 실패 재현: 공식 166/400 + 네이버 미공표 → 발행 대신 PENDING."""
+        now = datetime(2026, 12, 9, 16, 58, tzinfo=timezone(timedelta(hours=9)))
+        client, price_map, basic_info = self._intraday_client(166, 1188, 1022)
+        out = collect_retail_flow(client, "20261209", price_map, basic_info, now)
+        self.assertFalse(out["available"])
+        self.assertEqual(out["completeness"], "PENDING")
+        self.assertEqual(out["unavailable_kind"], "PENDING")
+        self.assertIn("집계 전", out["unavailable_reason"])
+        self.assertIn("166/400", out["unavailable_reason"])
+
+    def test_same_day_full_official_coverage_still_publishes(self):
+        """18:15 회차(공식 400/400·네이버 미공표)는 기존대로 일부 누락 표기로 발행한다."""
+        now = datetime(2026, 12, 9, 19, 25, tzinfo=timezone(timedelta(hours=9)))
+        client, price_map, basic_info = self._intraday_client(400, 1188, 788)
+        with patch("fetch_daily_board.collect_retail_periods", return_value={}):
+            out = collect_retail_flow(client, "20261209", price_map, basic_info, now)
+        self.assertTrue(out["available"])
+        self.assertEqual(out["retail_flow"]["completeness"], "PARTIAL")
+
+    def test_backfill_day_keeps_the_strict_gate(self):
+        """익일 07:00 백필은 전일 확정치가 이미 나온 뒤라 폴백 없이 실패해야 한다."""
+        now = datetime(2026, 12, 9, 7, 55, tzinfo=timezone(timedelta(hours=9)))
+        self.assertFalse(
+            same_day_retail_not_ready("20261208", now, official_rows=166, failed_ratio=0.86)
+        )
+        self.assertTrue(
+            same_day_retail_not_ready("20261209", now, official_rows=166, failed_ratio=0.86)
+        )
+        # 엔드포인트 자체가 막힌 경우(probe 실패)는 '집계 전'이 아니다.
+        self.assertFalse(
+            same_day_retail_not_ready("20261209", now, official_rows=0, failed_ratio=1.0,
+                                      structural_failure=True)
+        )
+
+    def test_validation_accepts_stale_carryover_and_still_blocks_raw_partial(self):
+        """전일 확정 수급 이월(stale)은 통과, 같은 숫자의 미공표 부분 수급은 계속 막는다."""
+        top_buy = [
+            {"ticker": f"{i:06d}", "name": f"ETF{i}", "net_value": 1_000_000 - i,
+             "buy_value": 1_000_000 - i, "sell_value": 0, "flow_source": "krx_mdcstat04901"}
+            for i in range(20)
+        ]
+        top_sell = [
+            {"ticker": f"{i:06d}", "name": f"ETF{i}", "net_value": -1_000_000 + i,
+             "buy_value": 0, "sell_value": 1_000_000 - i, "flow_source": "krx_mdcstat04901"}
+            for i in range(20)
+        ]
+        market_summary = {
+            "total_net_value": 146_680_000_000, "total_net_value_eok": 1466.8,
+            "total_buy_value_eok": 9_000.0, "total_sell_value_eok": 7_533.2,
+            "retail_source": "MDCSTAT04801", "official_row_count": 166,
+            "estimated_row_count": 0, "net_buy_etf_count": 600, "net_sell_etf_count": 500,
+            "covered_etf_count": 1188,
+        }
+        retail = {
+            "available": True, "completeness": "PARTIAL", "market_summary": market_summary,
+            "top_buy": top_buy, "top_sell": top_sell,
+            "fetch_stats": {"requested": 1188, "failed": 1022, "failed_ratio": 0.8603},
+        }
+        base = {
+            "schema_version": "2.7.0", "is_sample": False, "as_of_date": "2026-12-09",
+            "total_etf_count": 1188, "data_status": "PROVISIONAL_1540_PARTIAL",
+            "validation": {"double_check": {"overall_passed": True,
+                                             "retail_aggregate": {"enabled": True, "passed": True}}},
+            "returns": {
+                pkey: {"all": {"top": [], "bottom": []}, "core_1x": {"top": [], "bottom": []}}
+                for pkey in ("1D", "1W", "1M", "3M", "6M", "1Y", "YTD")
+            },
+            "retail_flow": retail,
+        }
+        raw_errors = validate_daily_board(base, allow_sample=True)
+        self.assertTrue(any("retail uncovered ETF ratio too high" in e for e in raw_errors))
+
+        carried = dict(base)
+        carried["data_status"] = "RETAIL_PENDING"
+        carried["retail_flow"] = dict(
+            retail,
+            completeness="STALE",
+            stale=True,
+            stale_reason="당일 개인순매수 집계 전 — KRX 개별종목 응답 166/400종목",
+            carried_from_as_of="2026-12-08",
+        )
+        carried["validation"] = {"double_check": {"overall_passed": True,
+                                                   "retail_aggregate": {"enabled": False, "passed": False}}}
+        self.assertEqual(validate_daily_board(carried, allow_sample=True), [])
+
+    def test_pipeline_carries_over_retail_when_same_day_stats_are_pending(self):
+        """15:40 회차 전체 흐름: 시세는 당일, 수급은 전일 확정치 이월 → 종료코드 0."""
+        import tempfile
+        from pathlib import Path as _Path
+        from unittest.mock import MagicMock
+
+        import fetch_daily_board as fdb
+
+        today_yyyymmdd = fdb.datetime.now(fdb.KST).strftime("%Y%m%d")
+        universe = [
+            {"ticker": f"{i:06d}", "isin": f"KR7{i:09d}", "name": f"ETF{i}",
+             "close": 10_000 + i, "change_pct": 0.5, "value": 50_000_000_000 - i, "aum": 10_000_000_000}
+            for i in range(1188)
+        ]
+        prev = {
+            "as_of_date": "2026-12-08",
+            "retail_flow": {
+                "available": True, "completeness": "ESTIMATED_PARTIAL",
+                "source": "KRX",
+                "market_summary": {
+                    "total_net_value": 146_680_000_000, "total_net_value_eok": 1466.8,
+                    "total_buy_value_eok": 9_000.0, "total_sell_value_eok": 7_533.2,
+                    "retail_source": "MDCSTAT04801", "official_row_count": 400,
+                    "estimated_row_count": 788, "net_buy_etf_count": 600,
+                    "net_sell_etf_count": 500, "covered_etf_count": 1188,
+                    "total_etf_trade_value_eok": 60_000.0,
+                },
+                "investor_breakdown": {},
+                "top_buy": [
+                    {"ticker": f"{i:06d}", "name": f"ETF{i}", "net_value": 1_000_000 - i,
+                     "buy_value": 1_000_000 - i, "sell_value": 0,
+                     "flow_source": "krx_mdcstat04901"}
+                    for i in range(20)
+                ],
+                "top_sell": [
+                    {"ticker": f"{i:06d}", "name": f"ETF{i}", "net_value": -1_000_000 + i,
+                     "buy_value": 0, "sell_value": 1_000_000 - i,
+                     "flow_source": "krx_mdcstat04901"}
+                    for i in range(20)
+                ],
+                "core_1x_top_buy": [], "core_1x_top_sell": [],
+            },
+        }
+
+        class FakeClient:
+            creds = MagicMock(login_id="id", login_pw="pw", api_key=None)
+
+            def resolve_trading_day(self, target):
+                return today_yyyymmdd, [dict(r) for r in universe]
+
+            def fetch_etf_basic_info(self):
+                return {r["ticker"]: {"isin": r["isin"], "issuer": "테스트", "list_date": "20200101"}
+                        for r in universe}
+
+            def fetch_etf_period_returns(self, start, end):
+                return {}
+
+            def fetch_etf_retail_market_flow(self, yyyymmdd):
+                return {"retail": {"buy_value": 9_000_000_000_000, "sell_value": 7_000_000_000_000,
+                                   "net_value": 2_000_000_000_000}, "investors": {}}
+
+            def fetch_etf_retail_flows(self, yyyymmdd, batch, max_workers=8):
+                rows = [{"ticker": it["ticker"], "name": it["name"], "isin": it["isin"],
+                         "buy_value": 3_000_000, "sell_value": 1_000_000, "net_value": 2_000_000,
+                         "buy_volume": 30, "sell_volume": 10, "net_volume": 20,
+                         "flow_source": "krx_mdcstat04901"} for it in batch[:166]]
+                return {"rows": rows,
+                        "stats": {"requested": len(batch), "succeeded": len(rows), "failed": 0,
+                                  "failed_ratio": 0.0, "elapsed_sec": 1.0,
+                                  "id_mode": "minimal_single_isin", "errors": []}}
+
+            def fetch_etf_retail_flow_batch_naver(self, yyyymmdd, batch,
+                                                 max_workers=3, min_interval=0.05):
+                return {"rows": [], "stats": {"no_data": len(batch), "errors": [], "workers": 3,
+                                              "elapsed_sec": 1.0, "succeeded": 0, "failed": 0}}
+
+        with tempfile.TemporaryDirectory() as td:
+            out = _Path(td) / "daily_board.json"
+            out.write_text(json.dumps(prev, ensure_ascii=False), encoding="utf-8")
+            with patch.object(fdb, "KRXClient", FakeClient), \
+                 patch.object(fdb, "collect_retail_periods", return_value={}), \
+                 patch.dict("os.environ", {"SKIP_TO_HOLDINGS": "1"}):
+                payload = fdb.run_pipeline(out, target_date_str=today_yyyymmdd)
+            written = json.loads(out.read_text(encoding="utf-8"))
+
+        self.assertEqual(payload["as_of_date"], f"{today_yyyymmdd[:4]}-{today_yyyymmdd[4:6]}-{today_yyyymmdd[6:]}")
+        self.assertEqual(payload["data_status"], "RETAIL_PENDING")
+        self.assertTrue(payload["retail_flow"]["stale"])
+        self.assertEqual(payload["retail_flow"]["carried_from_as_of"], "2026-12-08")
+        self.assertIn("집계 전", payload["retail_flow"]["stale_reason"])
+        self.assertEqual(payload["section_timestamps"]["retail_flow"]["as_of_date"], "2026-12-08")
+        self.assertEqual(validate_daily_board(written), [])
 
 
 if __name__ == "__main__":

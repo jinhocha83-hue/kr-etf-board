@@ -36,6 +36,7 @@ from typing import Any, Dict, List, Optional
 from dateutil.relativedelta import relativedelta
 
 from krx_client import KRXClient, KRXClientError
+from validate_data import MAX_RETAIL_FAILED_RATIO, MIN_OFFICIAL_RETAIL_ROWS
 import fetch_holdings
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -395,6 +396,32 @@ def _retail_pending(market_flow: Optional[Dict[str, Any]]) -> bool:
         return True
     retail = market_flow.get("retail") or {}
     return (retail.get("buy_value", 0) or 0) == 0 and (retail.get("sell_value", 0) or 0) == 0
+
+
+def same_day_retail_not_ready(
+    as_of_yyyymmdd: str,
+    now_kst: datetime,
+    official_rows: int,
+    failed_ratio: float,
+    structural_failure: bool = False,
+) -> bool:
+    """당일 회차에서 개인순매수 공표가 아직 덜 된 상태인지.
+
+    검증 게이트(validate_data)와 같은 기준을 쓴다: 공식(MDCSTAT04901) 행이
+    MIN_OFFICIAL_RETAIL_ROWS 미만인데 절반 가까이 미확보(failed_ratio)라면
+    그 순위로는 TOP 20을 낼 수 없다. 장 마감 직후(15:40)·저녁(18:15) 회차는
+    네이버 당일치가 아직 없고 KRX도 일부만 응답하는 때가 있어, 0으로 실패시키는
+    대신 '집계 전'으로 돌려 전일 확정 수급을 표시한다.
+
+    대상일이 오늘이 아닌 백필(익일 07:00) 회차는 전일 확정치가 이미 공표된
+    뒤이므로 해당되지 않는다 — 그 회차는 기존처럼 게이트에서 크게 실패해야 한다.
+    엔드포인트 자체가 막힌 구조적 실패(probe_failed/range_only)도 집계 전이 아니다.
+    """
+    if structural_failure:
+        return False
+    if as_of_yyyymmdd != now_kst.strftime("%Y%m%d"):
+        return False
+    return failed_ratio > MAX_RETAIL_FAILED_RATIO and official_rows < MIN_OFFICIAL_RETAIL_ROWS
 
 
 def retail_status_label(retail_flow: Dict[str, Any], data_status: str) -> str:
@@ -997,6 +1024,32 @@ def collect_retail_flow(
             float(krx_stats.get("elapsed_sec") or 0.0) + float(naver["stats"].get("elapsed_sec") or 0.0), 1
         ),
     })
+
+    if same_day_retail_not_ready(
+        as_of_yyyymmdd,
+        now_kst,
+        official_rows=len(official_rows),
+        failed_ratio=float(stats.get("failed_ratio") or 0.0),
+        structural_failure=bool(krx_stats.get("probe_failed") or krx_stats.get("range_only")),
+    ):
+        # 장 마감 직후에는 KRX가 일부만 내려주고 네이버 당일치도 없다. 이 상태로
+        # 발행하면 TOP 20이 상위 400종목 중 일부만 보고 만든 값이 된다.
+        # 0으로 발행하지 않고 '집계 전'으로 돌려 전일 확정 수급을 이어받게 한다.
+        reason = (
+            f"당일 개인순매수 집계 전 — KRX 개별종목 응답 {len(official_rows)}/{len(krx_items)}종목, "
+            f"네이버 당일치 미공표 {naver['stats'].get('no_data') or 0}종목 "
+            f"(전체 {len(items)}종목 중 미확보 {uncovered}). 전일 확정 수급으로 대체"
+        )
+        logger.warning("Retail flow not publishable yet: %s", reason)
+        return {
+            "available": False,
+            "completeness": "PENDING",
+            "unavailable_reason": reason,
+            "unavailable_kind": "PENDING",
+            "market_error": market_error,
+            "market_flow": market_flow,
+            "fetch_stats": stats,
+        }
 
     if not rows:
         if krx_stats.get("range_only"):

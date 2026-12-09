@@ -14,6 +14,12 @@ from typing import Any, Dict, List
 REQUIRED_PERIODS = ["1D", "1W", "1M", "3M", "6M", "1Y", "YTD"]
 RETAIL_PERIODS = ["1D", "1W", "1M", "1Y", "YTD"]
 
+# 당일 개인순매수(MDCSTAT04901) 발행 기준 — TOP 20을 낼 수 있는 최소 공식 커버리지.
+# 장 마감 직후에는 KRX가 일부 요청만 내려주고 네이버 당일치도 아직 없으므로,
+# 이 기준에 못 미치면 발행하지 않고 fetch_daily_board가 전일 확정 수급으로 대체한다.
+MIN_OFFICIAL_RETAIL_ROWS = 350
+MAX_RETAIL_FAILED_RATIO = 0.10
+
 
 def _version_at_least(value: Any, target: tuple) -> bool:
     """Schema gate for checks that only newer payloads must satisfy."""
@@ -99,7 +105,9 @@ def validate_daily_board(data: Dict[str, Any], allow_sample: bool = False) -> Li
             errors.append(f"retail_flow net buy/sell ETF count too low: {counts}")
         if not stale:
             fs = rf.get("fetch_stats") or {}
-            if (fs.get("failed_ratio") or 0) > 0.10 and int(ms.get("official_row_count") or 0) < 350:
+            if (fs.get("failed_ratio") or 0) > MAX_RETAIL_FAILED_RATIO and (
+                int(ms.get("official_row_count") or 0) < MIN_OFFICIAL_RETAIL_ROWS
+            ):
                 errors.append(
                     f"retail uncovered ETF ratio too high: {fs.get('failed_ratio')} "
                     f"({fs.get('failed')}/{fs.get('requested')})"
