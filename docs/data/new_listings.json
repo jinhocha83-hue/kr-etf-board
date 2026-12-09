@@ -2,23 +2,23 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-09T18:35:19+09:00",
+  "generated_at_kst": "2026-12-09T20:16:34+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
       "as_of": "2026-12-09",
-      "checked_at_kst": "2026-12-09 18:35 KST",
+      "checked_at_kst": "2026-12-09 20:16 KST",
       "label": "최근 7일 기준"
     },
     "DART_FILING": {
       "as_of": "2026-12-08",
-      "checked_at_kst": "2026-12-09 18:35 KST",
+      "checked_at_kst": "2026-12-09 20:16 KST",
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
       "as_of": "2026-12-04",
-      "checked_at_kst": "2026-12-09 18:35 KST",
+      "checked_at_kst": "2026-12-09 20:16 KST",
       "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-09T14:00:49+09:00",
+      "carryover_source": "previous_file:2026-12-09T18:35:19+09:00",
       "label": "지난 금요일(12/4) 발표 유지"
     }
   },
