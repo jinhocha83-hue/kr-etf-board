@@ -2,34 +2,47 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-09T09:58:13+09:00",
+  "generated_at_kst": "2026-12-09T14:00:49+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
-      "as_of": "2026-12-08",
-      "checked_at_kst": "2026-12-09 09:58 KST",
+      "as_of": "2026-12-09",
+      "checked_at_kst": "2026-12-09 14:00 KST",
       "label": "최근 7일 기준"
     },
     "DART_FILING": {
       "as_of": "2026-12-08",
-      "checked_at_kst": "2026-12-09 09:58 KST",
+      "checked_at_kst": "2026-12-09 14:00 KST",
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
       "as_of": "2026-12-04",
-      "checked_at_kst": "2026-12-09 09:58 KST",
+      "checked_at_kst": "2026-12-09 14:00 KST",
       "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-08T19:33:23+09:00",
+      "carryover_source": "previous_file:2026-12-09T09:58:13+09:00",
       "label": "지난 금요일(12/4) 발표 유지"
     }
   },
   "counts": {
-    "ISIN_ISSUED": 3,
+    "ISIN_ISSUED": 4,
     "DART_FILING": 8,
     "KRX_LISTING": 5,
-    "total": 16
+    "total": 17
   },
   "stages": {
     "ISIN_ISSUED": [
+      {
+        "id": "tg:NewETFKR/635",
+        "stage": "ISIN_ISSUED",
+        "date": "2026-12-09",
+        "product_name": "디에스 DS 주도주플러스액티브(주식)",
+        "title": "[표준코드 발급] 디에스 DS 주도주플러스액티브증권상장지수투자신탁(주식)",
+        "summary": "",
+        "isin": "",
+        "issuer": "기타운용사",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://t.me/NewETFKR/635"
+      },
       {
         "id": "tg:NewETFKR/630",
         "stage": "ISIN_ISSUED",
@@ -245,6 +258,19 @@
     ]
   },
   "items": [
+    {
+      "id": "tg:NewETFKR/635",
+      "stage": "ISIN_ISSUED",
+      "date": "2026-12-09",
+      "product_name": "디에스 DS 주도주플러스액티브(주식)",
+      "title": "[표준코드 발급] 디에스 DS 주도주플러스액티브증권상장지수투자신탁(주식)",
+      "summary": "",
+      "isin": "",
+      "issuer": "기타운용사",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://t.me/NewETFKR/635"
+    },
     {
       "id": "tg:NewETFKR/630",
       "stage": "ISIN_ISSUED",
