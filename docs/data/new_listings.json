@@ -2,31 +2,31 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-10T14:17:12+09:00",
+  "generated_at_kst": "2026-12-10T18:41:01+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
       "as_of": "2026-12-09",
-      "checked_at_kst": "2026-12-10 14:17 KST",
+      "checked_at_kst": "2026-12-10 18:41 KST",
       "label": "최근 7일 기준"
     },
     "DART_FILING": {
-      "as_of": "2026-12-08",
-      "checked_at_kst": "2026-12-10 14:17 KST",
+      "as_of": "2026-12-10",
+      "checked_at_kst": "2026-12-10 18:41 KST",
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
       "as_of": "2026-12-04",
-      "checked_at_kst": "2026-12-10 14:17 KST",
+      "checked_at_kst": "2026-12-10 18:41 KST",
       "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-10T10:13:56+09:00",
+      "carryover_source": "previous_file:2026-12-10T14:17:12+09:00",
       "label": "지난 금요일(12/4) 발표 유지"
     }
   },
   "counts": {
     "ISIN_ISSUED": 5,
-    "DART_FILING": 7,
+    "DART_FILING": 10,
     "KRX_LISTING": 5,
-    "total": 17
+    "total": 20
   },
   "stages": {
     "ISIN_ISSUED": [
@@ -97,6 +97,45 @@
       }
     ],
     "DART_FILING": [
+      {
+        "id": "tg:NewETFKR/639",
+        "stage": "DART_FILING",
+        "date": "2026-12-10",
+        "product_name": "미래에셋TIGER글로벌메모리반도체TOP10",
+        "title": "[DART 일괄신고서] 미래에셋TIGER글로벌메모리반도체TOP10증권상장지수투자신탁",
+        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000701",
+        "isin": "",
+        "issuer": "미래에셋자산운용",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000701"
+      },
+      {
+        "id": "tg:NewETFKR/638",
+        "stage": "DART_FILING",
+        "date": "2026-12-10",
+        "product_name": "한화PLUS미국나스닥100",
+        "title": "[DART 일괄신고서] 한화PLUS미국나스닥100증권상장지수투자신탁",
+        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000561",
+        "isin": "",
+        "issuer": "한화자산운용",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000561"
+      },
+      {
+        "id": "tg:NewETFKR/637",
+        "stage": "DART_FILING",
+        "date": "2026-12-10",
+        "product_name": "삼성액티브KoAct미국S&P500액티브",
+        "title": "[DART 일괄신고서] 삼성액티브KoAct미국S&P500액티브증권상장지수투자신탁",
+        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000409",
+        "isin": "",
+        "issuer": "삼성액티브자산운용",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000409"
+      },
       {
         "id": "tg:NewETFKR/634",
         "stage": "DART_FILING",
@@ -322,6 +361,45 @@
       "is_amended": false,
       "source": "Telegram @NewETFKR",
       "url": "https://t.me/NewETFKR/625"
+    },
+    {
+      "id": "tg:NewETFKR/639",
+      "stage": "DART_FILING",
+      "date": "2026-12-10",
+      "product_name": "미래에셋TIGER글로벌메모리반도체TOP10",
+      "title": "[DART 일괄신고서] 미래에셋TIGER글로벌메모리반도체TOP10증권상장지수투자신탁",
+      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000701",
+      "isin": "",
+      "issuer": "미래에셋자산운용",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000701"
+    },
+    {
+      "id": "tg:NewETFKR/638",
+      "stage": "DART_FILING",
+      "date": "2026-12-10",
+      "product_name": "한화PLUS미국나스닥100",
+      "title": "[DART 일괄신고서] 한화PLUS미국나스닥100증권상장지수투자신탁",
+      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000561",
+      "isin": "",
+      "issuer": "한화자산운용",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000561"
+    },
+    {
+      "id": "tg:NewETFKR/637",
+      "stage": "DART_FILING",
+      "date": "2026-12-10",
+      "product_name": "삼성액티브KoAct미국S&P500액티브",
+      "title": "[DART 일괄신고서] 삼성액티브KoAct미국S&P500액티브증권상장지수투자신탁",
+      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000409",
+      "isin": "",
+      "issuer": "삼성액티브자산운용",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000409"
     },
     {
       "id": "tg:NewETFKR/634",
