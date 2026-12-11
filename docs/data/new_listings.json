@@ -2,31 +2,31 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-10T20:10:02+09:00",
+  "generated_at_kst": "2026-12-11T10:04:51+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
       "as_of": "2026-12-09",
-      "checked_at_kst": "2026-12-10 20:10 KST",
+      "checked_at_kst": "2026-12-11 10:04 KST",
       "label": "최근 7일 기준"
     },
     "DART_FILING": {
       "as_of": "2026-12-10",
-      "checked_at_kst": "2026-12-10 20:10 KST",
+      "checked_at_kst": "2026-12-11 10:04 KST",
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
       "as_of": "2026-12-04",
-      "checked_at_kst": "2026-12-10 20:10 KST",
+      "checked_at_kst": "2026-12-11 10:04 KST",
       "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-10T18:41:01+09:00",
+      "carryover_source": "previous_file:2026-12-10T20:10:02+09:00",
       "label": "지난 금요일(12/4) 발표 유지"
     }
   },
   "counts": {
-    "ISIN_ISSUED": 5,
-    "DART_FILING": 10,
+    "ISIN_ISSUED": 3,
+    "DART_FILING": 9,
     "KRX_LISTING": 5,
-    "total": 20
+    "total": 17
   },
   "stages": {
     "ISIN_ISSUED": [
@@ -68,35 +68,22 @@
         "is_amended": false,
         "source": "Telegram @NewETFKR",
         "url": "https://t.me/NewETFKR/630"
-      },
-      {
-        "id": "tg:NewETFKR/626",
-        "stage": "ISIN_ISSUED",
-        "date": "2026-12-03",
-        "product_name": "RISE 코리아AI데이터센터TOP10(주식)",
-        "title": "[표준코드 발급] KB RISE 코리아AI데이터센터TOP10증권상장지수투자신탁(주식)",
-        "summary": "",
-        "isin": "",
-        "issuer": "KB자산운용",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://t.me/NewETFKR/626"
-      },
-      {
-        "id": "tg:NewETFKR/625",
-        "stage": "ISIN_ISSUED",
-        "date": "2026-12-03",
-        "product_name": "HANARO 은행고배당TOP4채권혼합50(채권혼합)",
-        "title": "[표준코드 발급] NH-Amundi HANARO 은행고배당TOP4채권혼합50 증권상장지수투자신탁(채권혼합)",
-        "summary": "",
-        "isin": "",
-        "issuer": "NH-Amundi자산운용",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://t.me/NewETFKR/625"
       }
     ],
     "DART_FILING": [
+      {
+        "id": "tg:NewETFKR/640",
+        "stage": "DART_FILING",
+        "date": "2026-12-10",
+        "product_name": "IBKIBK12월만기자동연장은행채(AAA)액티브",
+        "title": "[DART 일괄신고서] IBKIBK12월만기자동연장은행채(AAA)액티브증권상장지수투자신탁",
+        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000429",
+        "isin": "",
+        "issuer": "IBK자산운용",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000429"
+      },
       {
         "id": "tg:NewETFKR/639",
         "stage": "DART_FILING",
@@ -200,32 +187,6 @@
         "is_amended": false,
         "source": "Telegram @NewETFKR",
         "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000316"
-      },
-      {
-        "id": "tg:NewETFKR/628",
-        "stage": "DART_FILING",
-        "date": "2026-12-03",
-        "product_name": "더제이더제이코스피액티브",
-        "title": "[DART 일괄신고서] 더제이더제이코스피액티브증권상장지수투자신탁",
-        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000052",
-        "isin": "",
-        "issuer": "기타운용사",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000052"
-      },
-      {
-        "id": "tg:NewETFKR/627",
-        "stage": "DART_FILING",
-        "date": "2026-12-03",
-        "product_name": "우리WON미국나스닥100테크",
-        "title": "[DART 일괄신고서] 우리WON미국나스닥100테크증권상장지수투자신탁",
-        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000191",
-        "isin": "",
-        "issuer": "우리자산운용",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000191"
       }
     ],
     "KRX_LISTING": [
@@ -337,30 +298,17 @@
       "url": "https://t.me/NewETFKR/630"
     },
     {
-      "id": "tg:NewETFKR/626",
-      "stage": "ISIN_ISSUED",
-      "date": "2026-12-03",
-      "product_name": "RISE 코리아AI데이터센터TOP10(주식)",
-      "title": "[표준코드 발급] KB RISE 코리아AI데이터센터TOP10증권상장지수투자신탁(주식)",
-      "summary": "",
+      "id": "tg:NewETFKR/640",
+      "stage": "DART_FILING",
+      "date": "2026-12-10",
+      "product_name": "IBKIBK12월만기자동연장은행채(AAA)액티브",
+      "title": "[DART 일괄신고서] IBKIBK12월만기자동연장은행채(AAA)액티브증권상장지수투자신탁",
+      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000429",
       "isin": "",
-      "issuer": "KB자산운용",
+      "issuer": "IBK자산운용",
       "is_amended": false,
       "source": "Telegram @NewETFKR",
-      "url": "https://t.me/NewETFKR/626"
-    },
-    {
-      "id": "tg:NewETFKR/625",
-      "stage": "ISIN_ISSUED",
-      "date": "2026-12-03",
-      "product_name": "HANARO 은행고배당TOP4채권혼합50(채권혼합)",
-      "title": "[표준코드 발급] NH-Amundi HANARO 은행고배당TOP4채권혼합50 증권상장지수투자신탁(채권혼합)",
-      "summary": "",
-      "isin": "",
-      "issuer": "NH-Amundi자산운용",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://t.me/NewETFKR/625"
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000429"
     },
     {
       "id": "tg:NewETFKR/639",
@@ -465,32 +413,6 @@
       "is_amended": false,
       "source": "Telegram @NewETFKR",
       "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000316"
-    },
-    {
-      "id": "tg:NewETFKR/628",
-      "stage": "DART_FILING",
-      "date": "2026-12-03",
-      "product_name": "더제이더제이코스피액티브",
-      "title": "[DART 일괄신고서] 더제이더제이코스피액티브증권상장지수투자신탁",
-      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000052",
-      "isin": "",
-      "issuer": "기타운용사",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000052"
-    },
-    {
-      "id": "tg:NewETFKR/627",
-      "stage": "DART_FILING",
-      "date": "2026-12-03",
-      "product_name": "우리WON미국나스닥100테크",
-      "title": "[DART 일괄신고서] 우리WON미국나스닥100테크증권상장지수투자신탁",
-      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000191",
-      "isin": "",
-      "issuer": "우리자산운용",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000191"
     },
     {
       "id": "krx:261216083:1",
