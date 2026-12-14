@@ -2,31 +2,31 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-11T20:09:19+09:00",
+  "generated_at_kst": "2026-12-14T10:09:00+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
       "as_of": "2026-12-09",
-      "checked_at_kst": "2026-12-11 20:09 KST",
+      "checked_at_kst": "2026-12-14 10:09 KST",
       "label": "최근 7일 기준"
     },
     "DART_FILING": {
-      "as_of": "2026-12-10",
-      "checked_at_kst": "2026-12-11 20:09 KST",
+      "as_of": "2026-12-12",
+      "checked_at_kst": "2026-12-14 10:09 KST",
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
       "as_of": "2026-12-11",
-      "checked_at_kst": "2026-12-11 20:09 KST",
+      "checked_at_kst": "2026-12-14 10:09 KST",
       "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-11T18:34:44+09:00",
+      "carryover_source": "previous_file:2026-12-11T20:09:19+09:00",
       "label": "지난 금요일(12/11) 발표 유지"
     }
   },
   "counts": {
     "ISIN_ISSUED": 3,
-    "DART_FILING": 9,
+    "DART_FILING": 10,
     "KRX_LISTING": 4,
-    "total": 16
+    "total": 17
   },
   "stages": {
     "ISIN_ISSUED": [
@@ -71,6 +71,32 @@
       }
     ],
     "DART_FILING": [
+      {
+        "id": "tg:NewETFKR/642",
+        "stage": "DART_FILING",
+        "date": "2026-12-12",
+        "product_name": "한국투자ACE메타밸류체인액티브",
+        "title": "[DART 일괄신고서] 한국투자ACE메타밸류체인액티브증권상장지수투자신탁",
+        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000683",
+        "isin": "",
+        "issuer": "한국투자신탁운용",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000683"
+      },
+      {
+        "id": "tg:NewETFKR/641",
+        "stage": "DART_FILING",
+        "date": "2026-12-12",
+        "product_name": "흥국HK28-12회사채(AA-이상)액티브",
+        "title": "[DART 일괄신고서] 흥국HK28-12회사채(AA-이상)액티브증권상장지수투자신탁",
+        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000648",
+        "isin": "",
+        "issuer": "기타운용사",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000648"
+      },
       {
         "id": "tg:NewETFKR/640",
         "stage": "DART_FILING",
@@ -174,19 +200,6 @@
         "is_amended": false,
         "source": "Telegram @NewETFKR",
         "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000159"
-      },
-      {
-        "id": "tg:NewETFKR/629",
-        "stage": "DART_FILING",
-        "date": "2026-12-04",
-        "product_name": "삼성KODEX코스닥150커버드콜액티브",
-        "title": "[DART 일괄신고서] 삼성KODEX코스닥150커버드콜액티브증권상장지수투자신탁",
-        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000316",
-        "isin": "",
-        "issuer": "삼성자산운용",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000316"
       }
     ],
     "KRX_LISTING": [
@@ -283,6 +296,32 @@
       "is_amended": false,
       "source": "Telegram @NewETFKR",
       "url": "https://t.me/NewETFKR/630"
+    },
+    {
+      "id": "tg:NewETFKR/642",
+      "stage": "DART_FILING",
+      "date": "2026-12-12",
+      "product_name": "한국투자ACE메타밸류체인액티브",
+      "title": "[DART 일괄신고서] 한국투자ACE메타밸류체인액티브증권상장지수투자신탁",
+      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000683",
+      "isin": "",
+      "issuer": "한국투자신탁운용",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000683"
+    },
+    {
+      "id": "tg:NewETFKR/641",
+      "stage": "DART_FILING",
+      "date": "2026-12-12",
+      "product_name": "흥국HK28-12회사채(AA-이상)액티브",
+      "title": "[DART 일괄신고서] 흥국HK28-12회사채(AA-이상)액티브증권상장지수투자신탁",
+      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000648",
+      "isin": "",
+      "issuer": "기타운용사",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000648"
     },
     {
       "id": "tg:NewETFKR/640",
@@ -387,19 +426,6 @@
       "is_amended": false,
       "source": "Telegram @NewETFKR",
       "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000159"
-    },
-    {
-      "id": "tg:NewETFKR/629",
-      "stage": "DART_FILING",
-      "date": "2026-12-04",
-      "product_name": "삼성KODEX코스닥150커버드콜액티브",
-      "title": "[DART 일괄신고서] 삼성KODEX코스닥150커버드콜액티브증권상장지수투자신탁",
-      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000316",
-      "isin": "",
-      "issuer": "삼성자산운용",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000316"
     },
     {
       "id": "krx:261216102:1",
