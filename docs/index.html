@@ -1256,6 +1256,47 @@
       return lines;
     }
 
+    // CSV 파일받기 전용 행 구성 — 화면 표(구분·티커·거래대금 포함)와 무관하게
+    // `순번 / 종목명 / 수익률 / 순매수(억)` 4컬럼만 내보낸다.
+    // 현재 보기(개인 수급 TOP20 · 기간별 수익률 TOP20)의 표만 담고, '한눈에 보기'는 두 표를 모두 담는다.
+    // 순번은 파일 안에서 1부터 이어지고, 순매도·수익률 하위는 값의 부호(−)로 구분된다.
+    function buildCsvRows() {
+      const rows = [['순번', '종목명', '수익률', '순매수(억)']];
+      const pctCell = v => (v === null || v === undefined || Number.isNaN(Number(v))) ? '' : `${v}%`;
+      const numCell = v => (v === null || v === undefined || Number.isNaN(Number(v))) ? '' : v;
+      let rank = 0;
+
+      if (state.viewMode !== 'returns') {
+        const dailyRf = state.daily.retail_flow || {};
+        const periodBlock = (dailyRf.periods || {})[state.retailPeriod];
+        const periodMissing = state.retailPeriod !== '1D' && !periodBlock;
+        const isPeriodView = state.retailPeriod !== '1D' && !!periodBlock;
+        const rf = isPeriodView ? periodBlock : dailyRf;
+        const buys = (state.excludeLev && rf.core_1x_top_buy ? rf.core_1x_top_buy : rf.top_buy || []);
+        const sells = (state.excludeLev && rf.core_1x_top_sell ? rf.core_1x_top_sell : rf.top_sell || []);
+        // 수익률 = 화면 배지와 같은 값(당일 탭은 당일 등락률, 기간 탭은 그 기간 수익률)
+        const pctOf = r => isPeriodView
+          ? r.return_pct
+          : ((r.fluct_rate === undefined || r.fluct_rate === null) ? r.change_pct : r.fluct_rate);
+        if (!periodMissing) {
+          buys.forEach(r => { rank += 1; rows.push([rank, r.name, pctCell(pctOf(r)), numCell(r.net_value_eok)]); });
+          sells.forEach(r => { rank += 1; rows.push([rank, r.name, pctCell(pctOf(r)), numCell(r.net_value_eok)]); });
+        }
+      }
+      if (state.viewMode !== 'retail') {
+        const pdata = (state.daily.returns || {})[state.activePeriod];
+        if (pdata) {
+          const b = state.excludeLev ? (pdata.core_1x || {}) : (pdata.all || {});
+          (b.top || []).concat(b.bottom || []).forEach(r => {
+            rank += 1;
+            // 수익률 표에는 개인 순매수 값이 없으므로 그 칸은 비워 둔다.
+            rows.push([rank, r.name, pctCell(r.return_pct), '']);
+          });
+        }
+      }
+      return rows;
+    }
+
     function buildSummaryText() {
       const d = state.daily;
       const dailyRf = d.retail_flow || {};
@@ -1713,12 +1754,16 @@
     }
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      const csv = '\uFEFF' + buildExportRows().map(row => row.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      // CSV는 buildCsvRows만 쓴다(순번/종목명/수익률/순매수(억) 4컬럼). '표 복사'는 기존 표 그대로다.
+      const csv = '\uFEFF' + buildCsvRows().map(row => row.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
+      const viewTag = state.viewMode === 'retail'
+        ? `retail_${state.retailPeriod}`
+        : state.viewMode === 'returns' ? `returns_${state.activePeriod}` : 'all';
       a.href = url;
-      a.download = `kr_etf_board_${state.daily.as_of_date || 'export'}_${state.activePeriod}.csv`;
+      a.download = `kr_etf_board_${state.daily.as_of_date || 'export'}_${viewTag}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
