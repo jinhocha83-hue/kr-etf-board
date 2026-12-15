@@ -1400,6 +1400,8 @@
     }
 
     function downloadExportXlsx() {
+      // 라이브러리를 처음 부를 때는 내려받는 데 몇 초 걸릴 수 있어 바로 알려 준다.
+      if (!window.XLSX) showToast('엑셀 파일을 준비하고 있습니다...');
       return loadXlsxLibrary().then(XLSXLIB => {
         if (!XLSXLIB) {
           showToast('엑셀 라이브러리를 불러오지 못했습니다. 잠시 후 다시 눌러 주세요.');
