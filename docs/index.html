@@ -1259,12 +1259,14 @@
 
     // ── 엑셀(.xlsx) 2시트 내보내기 ────────────────────────────────────────
     // 화면 표(티커·거래대금 포함)와는 무관하게, 두 시트 모두 `순번 / 종목명 / 수익률 / 순매수(억)` 4컬럼만 담는다.
-    //  · 시트1 `개인수급` = 개인 순매수 상위 10 + 순매도 하위 10 (20행)
-    //  · 시트2 `수익률`   = 기간 수익률 상위 10 + 하위 10 (20행)
+    //  · 시트1 `개인수급` = `개인 순매수 TOP 10` 표 + `개인 순매도 TOP 10` 표 (한 시트 안에서 위·아래로 분리)
+    //  · 시트2 `수익률`   = `수익률 상위 TOP 10` 표 + `수익률 하위 TOP 10` 표 (한 시트 안에서 위·아래로 분리)
+    // 두 표는 붙여 놓지 않고 소제목 행 → 헤더 행 → 데이터 10행 → 빈 행 2줄 → 소제목 행 → 헤더 행 → 데이터 10행 순서로 떼어 놓는다.
     // 어떤 탭(한눈에 보기·개인 수급·기간별 수익률)을 보고 있어도 두 시트가 항상 함께 들어간다.
     // 기간 기본값은 주간(1W) — 다른 기간을 골랐으면 그 기간을 따르고, 그 기간 데이터가 없으면 주간으로 대체한다.
     const EXPORT_SHEET_COLS = ['순번', '종목명', '수익률', '순매수(억)'];
     const EXPORT_TOP_N = 10;
+    const EXPORT_GAP_ROWS = 2; // 상위 표와 하위 표 사이 빈 행 수
     const EXPORT_FALLBACK_PERIOD = '1W';
     const EXPORT_PERIOD_LABELS = { '1D': '당일', '1W': '주간', '1M': '한달', '3M': '3개월', '6M': '6개월', '1Y': '1년', 'YTD': 'YTD' };
 
@@ -1332,23 +1334,38 @@
       const retailPct = r => retail.isPeriod
         ? r.return_pct
         : ((r.fluct_rate === undefined || r.fluct_rate === null) ? r.change_pct : r.fluct_rate);
-      const retailRows = buys.concat(sells).map(r => [r.name, exportNum(retailPct(r)), exportNum(r.net_value_eok)]);
+      const retailRow = r => [r.name, exportNum(retailPct(r)), exportNum(r.net_value_eok)];
 
-      // 시트2 · 수익률 (수익률 상위 10 + 하위 10)
+      // 시트2 · 수익률 (수익률 상위 10 표 + 하위 10 표)
       const rKey = resolveReturnsExportPeriod();
       const pdata = (state.daily.returns || {})[rKey];
-      let returnRows = [];
+      let returnTop = [];
+      let returnBottom = [];
       if (pdata) {
         const bucket = state.excludeLev ? (pdata.core_1x || {}) : (pdata.all || {});
         const flow = exportNetValueMap(rKey);
-        returnRows = (bucket.top || []).slice(0, EXPORT_TOP_N)
-          .concat((bucket.bottom || []).slice(0, EXPORT_TOP_N))
-          .map(r => [r.name, exportNum(r.return_pct), exportNum(flow[r.ticker])]);
+        const returnRow = r => [r.name, exportNum(r.return_pct), exportNum(flow[r.ticker])];
+        returnTop = (bucket.top || []).slice(0, EXPORT_TOP_N).map(returnRow);
+        returnBottom = (bucket.bottom || []).slice(0, EXPORT_TOP_N).map(returnRow);
       }
 
       return [
-        { name: '개인수급', periodKey: retail.key, rows: retailRows },
-        { name: '수익률', periodKey: rKey, rows: returnRows }
+        {
+          name: '개인수급',
+          periodKey: retail.key,
+          sections: [
+            { title: '개인 순매수 TOP 10', rows: buys.map(retailRow) },
+            { title: '개인 순매도 TOP 10', rows: sells.map(retailRow) }
+          ]
+        },
+        {
+          name: '수익률',
+          periodKey: rKey,
+          sections: [
+            { title: '수익률 상위 TOP 10', rows: returnTop },
+            { title: '수익률 하위 TOP 10', rows: returnBottom }
+          ]
+        }
       ];
     }
 
@@ -1378,21 +1395,57 @@
       return EXPORT_PERIOD_LABELS[sheet.periodKey] || sheet.periodKey || '-';
     }
 
-    // 두 시트짜리 워크북을 만든다(시트 이름 `개인수급`·`수익률`, 첫 행은 컬럼명, 데이터 20행).
+    // 한 시트 안에 표 두 개를 소제목·헤더·빈 행 2줄로 떼어 놓은 2차원 배열을 만든다.
+    //   소제목 행 → 헤더 행 → 데이터 10행 → (빈 행 2줄) → 소제목 행 → 헤더 행 → 데이터 10행
+    function buildSheetLayout(sheet) {
+      const aoa = [];
+      const meta = { titleRows: [], headerRows: [], pctRows: [], netRows: [], tables: [] };
+      const label = exportPeriodLabel(sheet);
+      const suffix = label && label !== '-' ? ` (${label})` : '';
+      sheet.sections.forEach((section, idx) => {
+        if (idx > 0) for (let g = 0; g < EXPORT_GAP_ROWS; g += 1) aoa.push([]);
+        meta.titleRows.push(aoa.length);
+        aoa.push([`${section.title}${suffix}`]);
+        const headerRow = aoa.length;
+        meta.headerRows.push(headerRow);
+        aoa.push(EXPORT_SHEET_COLS.slice());
+        section.rows.forEach((r, i) => {
+          const rowIdx = aoa.length;
+          aoa.push([i + 1, r[0], r[1], r[2]]);
+          if (typeof r[1] === 'number') meta.pctRows.push(rowIdx);
+          if (typeof r[2] === 'number') meta.netRows.push(rowIdx);
+        });
+        meta.tables.push({ headerRow, lastDataRow: aoa.length - 1 });
+      });
+      return { aoa, meta };
+    }
+
+    // 두 시트짜리 워크북을 만든다(시트 이름 `개인수급`·`수익률`, 시트마다 상위·하위 표를 위아래로 분리).
     function buildExportWorkbook(XLSXLIB) {
       const sheets = buildExportSheets();
       const wb = XLSXLIB.utils.book_new();
       sheets.forEach(sheet => {
-        const aoa = [EXPORT_SHEET_COLS].concat(sheet.rows.map((r, i) => [i + 1].concat(r)));
+        const { aoa, meta } = buildSheetLayout(sheet);
         const ws = XLSXLIB.utils.aoa_to_sheet(aoa);
+        ws['!ref'] = `A1:D${Math.max(aoa.length, 1)}`;
         ws['!cols'] = [{ wch: 6 }, { wch: 46 }, { wch: 10 }, { wch: 12 }];
-        if (ws['!ref']) ws['!autofilter'] = { ref: ws['!ref'] };
-        for (let i = 0; i < sheet.rows.length; i += 1) {
-          const pctCell = ws[XLSXLIB.utils.encode_cell({ r: i + 1, c: 2 })];
+        // 소제목 행은 A:D를 합쳐 표 너비만큼 한 줄로 보이게 하고, 소제목·헤더 행 높이를 조금 키운다.
+        ws['!merges'] = meta.titleRows.map(r => ({ s: { r, c: 0 }, e: { r, c: 3 } }));
+        const rowMeta = [];
+        meta.titleRows.forEach(r => { rowMeta[r] = { hpt: 22 }; });
+        meta.headerRows.forEach(r => { rowMeta[r] = { hpt: 18 }; });
+        ws['!rows'] = rowMeta;
+        // SheetJS는 시트당 자동필터를 1개만 쓸 수 있다 — 데이터가 있는 첫 번째 표(상위 10)에만 건다.
+        const firstTable = meta.tables.find(t => t.lastDataRow > t.headerRow);
+        if (firstTable) ws['!autofilter'] = { ref: `A${firstTable.headerRow + 1}:D${firstTable.lastDataRow + 1}` };
+        meta.pctRows.forEach(r => {
+          const pctCell = ws[XLSXLIB.utils.encode_cell({ r, c: 2 })];
           if (pctCell && pctCell.t === 'n') pctCell.z = '0.00"%"';
-          const netCell = ws[XLSXLIB.utils.encode_cell({ r: i + 1, c: 3 })];
+        });
+        meta.netRows.forEach(r => {
+          const netCell = ws[XLSXLIB.utils.encode_cell({ r, c: 3 })];
           if (netCell && netCell.t === 'n') netCell.z = '#,##0.00';
-        }
+        });
         XLSXLIB.utils.book_append_sheet(wb, ws, sheet.name);
       });
       wb.Props = {
