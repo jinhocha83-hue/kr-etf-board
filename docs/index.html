@@ -1274,23 +1274,33 @@
       return Number.isNaN(n) ? null : n;
     }
 
-    // 개인수급 시트의 수급 기간 블록 — 화면 선택 기간 우선, 없으면 주간, 그것도 없으면 당일.
+    // 개인수급 시트의 수급 기간 블록 — 화면 선택 기간 우선, 그 기간에 데이터가 없으면 주간으로 대체한다.
+    // (당일 수급이 아직 공표되지 않은 날에는 1일 블록이 비어 있어 주간으로 내보낸다.)
+    function hasRetailRows(block) {
+      return !!block && (((block.top_buy || []).length + (block.top_sell || []).length) > 0);
+    }
     function resolveRetailExportPeriod() {
       const dailyRf = state.daily.retail_flow || {};
       const periods = dailyRf.periods || {};
       const wanted = state.retailPeriod;
-      if (wanted && wanted !== '1D' && periods[wanted]) return { key: wanted, block: periods[wanted], isPeriod: true };
-      if (wanted === '1D') return { key: '1D', block: dailyRf, isPeriod: false };
-      if (periods[EXPORT_FALLBACK_PERIOD]) return { key: EXPORT_FALLBACK_PERIOD, block: periods[EXPORT_FALLBACK_PERIOD], isPeriod: true };
-      return { key: '1D', block: dailyRf, isPeriod: false };
+      if (wanted === '1D' && hasRetailRows(dailyRf)) return { key: '1D', block: dailyRf, isPeriod: false };
+      if (wanted && wanted !== '1D' && hasRetailRows(periods[wanted])) return { key: wanted, block: periods[wanted], isPeriod: true };
+      if (hasRetailRows(periods[EXPORT_FALLBACK_PERIOD])) return { key: EXPORT_FALLBACK_PERIOD, block: periods[EXPORT_FALLBACK_PERIOD], isPeriod: true };
+      return { key: wanted === '1D' ? '1D' : (periods[wanted] ? wanted : '1D'), block: wanted !== '1D' && periods[wanted] ? periods[wanted] : dailyRf, isPeriod: wanted !== '1D' && !!periods[wanted] };
     }
 
     // 수익률 시트의 기간 키 — 화면 선택 기간 우선, 없으면 주간.
+    function hasReturnRows(pdata) {
+      if (!pdata) return false;
+      const b = pdata.all || {};
+      return ((b.top || []).length + (b.bottom || []).length) > 0;
+    }
     function resolveReturnsExportPeriod() {
       const r = state.daily.returns || {};
-      if (state.activePeriod && r[state.activePeriod]) return state.activePeriod;
-      if (r[EXPORT_FALLBACK_PERIOD]) return EXPORT_FALLBACK_PERIOD;
-      return Object.keys(r)[0] || '1W';
+      if (state.activePeriod && hasReturnRows(r[state.activePeriod])) return state.activePeriod;
+      if (hasReturnRows(r[EXPORT_FALLBACK_PERIOD])) return EXPORT_FALLBACK_PERIOD;
+      const first = Object.keys(r).find(k => hasReturnRows(r[k]));
+      return first || EXPORT_FALLBACK_PERIOD;
     }
 
     // 같은 기간의 개인 순매수(억) 맵 — 개인수급 상·하위 20에 오른 종목만 알 수 있으므로,
