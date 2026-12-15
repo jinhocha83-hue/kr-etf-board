@@ -240,7 +240,7 @@
         <div class="flex items-center gap-2">
           <button id="summaryCopyBtn" type="button" class="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-700 text-[11px] font-semibold text-white transition">📋 요약 복사</button>
           <button id="copyCurrentBtn" type="button" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">표 복사</button>
-          <button id="exportCsvBtn" type="button" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">CSV 내보내기</button>
+          <button id="exportXlsxBtn" type="button" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">엑셀 받기 (2시트)</button>
         </div>
       </div>
     </section>
@@ -747,8 +747,9 @@
       selectedListingId: null,
       excludeLev: false,
       searchQuery: '',
-      activePeriod: '1D',
-      retailPeriod: '1D',
+      // 기본 기간은 주간(1W) — 개인 수급·기간별 수익률 모두 주간 기준으로 먼저 보여 준다.
+      activePeriod: '1W',
+      retailPeriod: '1W',
       expanded: { retailBuy: false, retailSell: false, returnsTop: false, returnsBottom: false },
       matchCounts: { buy: 0, sell: 0, top: 0, bottom: 0 },
       daily: INITIAL_DAILY,
@@ -1256,45 +1257,159 @@
       return lines;
     }
 
-    // CSV 파일받기 전용 행 구성 — 화면 표(구분·티커·거래대금 포함)와 무관하게
-    // `순번 / 종목명 / 수익률 / 순매수(억)` 4컬럼만 내보낸다.
-    // 현재 보기(개인 수급 TOP20 · 기간별 수익률 TOP20)의 표만 담고, '한눈에 보기'는 두 표를 모두 담는다.
-    // 순번은 파일 안에서 1부터 이어지고, 순매도·수익률 하위는 값의 부호(−)로 구분된다.
-    function buildCsvRows() {
-      const rows = [['순번', '종목명', '수익률', '순매수(억)']];
-      const pctCell = v => (v === null || v === undefined || Number.isNaN(Number(v))) ? '' : `${v}%`;
-      const numCell = v => (v === null || v === undefined || Number.isNaN(Number(v))) ? '' : v;
-      let rank = 0;
+    // ── 엑셀(.xlsx) 2시트 내보내기 ────────────────────────────────────────
+    // 화면 표(티커·거래대금 포함)와는 무관하게, 두 시트 모두 `순번 / 종목명 / 수익률 / 순매수(억)` 4컬럼만 담는다.
+    //  · 시트1 `개인수급` = 개인 순매수 상위 10 + 순매도 하위 10 (20행)
+    //  · 시트2 `수익률`   = 기간 수익률 상위 10 + 하위 10 (20행)
+    // 어떤 탭(한눈에 보기·개인 수급·기간별 수익률)을 보고 있어도 두 시트가 항상 함께 들어간다.
+    // 기간 기본값은 주간(1W) — 다른 기간을 골랐으면 그 기간을 따르고, 그 기간 데이터가 없으면 주간으로 대체한다.
+    const EXPORT_SHEET_COLS = ['순번', '종목명', '수익률', '순매수(억)'];
+    const EXPORT_TOP_N = 10;
+    const EXPORT_FALLBACK_PERIOD = '1W';
+    const EXPORT_PERIOD_LABELS = { '1D': '당일', '1W': '주간', '1M': '한달', '3M': '3개월', '6M': '6개월', '1Y': '1년', 'YTD': 'YTD' };
 
-      if (state.viewMode !== 'returns') {
-        const dailyRf = state.daily.retail_flow || {};
-        const periodBlock = (dailyRf.periods || {})[state.retailPeriod];
-        const periodMissing = state.retailPeriod !== '1D' && !periodBlock;
-        const isPeriodView = state.retailPeriod !== '1D' && !!periodBlock;
-        const rf = isPeriodView ? periodBlock : dailyRf;
-        const buys = (state.excludeLev && rf.core_1x_top_buy ? rf.core_1x_top_buy : rf.top_buy || []);
-        const sells = (state.excludeLev && rf.core_1x_top_sell ? rf.core_1x_top_sell : rf.top_sell || []);
-        // 수익률 = 화면 배지와 같은 값(당일 탭은 당일 등락률, 기간 탭은 그 기간 수익률)
-        const pctOf = r => isPeriodView
-          ? r.return_pct
-          : ((r.fluct_rate === undefined || r.fluct_rate === null) ? r.change_pct : r.fluct_rate);
-        if (!periodMissing) {
-          buys.forEach(r => { rank += 1; rows.push([rank, r.name, pctCell(pctOf(r)), numCell(r.net_value_eok)]); });
-          sells.forEach(r => { rank += 1; rows.push([rank, r.name, pctCell(pctOf(r)), numCell(r.net_value_eok)]); });
-        }
-      }
-      if (state.viewMode !== 'retail') {
-        const pdata = (state.daily.returns || {})[state.activePeriod];
-        if (pdata) {
-          const b = state.excludeLev ? (pdata.core_1x || {}) : (pdata.all || {});
-          (b.top || []).concat(b.bottom || []).forEach(r => {
-            rank += 1;
-            // 수익률 표에는 개인 순매수 값이 없으므로 그 칸은 비워 둔다.
-            rows.push([rank, r.name, pctCell(r.return_pct), '']);
+    function exportNum(v) {
+      if (v === null || v === undefined || v === '') return null;
+      const n = Number(v);
+      return Number.isNaN(n) ? null : n;
+    }
+
+    // 개인수급 시트의 수급 기간 블록 — 화면 선택 기간 우선, 없으면 주간, 그것도 없으면 당일.
+    function resolveRetailExportPeriod() {
+      const dailyRf = state.daily.retail_flow || {};
+      const periods = dailyRf.periods || {};
+      const wanted = state.retailPeriod;
+      if (wanted && wanted !== '1D' && periods[wanted]) return { key: wanted, block: periods[wanted], isPeriod: true };
+      if (wanted === '1D') return { key: '1D', block: dailyRf, isPeriod: false };
+      if (periods[EXPORT_FALLBACK_PERIOD]) return { key: EXPORT_FALLBACK_PERIOD, block: periods[EXPORT_FALLBACK_PERIOD], isPeriod: true };
+      return { key: '1D', block: dailyRf, isPeriod: false };
+    }
+
+    // 수익률 시트의 기간 키 — 화면 선택 기간 우선, 없으면 주간.
+    function resolveReturnsExportPeriod() {
+      const r = state.daily.returns || {};
+      if (state.activePeriod && r[state.activePeriod]) return state.activePeriod;
+      if (r[EXPORT_FALLBACK_PERIOD]) return EXPORT_FALLBACK_PERIOD;
+      return Object.keys(r)[0] || '1W';
+    }
+
+    // 같은 기간의 개인 순매수(억) 맵 — 개인수급 상·하위 20에 오른 종목만 알 수 있으므로,
+    // 수익률 시트의 순매수 칸은 그 목록에 없는 종목이면 비운다(다른 기간 수치로 채우지 않는다).
+    function exportNetValueMap(periodKey) {
+      const dailyRf = state.daily.retail_flow || {};
+      const periods = dailyRf.periods || {};
+      const blocks = periodKey === '1D' ? [dailyRf] : (periods[periodKey] ? [periods[periodKey]] : []);
+      const map = {};
+      blocks.forEach(b => {
+        ['top_buy', 'top_sell', 'core_1x_top_buy', 'core_1x_top_sell'].forEach(k => {
+          (b[k] || []).forEach(r => {
+            if (r && r.ticker && map[r.ticker] === undefined) {
+              const v = exportNum(r.net_value_eok);
+              if (v !== null) map[r.ticker] = v;
+            }
           });
-        }
+        });
+      });
+      return map;
+    }
+
+    function buildExportSheets() {
+      // 시트1 · 개인수급 (순매수 상위 10 + 순매도 하위 10 — 순매도는 음수 부호로 구분)
+      const retail = resolveRetailExportPeriod();
+      const block = retail.block || {};
+      const buys = (state.excludeLev && block.core_1x_top_buy ? block.core_1x_top_buy : (block.top_buy || [])).slice(0, EXPORT_TOP_N);
+      const sells = (state.excludeLev && block.core_1x_top_sell ? block.core_1x_top_sell : (block.top_sell || [])).slice(0, EXPORT_TOP_N);
+      const retailPct = r => retail.isPeriod
+        ? r.return_pct
+        : ((r.fluct_rate === undefined || r.fluct_rate === null) ? r.change_pct : r.fluct_rate);
+      const retailRows = buys.concat(sells).map(r => [r.name, exportNum(retailPct(r)), exportNum(r.net_value_eok)]);
+
+      // 시트2 · 수익률 (수익률 상위 10 + 하위 10)
+      const rKey = resolveReturnsExportPeriod();
+      const pdata = (state.daily.returns || {})[rKey];
+      let returnRows = [];
+      if (pdata) {
+        const bucket = state.excludeLev ? (pdata.core_1x || {}) : (pdata.all || {});
+        const flow = exportNetValueMap(rKey);
+        returnRows = (bucket.top || []).slice(0, EXPORT_TOP_N)
+          .concat((bucket.bottom || []).slice(0, EXPORT_TOP_N))
+          .map(r => [r.name, exportNum(r.return_pct), exportNum(flow[r.ticker])]);
       }
-      return rows;
+
+      return [
+        { name: '개인수급', periodKey: retail.key, rows: retailRows },
+        { name: '수익률', periodKey: rKey, rows: returnRows }
+      ];
+    }
+
+    // SheetJS는 버튼을 누를 때만 불러온다(보드 첫 화면을 무겁게 만들지 않는다).
+    // 저장소에 넣어 둔 vendor 파일을 먼저 쓰고, 없을 때만 CDN을 본다.
+    let xlsxLoader = null;
+    function loadXlsxLibrary() {
+      if (window.XLSX) return Promise.resolve(window.XLSX);
+      if (xlsxLoader) return xlsxLoader;
+      const sources = ['vendor/xlsx.full.min.js', 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'];
+      xlsxLoader = new Promise(resolve => {
+        const tryLoad = idx => {
+          if (window.XLSX) { resolve(window.XLSX); return; }
+          if (idx >= sources.length) { resolve(null); return; }
+          const s = document.createElement('script');
+          s.src = sources[idx];
+          s.onload = () => resolve(window.XLSX || null);
+          s.onerror = () => tryLoad(idx + 1);
+          document.head.appendChild(s);
+        };
+        tryLoad(0);
+      }).then(lib => { if (!lib) xlsxLoader = null; return lib; });
+      return xlsxLoader;
+    }
+
+    function exportPeriodLabel(sheet) {
+      return EXPORT_PERIOD_LABELS[sheet.periodKey] || sheet.periodKey || '-';
+    }
+
+    // 두 시트짜리 워크북을 만든다(시트 이름 `개인수급`·`수익률`, 첫 행은 컬럼명, 데이터 20행).
+    function buildExportWorkbook(XLSXLIB) {
+      const sheets = buildExportSheets();
+      const wb = XLSXLIB.utils.book_new();
+      sheets.forEach(sheet => {
+        const aoa = [EXPORT_SHEET_COLS].concat(sheet.rows.map((r, i) => [i + 1].concat(r)));
+        const ws = XLSXLIB.utils.aoa_to_sheet(aoa);
+        ws['!cols'] = [{ wch: 6 }, { wch: 46 }, { wch: 10 }, { wch: 12 }];
+        if (ws['!ref']) ws['!autofilter'] = { ref: ws['!ref'] };
+        for (let i = 0; i < sheet.rows.length; i += 1) {
+          const pctCell = ws[XLSXLIB.utils.encode_cell({ r: i + 1, c: 2 })];
+          if (pctCell && pctCell.t === 'n') pctCell.z = '0.00"%"';
+          const netCell = ws[XLSXLIB.utils.encode_cell({ r: i + 1, c: 3 })];
+          if (netCell && netCell.t === 'n') netCell.z = '#,##0.00';
+        }
+        XLSXLIB.utils.book_append_sheet(wb, ws, sheet.name);
+      });
+      wb.Props = {
+        Title: `KR ETF Board ${state.daily.as_of_date || ''} · 개인수급 ${exportPeriodLabel(sheets[0])} · 수익률 ${exportPeriodLabel(sheets[1])}`,
+        Subject: 'kr-etf-board 개인수급·기간별 수익률',
+        Author: 'KR ETF Board'
+      };
+      return { wb, sheets };
+    }
+
+    function exportFileTag(sheets) {
+      const a = exportPeriodLabel(sheets[0]);
+      const b = exportPeriodLabel(sheets[1]);
+      return a === b ? a : `수급${a}_수익률${b}`;
+    }
+
+    function downloadExportXlsx() {
+      return loadXlsxLibrary().then(XLSXLIB => {
+        if (!XLSXLIB) {
+          showToast('엑셀 라이브러리를 불러오지 못했습니다. 잠시 후 다시 눌러 주세요.');
+          return;
+        }
+        const { wb, sheets } = buildExportWorkbook(XLSXLIB);
+        const tag = exportFileTag(sheets);
+        XLSXLIB.writeFile(wb, `kr_etf_board_${state.daily.as_of_date || 'export'}_${tag}.xlsx`);
+        showToast(`엑셀 파일을 내려받았습니다 (개인수급·수익률 2시트 · ${tag} 기준).`);
+      });
     }
 
     function buildSummaryText() {
@@ -1753,22 +1868,9 @@
       showToast(msg || '클립보드에 복사했습니다.');
     }
 
-    document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      // CSV는 buildCsvRows만 쓴다(순번/종목명/수익률/순매수(억) 4컬럼). '표 복사'는 기존 표 그대로다.
-      const csv = '\uFEFF' + buildCsvRows().map(row => row.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const viewTag = state.viewMode === 'retail'
-        ? `retail_${state.retailPeriod}`
-        : state.viewMode === 'returns' ? `returns_${state.activePeriod}` : 'all';
-      a.href = url;
-      a.download = `kr_etf_board_${state.daily.as_of_date || 'export'}_${viewTag}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('CSV 파일을 다운로드했습니다.');
+    // 엑셀 받기 — 어느 탭에서 눌러도 `개인수급`·`수익률` 2시트짜리 .xlsx 한 파일이 내려간다.
+    document.getElementById('exportXlsxBtn').addEventListener('click', () => {
+      downloadExportXlsx();
     });
 
     document.getElementById('openAuditBtn').addEventListener('click', () => {
