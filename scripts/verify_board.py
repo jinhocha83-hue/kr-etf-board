@@ -477,7 +477,7 @@ def main(argv=None):
     report["summary"] = checks.summary()
     report["screenshots"] = shots
     report["finished_at"] = datetime.now(KST).isoformat(timespec="seconds")
-    report["command"] = "python3 scripts/verify_board.py " + " ".join(argv if argv is not None else sys.argv[1:])
+    report["command"] = ("python3 scripts/verify_board.py " + " ".join(argv if argv is not None else sys.argv[1:])).rstrip()
     if not report["summary"]["ok"] and "error" not in report:
         report["error"] = "실패한 검사: " + ", ".join(item["name"] for item in checks.failures[:6])
 
