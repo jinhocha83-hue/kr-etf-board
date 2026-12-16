@@ -98,3 +98,31 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 python scripts/validate_data.py --allow-sample
 ```
+
+---
+
+## UI 검증 하네스 (`scripts/verify_board.py`)
+
+화면을 고친 뒤 "정말 멀쩡한가"를 한 명령으로 확인한다. 서버를 띄우고, 데스크톱(1440x900)·모바일(390x844)에서 탭·기간·검색·엑셀을 눌러 보고, 콘솔 오류·가로 스크롤·하단 독을 검사한 뒤 스크린샷과 `report.json`을 남긴다.
+
+```bash
+pip install -r requirements-verify.txt
+python3 -m playwright install --with-deps chromium   # 최초 1회(브라우저 바이너리)
+python3 scripts/verify_board.py                      # 전부 통과하면 종료 코드 0
+python3 scripts/verify_board.py --port 8123 --out /tmp/verify --timeout 45 --json-only
+```
+
+| 검사 | 통과 기준 |
+|---|---|
+| 콘솔 오류 / 페이지 오류 / HTTP 4xx·5xx | 각 0건 |
+| 가로 스크롤 | `document.scrollWidth == clientWidth` (데스크톱·모바일 모두) |
+| 하단 독 | `#pickle-bottom-dock .pdk-i` 7칸, `position: fixed`, 현재 탭(ETF 개인순매수) 표시, 본문 하단 여백 ≥ 독 높이, 하단 콘텐츠와 겹치지 않음 |
+| 표 데이터 | 개인수급·수익률 표 행 > 0, 기준일 표시 |
+| 탭 전환 | 한눈에 보기 / 개인 수급 / 기간별 수익률, 기간 탭(1개월) 전환 시 제목·조회창 갱신, 개인수급 한달 누적 합계 표시 |
+| 전종목 검색 | `KODEX` 입력 시 매칭 문구 표시 + 표가 필터됨 |
+| 엑셀 받기 | 실제 `.xlsx` 내려받기(2시트 `개인수급`·`수익률`) |
+
+- 결과물: `downloads/verify-kr-etf-board/` 의 스크린샷 PNG(데스크톱/모바일 × 상단·표·하단 등)와 `report.json`(검사 목록·지표·환경 메모).
+- 종료 코드: `0` 전부 통과 / `1` 실패한 검사 있음 / `2` 실행 환경 문제(playwright·브라우저 없음).
+- 이 워크스페이스에서는 `.local/chromelibs`(libnspr4 등)와 `.cache/ms-playwright`를 스크립트가 스스로 찾아 `LD_LIBRARY_PATH`·`PLAYWRIGHT_BROWSERS_PATH`를 채운다. 다른 환경(CI)에서는 위 두 설치 명령만 먼저 실행하면 같은 명령이 그대로 돈다.
+- 워크플로 파일은 GitHub App 권한(`workflows`)이 없어 커밋하지 않는다. CI에 붙이려면 `daily_etf_board.yml` 뒤에 위 설치 두 줄 + `python3 scripts/verify_board.py --json-only` 단계를 사람이 추가한다.

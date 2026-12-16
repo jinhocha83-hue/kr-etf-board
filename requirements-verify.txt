@@ -1,0 +1,4 @@
+# UI 검증 하네스 전용 의존성 — 실데이터 수집 파이프라인(requirements.txt)과 분리한다.
+# 브라우저 바이너리는 패키지가 아니라 별도 명령으로 받는다:
+#     python3 -m playwright install --with-deps chromium
+playwright>=1.45
