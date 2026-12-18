@@ -2,7 +2,7 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-18T15:26:50+09:00",
+  "generated_at_kst": "2026-12-18T16:07:15+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
       "as_of": "2026-12-18",
@@ -15,18 +15,17 @@
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
-      "as_of": "2026-12-11",
-      "checked_at_kst": "2026-12-18 15:26 KST",
-      "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-18T13:16:28+09:00",
-      "label": "지난 금요일(12/11) 발표 유지"
+      "as_of": "2026-12-18",
+      "checked_at_kst": "2026-12-18 16:07 KST",
+      "is_prev_week_carryover": false,
+      "label": "금요일 KRX 보도자료 반영"
     }
   },
   "counts": {
     "ISIN_ISSUED": 4,
     "DART_FILING": 4,
-    "KRX_LISTING": 4,
-    "total": 12
+    "KRX_LISTING": 8,
+    "total": 16
   },
   "stages": {
     "ISIN_ISSUED": [
@@ -139,56 +138,108 @@
     ],
     "KRX_LISTING": [
       {
-        "id": "krx:261216102:1",
+        "id": "krx:261216120:1",
         "stage": "KRX_LISTING",
-        "date": "2026-12-11",
-        "product_name": "더제이 코스피액티브",
-        "title": "[신규상장 공지] 더제이 코스피액티브 (상장예정 2026-12-15)",
-        "summary": "더제이자산운용 · 코스피 지수 · 총보수 0.65% · 실물(액티브) · 실적 성장이 기대되는 코스피 종목 비중을 확대해 초과수익 추구",
-        "isin": "",
-        "issuer": "더제이자산운용",
-        "is_amended": false,
-        "source": "KRX 보도자료",
-        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216102"
-      },
-      {
-        "id": "krx:261216102:2",
-        "stage": "KRX_LISTING",
-        "date": "2026-12-11",
-        "product_name": "RISE 200커버드콜액티브",
-        "title": "[신규상장 공지] RISE 200커버드콜액티브 (상장예정 2026-12-15)",
-        "summary": "KB자산운용 · 코스피 200 위클리 고정 30% 커버드콜 지수 · 총보수 0.500% · 실물(액티브) · 미래 수익률 기대 종목 확대 및 시황·변동성 기반 옵션 매도비중 조절",
+        "date": "2026-12-18",
+        "product_name": "RISE 코리아AI데이터센터TOP10",
+        "title": "[신규상장 공지] RISE 코리아AI데이터센터TOP10 (상장예정 2026-12-22)",
+        "summary": "KB자산운용 · KEDI 코리아AI데이터센터 TOP10 지수 · 총보수 0.400%(운용 0.369%) · 실물(패시브) · 국내 AI 데이터센터 관련 10개 상장기업 투자",
         "isin": "",
         "issuer": "KB자산운용",
         "is_amended": false,
         "source": "KRX 보도자료",
-        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216102"
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216120"
       },
       {
-        "id": "krx:261216102:3",
+        "id": "krx:261216120:2",
         "stage": "KRX_LISTING",
-        "date": "2026-12-11",
-        "product_name": "KODEX 29-12 회사채(AA-이상)액티브",
-        "title": "[신규상장 공지] KODEX 29-12 회사채(AA-이상)액티브 (상장예정 2026-12-15)",
-        "summary": "삼성자산운용 · KAP 29-12 회사채 총수익 지수(AA-이상) · 총보수 0.090% · 실물(액티브) · '29.10~12월 만기 AA-이상 회사채·여전채 투자 존속기한형('29.12.21.)",
+        "date": "2026-12-18",
+        "product_name": "KODEX 코스닥150커버드콜액티브",
+        "title": "[신규상장 공지] KODEX 코스닥150커버드콜액티브 (상장예정 2026-12-22)",
+        "summary": "삼성자산운용 · 코스닥 150 위클리 고정 30% 커버드콜 지수 · 총보수 0.65%(운용 0.619%) · 실물(액티브) · 코스닥150 기반 섹터 비중 및 옵션 매도 비중 탄력 조정 커버드콜",
         "isin": "",
         "issuer": "삼성자산운용",
         "is_amended": false,
         "source": "KRX 보도자료",
-        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216102"
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216120"
       },
       {
-        "id": "krx:261216102:4",
+        "id": "krx:261216120:3",
         "stage": "KRX_LISTING",
-        "date": "2026-12-11",
-        "product_name": "SOL 미국AI광통신TOP2플러스",
-        "title": "[신규상장 공지] SOL 미국AI광통신TOP2플러스 (상장예정 2026-12-15)",
-        "summary": "신한자산운용 · KEDI 미국 AI 광통신 TOP2 플러스 지수(PR) · 총보수 0.45% · 실물(패시브) · CPO·광원부품·광섬유 인프라 10종목 투자(TOP2 각 25%)",
+        "date": "2026-12-18",
+        "product_name": "IBK 12월만기자동연장은행채(AAA)액티브",
+        "title": "[신규상장 공지] IBK 12월만기자동연장은행채(AAA)액티브 (상장예정 2026-12-22)",
+        "summary": "IBK자산운용 · KIS 12월 만기자동연장은행채(AAA) 총수익지수 · 총보수 0.06%(운용 0.049%) · 실물(액티브) · 매년 12월 만기 도래 채권을 잔존만기 1~1.5년 AAA 은행채에 재투자하는 만기 자동연장 채권형",
         "isin": "",
-        "issuer": "신한자산운용",
+        "issuer": "IBK자산운용",
         "is_amended": false,
         "source": "KRX 보도자료",
-        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216102"
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216120"
+      },
+      {
+        "id": "krx:261216120:4",
+        "stage": "KRX_LISTING",
+        "date": "2026-12-18",
+        "product_name": "HK 28-12 회사채(AA-이상)액티브",
+        "title": "[신규상장 공지] HK 28-12 회사채(AA-이상)액티브 (상장예정 2026-12-22)",
+        "summary": "흥국자산운용 · NICE 28-12 크레딧 수익지수(AA-이상) · 총보수 0.065%(운용 0.05%) · 실물(액티브) · '28.11월~'29.1월 만기 도래 AA- 이상 기타금융채·회사채 투자 만기매칭형",
+        "isin": "",
+        "issuer": "흥국자산운용",
+        "is_amended": false,
+        "source": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216120"
+      },
+      {
+        "id": "krx:261216120:5",
+        "stage": "KRX_LISTING",
+        "date": "2026-12-18",
+        "product_name": "PLUS 미국나스닥100",
+        "title": "[신규상장 공지] PLUS 미국나스닥100 (상장예정 2026-12-22)",
+        "summary": "한화자산운용 · NASDAQ 100 · 총보수 0.0055%(운용 0.0001%) · 실물(패시브) · 나스닥 100 지수 추종 저보수 패시브",
+        "isin": "",
+        "issuer": "한화자산운용",
+        "is_amended": false,
+        "source": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216120"
+      },
+      {
+        "id": "krx:261216120:6",
+        "stage": "KRX_LISTING",
+        "date": "2026-12-18",
+        "product_name": "TIGER 글로벌메모리반도체TOP10",
+        "title": "[신규상장 공지] TIGER 글로벌메모리반도체TOP10 (상장예정 2026-12-22)",
+        "summary": "미래에셋자산운용 · Indxx Global Memory Semiconductor TOP 10 Index · 총보수 0.490%(운용 0.439%) · 실물(패시브) · 한·미·일·중·대만 글로벌 주요 메모리 반도체 기업 10종목 투자",
+        "isin": "",
+        "issuer": "미래에셋자산운용",
+        "is_amended": false,
+        "source": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216120"
+      },
+      {
+        "id": "krx:261216120:7",
+        "stage": "KRX_LISTING",
+        "date": "2026-12-18",
+        "product_name": "KoAct 미국S&P500액티브",
+        "title": "[신규상장 공지] KoAct 미국S&P500액티브 (상장예정 2026-12-22)",
+        "summary": "삼성액티브자산운용 · S&P 500 · 총보수 0.50%(운용 0.45%) · 실물(액티브) · S&P 500 기반 초대형 기술주·전력·광통신·금융 등 비중 확대 액티브",
+        "isin": "",
+        "issuer": "삼성액티브자산운용",
+        "is_amended": false,
+        "source": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216120"
+      },
+      {
+        "id": "krx:261216120:8",
+        "stage": "KRX_LISTING",
+        "date": "2026-12-18",
+        "product_name": "SKY 미국코어반도체액티브",
+        "title": "[신규상장 공지] SKY 미국코어반도체액티브 (상장예정 2026-12-22)",
+        "summary": "유리자산운용 · Solactive US Semiconductors Index · 총보수 0.555%(운용 0.500%) · 실물(액티브) · 미국 반도체 관련 기업 30종목 중심 액티브",
+        "isin": "",
+        "issuer": "유리자산운용",
+        "is_amended": false,
+        "source": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216120"
       }
     ]
   },
@@ -298,56 +349,108 @@
       "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000648"
     },
     {
-      "id": "krx:261216102:1",
+      "id": "krx:261216120:1",
       "stage": "KRX_LISTING",
-      "date": "2026-12-11",
-      "product_name": "더제이 코스피액티브",
-      "title": "[신규상장 공지] 더제이 코스피액티브 (상장예정 2026-12-15)",
-      "summary": "더제이자산운용 · 코스피 지수 · 총보수 0.65% · 실물(액티브) · 실적 성장이 기대되는 코스피 종목 비중을 확대해 초과수익 추구",
-      "isin": "",
-      "issuer": "더제이자산운용",
-      "is_amended": false,
-      "source": "KRX 보도자료",
-      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216102"
-    },
-    {
-      "id": "krx:261216102:2",
-      "stage": "KRX_LISTING",
-      "date": "2026-12-11",
-      "product_name": "RISE 200커버드콜액티브",
-      "title": "[신규상장 공지] RISE 200커버드콜액티브 (상장예정 2026-12-15)",
-      "summary": "KB자산운용 · 코스피 200 위클리 고정 30% 커버드콜 지수 · 총보수 0.500% · 실물(액티브) · 미래 수익률 기대 종목 확대 및 시황·변동성 기반 옵션 매도비중 조절",
+      "date": "2026-12-18",
+      "product_name": "RISE 코리아AI데이터센터TOP10",
+      "title": "[신규상장 공지] RISE 코리아AI데이터센터TOP10 (상장예정 2026-12-22)",
+      "summary": "KB자산운용 · KEDI 코리아AI데이터센터 TOP10 지수 · 총보수 0.400%(운용 0.369%) · 실물(패시브) · 국내 AI 데이터센터 관련 10개 상장기업 투자",
       "isin": "",
       "issuer": "KB자산운용",
       "is_amended": false,
       "source": "KRX 보도자료",
-      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216102"
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216120"
     },
     {
-      "id": "krx:261216102:3",
+      "id": "krx:261216120:2",
       "stage": "KRX_LISTING",
-      "date": "2026-12-11",
-      "product_name": "KODEX 29-12 회사채(AA-이상)액티브",
-      "title": "[신규상장 공지] KODEX 29-12 회사채(AA-이상)액티브 (상장예정 2026-12-15)",
-      "summary": "삼성자산운용 · KAP 29-12 회사채 총수익 지수(AA-이상) · 총보수 0.090% · 실물(액티브) · '29.10~12월 만기 AA-이상 회사채·여전채 투자 존속기한형('29.12.21.)",
+      "date": "2026-12-18",
+      "product_name": "KODEX 코스닥150커버드콜액티브",
+      "title": "[신규상장 공지] KODEX 코스닥150커버드콜액티브 (상장예정 2026-12-22)",
+      "summary": "삼성자산운용 · 코스닥 150 위클리 고정 30% 커버드콜 지수 · 총보수 0.65%(운용 0.619%) · 실물(액티브) · 코스닥150 기반 섹터 비중 및 옵션 매도 비중 탄력 조정 커버드콜",
       "isin": "",
       "issuer": "삼성자산운용",
       "is_amended": false,
       "source": "KRX 보도자료",
-      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216102"
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216120"
     },
     {
-      "id": "krx:261216102:4",
+      "id": "krx:261216120:3",
       "stage": "KRX_LISTING",
-      "date": "2026-12-11",
-      "product_name": "SOL 미국AI광통신TOP2플러스",
-      "title": "[신규상장 공지] SOL 미국AI광통신TOP2플러스 (상장예정 2026-12-15)",
-      "summary": "신한자산운용 · KEDI 미국 AI 광통신 TOP2 플러스 지수(PR) · 총보수 0.45% · 실물(패시브) · CPO·광원부품·광섬유 인프라 10종목 투자(TOP2 각 25%)",
+      "date": "2026-12-18",
+      "product_name": "IBK 12월만기자동연장은행채(AAA)액티브",
+      "title": "[신규상장 공지] IBK 12월만기자동연장은행채(AAA)액티브 (상장예정 2026-12-22)",
+      "summary": "IBK자산운용 · KIS 12월 만기자동연장은행채(AAA) 총수익지수 · 총보수 0.06%(운용 0.049%) · 실물(액티브) · 매년 12월 만기 도래 채권을 잔존만기 1~1.5년 AAA 은행채에 재투자하는 만기 자동연장 채권형",
       "isin": "",
-      "issuer": "신한자산운용",
+      "issuer": "IBK자산운용",
       "is_amended": false,
       "source": "KRX 보도자료",
-      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216102"
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216120"
+    },
+    {
+      "id": "krx:261216120:4",
+      "stage": "KRX_LISTING",
+      "date": "2026-12-18",
+      "product_name": "HK 28-12 회사채(AA-이상)액티브",
+      "title": "[신규상장 공지] HK 28-12 회사채(AA-이상)액티브 (상장예정 2026-12-22)",
+      "summary": "흥국자산운용 · NICE 28-12 크레딧 수익지수(AA-이상) · 총보수 0.065%(운용 0.05%) · 실물(액티브) · '28.11월~'29.1월 만기 도래 AA- 이상 기타금융채·회사채 투자 만기매칭형",
+      "isin": "",
+      "issuer": "흥국자산운용",
+      "is_amended": false,
+      "source": "KRX 보도자료",
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216120"
+    },
+    {
+      "id": "krx:261216120:5",
+      "stage": "KRX_LISTING",
+      "date": "2026-12-18",
+      "product_name": "PLUS 미국나스닥100",
+      "title": "[신규상장 공지] PLUS 미국나스닥100 (상장예정 2026-12-22)",
+      "summary": "한화자산운용 · NASDAQ 100 · 총보수 0.0055%(운용 0.0001%) · 실물(패시브) · 나스닥 100 지수 추종 저보수 패시브",
+      "isin": "",
+      "issuer": "한화자산운용",
+      "is_amended": false,
+      "source": "KRX 보도자료",
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216120"
+    },
+    {
+      "id": "krx:261216120:6",
+      "stage": "KRX_LISTING",
+      "date": "2026-12-18",
+      "product_name": "TIGER 글로벌메모리반도체TOP10",
+      "title": "[신규상장 공지] TIGER 글로벌메모리반도체TOP10 (상장예정 2026-12-22)",
+      "summary": "미래에셋자산운용 · Indxx Global Memory Semiconductor TOP 10 Index · 총보수 0.490%(운용 0.439%) · 실물(패시브) · 한·미·일·중·대만 글로벌 주요 메모리 반도체 기업 10종목 투자",
+      "isin": "",
+      "issuer": "미래에셋자산운용",
+      "is_amended": false,
+      "source": "KRX 보도자료",
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216120"
+    },
+    {
+      "id": "krx:261216120:7",
+      "stage": "KRX_LISTING",
+      "date": "2026-12-18",
+      "product_name": "KoAct 미국S&P500액티브",
+      "title": "[신규상장 공지] KoAct 미국S&P500액티브 (상장예정 2026-12-22)",
+      "summary": "삼성액티브자산운용 · S&P 500 · 총보수 0.50%(운용 0.45%) · 실물(액티브) · S&P 500 기반 초대형 기술주·전력·광통신·금융 등 비중 확대 액티브",
+      "isin": "",
+      "issuer": "삼성액티브자산운용",
+      "is_amended": false,
+      "source": "KRX 보도자료",
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216120"
+    },
+    {
+      "id": "krx:261216120:8",
+      "stage": "KRX_LISTING",
+      "date": "2026-12-18",
+      "product_name": "SKY 미국코어반도체액티브",
+      "title": "[신규상장 공지] SKY 미국코어반도체액티브 (상장예정 2026-12-22)",
+      "summary": "유리자산운용 · Solactive US Semiconductors Index · 총보수 0.555%(운용 0.500%) · 실물(액티브) · 미국 반도체 관련 기업 30종목 중심 액티브",
+      "isin": "",
+      "issuer": "유리자산운용",
+      "is_amended": false,
+      "source": "KRX 보도자료",
+      "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261216120"
     }
   ]
 }
