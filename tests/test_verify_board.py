@@ -35,7 +35,7 @@ class VerifyBoardHarnessTest(unittest.TestCase):
         html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="pickle-bottom-dock"', html)
         self.assertIn('id="exportXlsxBtn"', html)
-        self.assertEqual(self.mod.DOCK_SIZE, 7)
+        self.assertEqual(self.mod.DOCK_SIZE, 8)
         self.assertIn("pickle-bottom-dock .pdk-i", self.mod.METRICS_JS)
 
     def test_tab_labels_present(self):

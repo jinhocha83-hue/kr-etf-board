@@ -116,7 +116,7 @@ python3 scripts/verify_board.py --port 8123 --out /tmp/verify --timeout 45 --jso
 |---|---|
 | 콘솔 오류 / 페이지 오류 / HTTP 4xx·5xx | 각 0건 |
 | 가로 스크롤 | `document.scrollWidth == clientWidth` (데스크톱·모바일 모두) |
-| 하단 독 | `#pickle-bottom-dock .pdk-i` 7칸, `position: fixed`, 현재 탭(ETF 개인순매수) 표시, 본문 하단 여백 ≥ 독 높이, 하단 콘텐츠와 겹치지 않음 |
+| 하단 독 | `#pickle-bottom-dock .pdk-i` 8칸, `position: fixed`, 현재 탭(ETF 개인순매수) 표시, 본문 하단 여백 ≥ 독 높이, 하단 콘텐츠와 겹치지 않음 |
 | 표 데이터 | 개인수급·수익률 표 행 > 0, 기준일 표시 |
 | 탭 전환 | 한눈에 보기 / 개인 수급 / 기간별 수익률, 기간 탭(1개월) 전환 시 제목·조회창 갱신, 개인수급 한달 누적 합계 표시 |
 | 전종목 검색 | `KODEX` 입력 시 매칭 문구 표시 + 표가 필터됨 |

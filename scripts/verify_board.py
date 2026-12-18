@@ -9,7 +9,7 @@
  1. docs/ 를 http.server 로 띄운다(fetch 로 JSON 을 읽으므로 file:// 로는 화면이 비어 버린다).
  2. Playwright Chromium 으로 데스크톱 1440x900 과 모바일 390x844 을 연다.
  3. 뷰 탭(한눈에 보기/개인 수급/기간별 수익률), 기간 탭, 전종목 검색, 엑셀 내려받기를 눌러 본다.
- 4. 콘솔 오류·페이지 오류·HTTP 4xx/5xx·가로 스크롤·하단 독 7칸·표 행 수를 검사한다.
+ 4. 콘솔 오류·페이지 오류·HTTP 4xx/5xx·가로 스크롤·하단 독 8칸·표 행 수를 검사한다.
  5. 스크린샷 PNG 와 report.json 을 --out 디렉터리에 남긴다(기본: downloads/verify-kr-etf-board).
 
 종료 코드
@@ -38,7 +38,7 @@ BOARD = "kr-etf-board"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DOCS_DIR = REPO_ROOT / "docs"
 PAGE = "index.html"
-DOCK_SIZE = 7
+DOCK_SIZE = 8
 KST = timezone(timedelta(hours=9))
 
 WORKSPACE = REPO_ROOT.parent
@@ -241,7 +241,7 @@ def check_layout(checks, tag, metrics, mobile):
     )
     if mobile:
         inner = metrics["dockInnerScroll"] or {}
-        checks.add(f"{tag} · 독 7칸이 한 줄 스크롤 컨테이너", inner.get("sw", 0) >= inner.get("cw", 0), inner)
+        checks.add(f"{tag} · 독 {DOCK_SIZE}칸이 한 줄 스크롤 컨테이너", inner.get("sw", 0) >= inner.get("cw", 0), inner)
 
 
 def _px(value):
