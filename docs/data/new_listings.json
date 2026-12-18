@@ -2,34 +2,47 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-17T19:15:58+09:00",
+  "generated_at_kst": "2026-12-18T09:33:56+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
-      "as_of": "2026-12-15",
-      "checked_at_kst": "2026-12-17 19:15 KST",
+      "as_of": "2026-12-17",
+      "checked_at_kst": "2026-12-18 09:33 KST",
       "label": "최근 7일 기준"
     },
     "DART_FILING": {
       "as_of": "2026-12-16",
-      "checked_at_kst": "2026-12-17 19:15 KST",
+      "checked_at_kst": "2026-12-18 09:33 KST",
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
       "as_of": "2026-12-11",
-      "checked_at_kst": "2026-12-17 19:15 KST",
+      "checked_at_kst": "2026-12-18 09:33 KST",
       "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-17T17:23:43+09:00",
+      "carryover_source": "previous_file:2026-12-17T19:15:58+09:00",
       "label": "지난 금요일(12/11) 발표 유지"
     }
   },
   "counts": {
-    "ISIN_ISSUED": 2,
-    "DART_FILING": 8,
+    "ISIN_ISSUED": 3,
+    "DART_FILING": 4,
     "KRX_LISTING": 4,
-    "total": 14
+    "total": 11
   },
   "stages": {
     "ISIN_ISSUED": [
+      {
+        "id": "tg:NewETFKR/647",
+        "stage": "ISIN_ISSUED",
+        "date": "2026-12-17",
+        "product_name": "마이티 1월만기자동연장금융채(AA-이상)액티브",
+        "title": "[표준코드 발급] DB 마이티 1월만기자동연장금융채(AA-이상)액티브증권상장지수투자신탁[채권]",
+        "summary": "",
+        "isin": "",
+        "issuer": "기타운용사",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://t.me/NewETFKR/647"
+      },
       {
         "id": "tg:NewETFKR/644",
         "stage": "ISIN_ISSUED",
@@ -109,58 +122,6 @@
         "is_amended": false,
         "source": "Telegram @NewETFKR",
         "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000648"
-      },
-      {
-        "id": "tg:NewETFKR/640",
-        "stage": "DART_FILING",
-        "date": "2026-12-10",
-        "product_name": "IBKIBK12월만기자동연장은행채(AAA)액티브",
-        "title": "[DART 일괄신고서] IBKIBK12월만기자동연장은행채(AAA)액티브증권상장지수투자신탁",
-        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000429",
-        "isin": "",
-        "issuer": "IBK자산운용",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000429"
-      },
-      {
-        "id": "tg:NewETFKR/639",
-        "stage": "DART_FILING",
-        "date": "2026-12-10",
-        "product_name": "미래에셋TIGER글로벌메모리반도체TOP10",
-        "title": "[DART 일괄신고서] 미래에셋TIGER글로벌메모리반도체TOP10증권상장지수투자신탁",
-        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000701",
-        "isin": "",
-        "issuer": "미래에셋자산운용",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000701"
-      },
-      {
-        "id": "tg:NewETFKR/638",
-        "stage": "DART_FILING",
-        "date": "2026-12-10",
-        "product_name": "한화PLUS미국나스닥100",
-        "title": "[DART 일괄신고서] 한화PLUS미국나스닥100증권상장지수투자신탁",
-        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000561",
-        "isin": "",
-        "issuer": "한화자산운용",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000561"
-      },
-      {
-        "id": "tg:NewETFKR/637",
-        "stage": "DART_FILING",
-        "date": "2026-12-10",
-        "product_name": "삼성액티브KoAct미국S&P500액티브",
-        "title": "[DART 일괄신고서] 삼성액티브KoAct미국S&P500액티브증권상장지수투자신탁",
-        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000409",
-        "isin": "",
-        "issuer": "삼성액티브자산운용",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000409"
       }
     ],
     "KRX_LISTING": [
@@ -219,6 +180,19 @@
     ]
   },
   "items": [
+    {
+      "id": "tg:NewETFKR/647",
+      "stage": "ISIN_ISSUED",
+      "date": "2026-12-17",
+      "product_name": "마이티 1월만기자동연장금융채(AA-이상)액티브",
+      "title": "[표준코드 발급] DB 마이티 1월만기자동연장금융채(AA-이상)액티브증권상장지수투자신탁[채권]",
+      "summary": "",
+      "isin": "",
+      "issuer": "기타운용사",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://t.me/NewETFKR/647"
+    },
     {
       "id": "tg:NewETFKR/644",
       "stage": "ISIN_ISSUED",
@@ -296,58 +270,6 @@
       "is_amended": false,
       "source": "Telegram @NewETFKR",
       "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000648"
-    },
-    {
-      "id": "tg:NewETFKR/640",
-      "stage": "DART_FILING",
-      "date": "2026-12-10",
-      "product_name": "IBKIBK12월만기자동연장은행채(AAA)액티브",
-      "title": "[DART 일괄신고서] IBKIBK12월만기자동연장은행채(AAA)액티브증권상장지수투자신탁",
-      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000429",
-      "isin": "",
-      "issuer": "IBK자산운용",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000429"
-    },
-    {
-      "id": "tg:NewETFKR/639",
-      "stage": "DART_FILING",
-      "date": "2026-12-10",
-      "product_name": "미래에셋TIGER글로벌메모리반도체TOP10",
-      "title": "[DART 일괄신고서] 미래에셋TIGER글로벌메모리반도체TOP10증권상장지수투자신탁",
-      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000701",
-      "isin": "",
-      "issuer": "미래에셋자산운용",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000701"
-    },
-    {
-      "id": "tg:NewETFKR/638",
-      "stage": "DART_FILING",
-      "date": "2026-12-10",
-      "product_name": "한화PLUS미국나스닥100",
-      "title": "[DART 일괄신고서] 한화PLUS미국나스닥100증권상장지수투자신탁",
-      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000561",
-      "isin": "",
-      "issuer": "한화자산운용",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000561"
-    },
-    {
-      "id": "tg:NewETFKR/637",
-      "stage": "DART_FILING",
-      "date": "2026-12-10",
-      "product_name": "삼성액티브KoAct미국S&P500액티브",
-      "title": "[DART 일괄신고서] 삼성액티브KoAct미국S&P500액티브증권상장지수투자신탁",
-      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000409",
-      "isin": "",
-      "issuer": "삼성액티브자산운용",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000409"
     },
     {
       "id": "krx:261216102:1",
