@@ -2,34 +2,47 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-18T09:33:56+09:00",
+  "generated_at_kst": "2026-12-18T13:16:28+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
-      "as_of": "2026-12-17",
-      "checked_at_kst": "2026-12-18 09:33 KST",
+      "as_of": "2026-12-18",
+      "checked_at_kst": "2026-12-18 13:16 KST",
       "label": "최근 7일 기준"
     },
     "DART_FILING": {
       "as_of": "2026-12-16",
-      "checked_at_kst": "2026-12-18 09:33 KST",
+      "checked_at_kst": "2026-12-18 13:16 KST",
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
       "as_of": "2026-12-11",
-      "checked_at_kst": "2026-12-18 09:33 KST",
+      "checked_at_kst": "2026-12-18 13:16 KST",
       "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-17T19:15:58+09:00",
+      "carryover_source": "previous_file:2026-12-18T09:33:56+09:00",
       "label": "지난 금요일(12/11) 발표 유지"
     }
   },
   "counts": {
-    "ISIN_ISSUED": 3,
+    "ISIN_ISSUED": 4,
     "DART_FILING": 4,
     "KRX_LISTING": 4,
-    "total": 11
+    "total": 12
   },
   "stages": {
     "ISIN_ISSUED": [
+      {
+        "id": "tg:NewETFKR/648",
+        "stage": "ISIN_ISSUED",
+        "date": "2026-12-18",
+        "product_name": "우리WON미국나스닥100테크(주식)",
+        "title": "[표준코드 발급] 우리WON미국나스닥100테크증권상장지수투자신탁(주식)",
+        "summary": "",
+        "isin": "",
+        "issuer": "우리자산운용",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://t.me/NewETFKR/648"
+      },
       {
         "id": "tg:NewETFKR/647",
         "stage": "ISIN_ISSUED",
@@ -180,6 +193,19 @@
     ]
   },
   "items": [
+    {
+      "id": "tg:NewETFKR/648",
+      "stage": "ISIN_ISSUED",
+      "date": "2026-12-18",
+      "product_name": "우리WON미국나스닥100테크(주식)",
+      "title": "[표준코드 발급] 우리WON미국나스닥100테크증권상장지수투자신탁(주식)",
+      "summary": "",
+      "isin": "",
+      "issuer": "우리자산운용",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://t.me/NewETFKR/648"
+    },
     {
       "id": "tg:NewETFKR/647",
       "stage": "ISIN_ISSUED",
