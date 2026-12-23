@@ -2,34 +2,47 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-23T13:21:59+09:00",
+  "generated_at_kst": "2026-12-23T17:29:18+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
-      "as_of": "2026-12-22",
-      "checked_at_kst": "2026-12-23 13:21 KST",
+      "as_of": "2026-12-23",
+      "checked_at_kst": "2026-12-23 17:29 KST",
       "label": "최근 7일 기준"
     },
     "DART_FILING": {
       "as_of": "2026-12-22",
-      "checked_at_kst": "2026-12-23 13:21 KST",
+      "checked_at_kst": "2026-12-23 17:29 KST",
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
       "as_of": "2026-12-18",
-      "checked_at_kst": "2026-12-23 13:21 KST",
+      "checked_at_kst": "2026-12-23 17:29 KST",
       "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-23T09:31:48+09:00",
+      "carryover_source": "previous_file:2026-12-23T13:21:59+09:00",
       "label": "지난 금요일(12/18) 발표 유지"
     }
   },
   "counts": {
-    "ISIN_ISSUED": 6,
+    "ISIN_ISSUED": 7,
     "DART_FILING": 4,
     "KRX_LISTING": 8,
-    "total": 18
+    "total": 19
   },
   "stages": {
     "ISIN_ISSUED": [
+      {
+        "id": "tg:NewETFKR/655",
+        "stage": "ISIN_ISSUED",
+        "date": "2026-12-23",
+        "product_name": "SOL AI전력TOP2플러스",
+        "title": "[표준코드 발급] 신한 SOL AI전력TOP2플러스증권상장지수투자신탁",
+        "summary": "",
+        "isin": "",
+        "issuer": "신한자산운용",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://t.me/NewETFKR/655"
+      },
       {
         "id": "tg:NewETFKR/652",
         "stage": "ISIN_ISSUED",
@@ -271,6 +284,19 @@
     ]
   },
   "items": [
+    {
+      "id": "tg:NewETFKR/655",
+      "stage": "ISIN_ISSUED",
+      "date": "2026-12-23",
+      "product_name": "SOL AI전력TOP2플러스",
+      "title": "[표준코드 발급] 신한 SOL AI전력TOP2플러스증권상장지수투자신탁",
+      "summary": "",
+      "isin": "",
+      "issuer": "신한자산운용",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://t.me/NewETFKR/655"
+    },
     {
       "id": "tg:NewETFKR/652",
       "stage": "ISIN_ISSUED",
