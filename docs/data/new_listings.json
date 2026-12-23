@@ -2,29 +2,29 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-22T19:19:08+09:00",
+  "generated_at_kst": "2026-12-23T09:31:48+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
       "as_of": "2026-12-22",
-      "checked_at_kst": "2026-12-22 19:19 KST",
+      "checked_at_kst": "2026-12-23 09:31 KST",
       "label": "최근 7일 기준"
     },
     "DART_FILING": {
-      "as_of": "2026-12-16",
-      "checked_at_kst": "2026-12-22 19:19 KST",
+      "as_of": "2026-12-22",
+      "checked_at_kst": "2026-12-23 09:31 KST",
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
       "as_of": "2026-12-18",
-      "checked_at_kst": "2026-12-22 19:19 KST",
+      "checked_at_kst": "2026-12-23 09:31 KST",
       "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-22T17:27:59+09:00",
+      "carryover_source": "previous_file:2026-12-22T19:19:08+09:00",
       "label": "지난 금요일(12/18) 발표 유지"
     }
   },
   "counts": {
-    "ISIN_ISSUED": 8,
-    "DART_FILING": 2,
+    "ISIN_ISSUED": 6,
+    "DART_FILING": 4,
     "KRX_LISTING": 8,
     "total": 18
   },
@@ -107,35 +107,35 @@
         "is_amended": false,
         "source": "Telegram @NewETFKR",
         "url": "https://t.me/NewETFKR/647"
-      },
+      }
+    ],
+    "DART_FILING": [
       {
-        "id": "tg:NewETFKR/644",
-        "stage": "ISIN_ISSUED",
-        "date": "2026-12-15",
-        "product_name": "케이씨지아이 KCGI 적격TDF2070액티브[주식혼합-재간접형]",
-        "title": "[표준코드 발급] 케이씨지아이 KCGI 적격TDF2070액티브증권상장지수투자신탁[주식혼합-재간접형]",
-        "summary": "",
-        "isin": "",
-        "issuer": "기타운용사",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://t.me/NewETFKR/644"
-      },
-      {
-        "id": "tg:NewETFKR/643",
-        "stage": "ISIN_ISSUED",
-        "date": "2026-12-15",
-        "product_name": "SOL 단기회사채(AA-이상)액티브",
-        "title": "[표준코드 발급] 신한 SOL 단기회사채(AA-이상)액티브증권상장지수투자신탁[채권]",
-        "summary": "",
+        "id": "tg:NewETFKR/654",
+        "stage": "DART_FILING",
+        "date": "2026-12-22",
+        "product_name": "신한SOL단기회사채(AA-이상)액티브",
+        "title": "[DART 일괄신고서] 신한SOL단기회사채(AA-이상)액티브증권상장지수투자신탁",
+        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000205",
         "isin": "",
         "issuer": "신한자산운용",
         "is_amended": false,
         "source": "Telegram @NewETFKR",
-        "url": "https://t.me/NewETFKR/643"
-      }
-    ],
-    "DART_FILING": [
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000205"
+      },
+      {
+        "id": "tg:NewETFKR/653",
+        "stage": "DART_FILING",
+        "date": "2026-12-22",
+        "product_name": "신한SOLAI전력TOP2플러스",
+        "title": "[DART 일괄신고서] 신한SOLAI전력TOP2플러스증권상장지수투자신탁",
+        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000127",
+        "isin": "",
+        "issuer": "신한자산운용",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000127"
+      },
       {
         "id": "tg:NewETFKR/646",
         "stage": "DART_FILING",
@@ -350,30 +350,30 @@
       "url": "https://t.me/NewETFKR/647"
     },
     {
-      "id": "tg:NewETFKR/644",
-      "stage": "ISIN_ISSUED",
-      "date": "2026-12-15",
-      "product_name": "케이씨지아이 KCGI 적격TDF2070액티브[주식혼합-재간접형]",
-      "title": "[표준코드 발급] 케이씨지아이 KCGI 적격TDF2070액티브증권상장지수투자신탁[주식혼합-재간접형]",
-      "summary": "",
-      "isin": "",
-      "issuer": "기타운용사",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://t.me/NewETFKR/644"
-    },
-    {
-      "id": "tg:NewETFKR/643",
-      "stage": "ISIN_ISSUED",
-      "date": "2026-12-15",
-      "product_name": "SOL 단기회사채(AA-이상)액티브",
-      "title": "[표준코드 발급] 신한 SOL 단기회사채(AA-이상)액티브증권상장지수투자신탁[채권]",
-      "summary": "",
+      "id": "tg:NewETFKR/654",
+      "stage": "DART_FILING",
+      "date": "2026-12-22",
+      "product_name": "신한SOL단기회사채(AA-이상)액티브",
+      "title": "[DART 일괄신고서] 신한SOL단기회사채(AA-이상)액티브증권상장지수투자신탁",
+      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000205",
       "isin": "",
       "issuer": "신한자산운용",
       "is_amended": false,
       "source": "Telegram @NewETFKR",
-      "url": "https://t.me/NewETFKR/643"
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000205"
+    },
+    {
+      "id": "tg:NewETFKR/653",
+      "stage": "DART_FILING",
+      "date": "2026-12-22",
+      "product_name": "신한SOLAI전력TOP2플러스",
+      "title": "[DART 일괄신고서] 신한SOLAI전력TOP2플러스증권상장지수투자신탁",
+      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000127",
+      "isin": "",
+      "issuer": "신한자산운용",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000127"
     },
     {
       "id": "tg:NewETFKR/646",
