@@ -2,34 +2,47 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-24T13:22:31+09:00",
+  "generated_at_kst": "2026-12-24T17:31:14+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
-      "as_of": "2026-12-23",
-      "checked_at_kst": "2026-12-24 13:22 KST",
+      "as_of": "2026-12-24",
+      "checked_at_kst": "2026-12-24 17:31 KST",
       "label": "최근 7일 기준"
     },
     "DART_FILING": {
       "as_of": "2026-12-23",
-      "checked_at_kst": "2026-12-24 13:22 KST",
+      "checked_at_kst": "2026-12-24 17:31 KST",
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
       "as_of": "2026-12-18",
-      "checked_at_kst": "2026-12-24 13:22 KST",
+      "checked_at_kst": "2026-12-24 17:31 KST",
       "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-24T09:34:28+09:00",
+      "carryover_source": "previous_file:2026-12-24T13:22:31+09:00",
       "label": "지난 금요일(12/18) 발표 유지"
     }
   },
   "counts": {
-    "ISIN_ISSUED": 7,
+    "ISIN_ISSUED": 8,
     "DART_FILING": 4,
     "KRX_LISTING": 8,
-    "total": 19
+    "total": 20
   },
   "stages": {
     "ISIN_ISSUED": [
+      {
+        "id": "tg:NewETFKR/658",
+        "stage": "ISIN_ISSUED",
+        "date": "2026-12-24",
+        "product_name": "미래에셋TIGER미국필라델피아반도체커버드콜액티브(주식-파생형)",
+        "title": "[표준코드 발급] 미래에셋TIGER미국필라델피아반도체커버드콜액티브증권상장지수투자신탁(주식-파생형)",
+        "summary": "",
+        "isin": "",
+        "issuer": "미래에셋자산운용",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://t.me/NewETFKR/658"
+      },
       {
         "id": "tg:NewETFKR/655",
         "stage": "ISIN_ISSUED",
@@ -284,6 +297,19 @@
     ]
   },
   "items": [
+    {
+      "id": "tg:NewETFKR/658",
+      "stage": "ISIN_ISSUED",
+      "date": "2026-12-24",
+      "product_name": "미래에셋TIGER미국필라델피아반도체커버드콜액티브(주식-파생형)",
+      "title": "[표준코드 발급] 미래에셋TIGER미국필라델피아반도체커버드콜액티브증권상장지수투자신탁(주식-파생형)",
+      "summary": "",
+      "isin": "",
+      "issuer": "미래에셋자산운용",
+      "is_amended": false,
+      "source": "Telegram @NewETFKR",
+      "url": "https://t.me/NewETFKR/658"
+    },
     {
       "id": "tg:NewETFKR/655",
       "stage": "ISIN_ISSUED",
