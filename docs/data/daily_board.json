@@ -1,19 +1,19 @@
 {
   "schema_version": "2.7.0",
   "is_sample": false,
-  "generated_at_kst": "2026-12-25T16:44:39+09:00",
+  "generated_at_kst": "2026-12-25T18:55:49+09:00",
   "as_of_date": "2026-12-24",
-  "data_status": "PROVISIONAL_1540_ESTIMATED",
+  "data_status": "FINAL_1815_ESTIMATED",
   "total_etf_count": 1206,
   "section_timestamps": {
     "retail_flow": {
       "as_of_date": "2026-12-24",
-      "updated_at_kst": "2026-12-25 16:44 KST",
-      "status_label": "15:40 장마감 잠정 · 일부 종목 환산 포함"
+      "updated_at_kst": "2026-12-25 18:55 KST",
+      "status_label": "18:15 KRX 확정 · 일부 종목 환산 포함"
     },
     "returns": {
       "as_of_date": "2026-12-24",
-      "updated_at_kst": "2026-12-25 16:44 KST",
+      "updated_at_kst": "2026-12-25 18:55 KST",
       "basis_label": "KRX 정규장 종가(15:30 마감) 기준"
     }
   },
@@ -1471,7 +1471,7 @@
       "workers": 8,
       "identity_mismatch": 0,
       "errors": [],
-      "elapsed_sec": 133.1,
+      "elapsed_sec": 140.8,
       "probe": {
         "tried": [
           {
@@ -34274,7 +34274,7 @@
     "status": "REUSED_UP_TO_DATE",
     "as_of": "2026-12-24",
     "fetched_at_kst": "2026-12-24T16:50:57+09:00",
-    "checked_at_kst": "2026-12-25T16:50:20+09:00",
+    "checked_at_kst": "2026-12-25T19:01:46+09:00",
     "matched_count": 1206,
     "universe_count": 1206,
     "unmatched": [],
