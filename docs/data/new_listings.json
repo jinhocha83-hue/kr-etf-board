@@ -2,31 +2,31 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-24T19:19:10+09:00",
+  "generated_at_kst": "2026-12-25T09:34:27+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
       "as_of": "2026-12-24",
-      "checked_at_kst": "2026-12-24 19:19 KST",
+      "checked_at_kst": "2026-12-25 09:34 KST",
       "label": "최근 7일 기준"
     },
     "DART_FILING": {
       "as_of": "2026-12-23",
-      "checked_at_kst": "2026-12-24 19:19 KST",
+      "checked_at_kst": "2026-12-25 09:34 KST",
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
       "as_of": "2026-12-18",
-      "checked_at_kst": "2026-12-24 19:19 KST",
+      "checked_at_kst": "2026-12-25 09:34 KST",
       "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-24T17:31:14+09:00",
+      "carryover_source": "previous_file:2026-12-24T19:19:10+09:00",
       "label": "지난 금요일(12/18) 발표 유지"
     }
   },
   "counts": {
-    "ISIN_ISSUED": 8,
+    "ISIN_ISSUED": 7,
     "DART_FILING": 4,
     "KRX_LISTING": 8,
-    "total": 20
+    "total": 19
   },
   "stages": {
     "ISIN_ISSUED": [
@@ -120,19 +120,6 @@
         "is_amended": false,
         "source": "Telegram @NewETFKR",
         "url": "https://t.me/NewETFKR/648"
-      },
-      {
-        "id": "tg:NewETFKR/647",
-        "stage": "ISIN_ISSUED",
-        "date": "2026-12-17",
-        "product_name": "마이티 1월만기자동연장금융채(AA-이상)액티브",
-        "title": "[표준코드 발급] DB 마이티 1월만기자동연장금융채(AA-이상)액티브증권상장지수투자신탁[채권]",
-        "summary": "",
-        "isin": "",
-        "issuer": "기타운용사",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://t.me/NewETFKR/647"
       }
     ],
     "DART_FILING": [
@@ -387,19 +374,6 @@
       "is_amended": false,
       "source": "Telegram @NewETFKR",
       "url": "https://t.me/NewETFKR/648"
-    },
-    {
-      "id": "tg:NewETFKR/647",
-      "stage": "ISIN_ISSUED",
-      "date": "2026-12-17",
-      "product_name": "마이티 1월만기자동연장금융채(AA-이상)액티브",
-      "title": "[표준코드 발급] DB 마이티 1월만기자동연장금융채(AA-이상)액티브증권상장지수투자신탁[채권]",
-      "summary": "",
-      "isin": "",
-      "issuer": "기타운용사",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://t.me/NewETFKR/647"
     },
     {
       "id": "tg:NewETFKR/657",
