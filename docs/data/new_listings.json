@@ -2,31 +2,31 @@
   "schema_version": "2.1.0",
   "is_sample": false,
   "window_days": 7,
-  "generated_at_kst": "2026-12-30T19:17:38+09:00",
+  "generated_at_kst": "2026-12-31T09:32:53+09:00",
   "section_timestamps": {
     "ISIN_ISSUED": {
       "as_of": "2026-12-29",
-      "checked_at_kst": "2026-12-30 19:17 KST",
+      "checked_at_kst": "2026-12-31 09:32 KST",
       "label": "최근 7일 기준"
     },
     "DART_FILING": {
-      "as_of": "2026-12-29",
-      "checked_at_kst": "2026-12-30 19:17 KST",
+      "as_of": "2026-12-30",
+      "checked_at_kst": "2026-12-31 09:32 KST",
       "label": "최근 7일 · 정정최신본"
     },
     "KRX_LISTING": {
       "as_of": "2026-12-18",
-      "checked_at_kst": "2026-12-30 19:17 KST",
+      "checked_at_kst": "2026-12-31 09:32 KST",
       "is_prev_week_carryover": true,
-      "carryover_source": "previous_file:2026-12-30T17:28:09+09:00",
+      "carryover_source": "previous_file:2026-12-30T19:17:38+09:00",
       "label": "지난 금요일(12/18) 발표 유지"
     }
   },
   "counts": {
-    "ISIN_ISSUED": 4,
-    "DART_FILING": 6,
+    "ISIN_ISSUED": 3,
+    "DART_FILING": 5,
     "KRX_LISTING": 8,
-    "total": 18
+    "total": 16
   },
   "stages": {
     "ISIN_ISSUED": [
@@ -68,22 +68,22 @@
         "is_amended": false,
         "source": "Telegram @NewETFKR",
         "url": "https://t.me/NewETFKR/658"
-      },
-      {
-        "id": "tg:NewETFKR/655",
-        "stage": "ISIN_ISSUED",
-        "date": "2026-12-23",
-        "product_name": "SOL AI전력TOP2플러스",
-        "title": "[표준코드 발급] 신한 SOL AI전력TOP2플러스증권상장지수투자신탁",
-        "summary": "",
-        "isin": "",
-        "issuer": "신한자산운용",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://t.me/NewETFKR/655"
       }
     ],
     "DART_FILING": [
+      {
+        "id": "tg:NewETFKR/665",
+        "stage": "DART_FILING",
+        "date": "2026-12-30",
+        "product_name": "KBRISE미국초대형주TOP10데일리고정커버드콜",
+        "title": "[DART 일괄신고서] KBRISE미국초대형주TOP10데일리고정커버드콜증권상장지수투자신탁",
+        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000403",
+        "isin": "",
+        "issuer": "KB자산운용",
+        "is_amended": false,
+        "source": "Telegram @NewETFKR",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000403"
+      },
       {
         "id": "tg:NewETFKR/664",
         "stage": "DART_FILING",
@@ -135,32 +135,6 @@
         "is_amended": false,
         "source": "Telegram @NewETFKR",
         "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214000218"
-      },
-      {
-        "id": "tg:NewETFKR/657",
-        "stage": "DART_FILING",
-        "date": "2026-12-23",
-        "product_name": "우리WON미국정부&빅테크지분투자기업",
-        "title": "[DART 일괄신고서] 우리WON미국정부&빅테크지분투자기업증권상장지수투자신탁",
-        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000303",
-        "isin": "",
-        "issuer": "우리자산운용",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000303"
-      },
-      {
-        "id": "tg:NewETFKR/656",
-        "stage": "DART_FILING",
-        "date": "2026-12-23",
-        "product_name": "NH-AmundiHANARO은행고배당TOP4채권혼합50",
-        "title": "[DART 일괄신고서] NH-AmundiHANARO은행고배당TOP4채권혼합50증권상장지수투자신탁",
-        "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000159",
-        "isin": "",
-        "issuer": "NH-Amundi자산운용",
-        "is_amended": false,
-        "source": "Telegram @NewETFKR",
-        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000159"
       }
     ],
     "KRX_LISTING": [
@@ -311,17 +285,17 @@
       "url": "https://t.me/NewETFKR/658"
     },
     {
-      "id": "tg:NewETFKR/655",
-      "stage": "ISIN_ISSUED",
-      "date": "2026-12-23",
-      "product_name": "SOL AI전력TOP2플러스",
-      "title": "[표준코드 발급] 신한 SOL AI전력TOP2플러스증권상장지수투자신탁",
-      "summary": "",
+      "id": "tg:NewETFKR/665",
+      "stage": "DART_FILING",
+      "date": "2026-12-30",
+      "product_name": "KBRISE미국초대형주TOP10데일리고정커버드콜",
+      "title": "[DART 일괄신고서] KBRISE미국초대형주TOP10데일리고정커버드콜증권상장지수투자신탁",
+      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000403",
       "isin": "",
-      "issuer": "신한자산운용",
+      "issuer": "KB자산운용",
       "is_amended": false,
       "source": "Telegram @NewETFKR",
-      "url": "https://t.me/NewETFKR/655"
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000403"
     },
     {
       "id": "tg:NewETFKR/664",
@@ -374,32 +348,6 @@
       "is_amended": false,
       "source": "Telegram @NewETFKR",
       "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214000218"
-    },
-    {
-      "id": "tg:NewETFKR/657",
-      "stage": "DART_FILING",
-      "date": "2026-12-23",
-      "product_name": "우리WON미국정부&빅테크지분투자기업",
-      "title": "[DART 일괄신고서] 우리WON미국정부&빅테크지분투자기업증권상장지수투자신탁",
-      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000303",
-      "isin": "",
-      "issuer": "우리자산운용",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000303"
-    },
-    {
-      "id": "tg:NewETFKR/656",
-      "stage": "DART_FILING",
-      "date": "2026-12-23",
-      "product_name": "NH-AmundiHANARO은행고배당TOP4채권혼합50",
-      "title": "[DART 일괄신고서] NH-AmundiHANARO은행고배당TOP4채권혼합50증권상장지수투자신탁",
-      "summary": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000159",
-      "isin": "",
-      "issuer": "NH-Amundi자산운용",
-      "is_amended": false,
-      "source": "Telegram @NewETFKR",
-      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000159"
     },
     {
       "id": "krx:261216120:1",
