@@ -1,19 +1,19 @@
 {
   "schema_version": "2.7.0",
   "is_sample": false,
-  "generated_at_kst": "2027-01-01T02:11:18+09:00",
+  "generated_at_kst": "2027-01-01T11:16:02+09:00",
   "as_of_date": "2026-12-30",
   "data_status": "PROVISIONAL_1540_ESTIMATED",
   "total_etf_count": 1206,
   "section_timestamps": {
     "retail_flow": {
       "as_of_date": "2026-12-30",
-      "updated_at_kst": "2027-01-01 02:11 KST",
+      "updated_at_kst": "2027-01-01 11:16 KST",
       "status_label": "15:40 장마감 잠정 · 일부 종목 환산 포함"
     },
     "returns": {
       "as_of_date": "2026-12-30",
-      "updated_at_kst": "2027-01-01 02:11 KST",
+      "updated_at_kst": "2027-01-01 11:16 KST",
       "basis_label": "KRX 정규장 종가(15:30 마감) 기준"
     }
   },
@@ -49,7 +49,7 @@
   },
   "sources": {
     "prices": "KRX Open API (etf_bydd_trd) + MDCSTAT04301 Double-Check",
-    "retail_flow": "KRX MDCSTAT04901 (ETF 개별종목 투자자별) + 네이버 금융 개인순매수 환산 913종목 (주수×종가) / 시장 총계: KRX MDCSTAT04801",
+    "retail_flow": "KRX MDCSTAT04901 (ETF 개별종목 투자자별) + 네이버 금융 개인순매수 환산 808종목 (주수×종가) / 시장 총계: KRX MDCSTAT04801",
     "period_returns": "KRX MDCSTAT04401 (수정등락률) / NAV 교차검증",
     "retail_period_stats": "기간 개인 순매수 = 개인 순매수 거래대금(매수대금−매도대금). 1순위 KRX MDCSTAT04901 기간합계, 응답 없을 때 네이버 금융 일별 개인순매수 (주수×당일 종가)를 기간 내 전 영업일에 대해 합산한 값",
     "retail_period_returns": "기간별 개인 순매수 표의 수익률 배지 = returns[pkey] 기간 수익률(종목별) 그대로 사용"
@@ -70,14 +70,14 @@
       },
       "retail_aggregate": {
         "enabled": true,
-        "summed_net_eok": 792.74,
+        "summed_net_eok": 793.01,
         "krx_aggregate_net_eok": 793.12,
-        "diff_eok": -0.385,
+        "diff_eok": -0.11,
         "failed_count": 0,
-        "estimate_row_count": 913,
+        "estimate_row_count": 808,
         "passed": true,
         "enforced": false,
-        "note": "환산 913종목 포함 — 참고용(발행 게이트 제외)"
+        "note": "환산 808종목 포함 — 참고용(발행 게이트 제외)"
       },
       "overall_passed": true
     }
@@ -85,26 +85,26 @@
   "retail_flow": {
     "available": true,
     "completeness": "ESTIMATED_PARTIAL",
-    "source": "KRX MDCSTAT04901 (ETF 개별종목 투자자별) + 네이버 금융 개인순매수 환산 913종목 (주수×종가) / 시장 총계: KRX MDCSTAT04801",
+    "source": "KRX MDCSTAT04901 (ETF 개별종목 투자자별) + 네이버 금융 개인순매수 환산 808종목 (주수×종가) / 시장 총계: KRX MDCSTAT04801",
     "market_summary": {
       "total_net_value": 79311995819,
       "total_net_value_eok": 793.12,
       "total_buy_value_eok": 23107.31,
       "total_sell_value_eok": 22314.19,
       "retail_source": "MDCSTAT04801",
-      "official_row_count": 285,
-      "estimated_row_count": 913,
-      "summed_net_value": 79273510593,
-      "summed_net_value_eok": 792.74,
-      "summed_buy_value_eok": 22538.55,
-      "summed_sell_value_eok": 21806.67,
+      "official_row_count": 390,
+      "estimated_row_count": 808,
+      "summed_net_value": 79300988022,
+      "summed_net_value_eok": 793.01,
+      "summed_buy_value_eok": 22815.95,
+      "summed_sell_value_eok": 22065.8,
       "official_net_value_eok": 793.12,
-      "net_buy_etf_count": 710,
-      "net_sell_etf_count": 462,
+      "net_buy_etf_count": 709,
+      "net_sell_etf_count": 463,
       "covered_etf_count": 1198,
       "covered_trade_value_eok": 96057.4,
       "total_etf_trade_value_eok": 96057.4,
-      "core_1x_net_value_eok": 2250.54
+      "core_1x_net_value_eok": 2250.77
     },
     "investor_breakdown": {
       "금융투자": {
@@ -1399,12 +1399,12 @@
       {
         "ticker": "0180V0",
         "name": "ACE 미국우주테크액티브",
-        "net_value": -787941345,
-        "net_value_eok": -7.88,
-        "buy_value": 0,
-        "sell_value": 0,
+        "net_value": -785257350,
+        "net_value_eok": -7.85,
+        "buy_value": 71930229,
+        "sell_value": 857187579,
         "net_volume": -119657,
-        "flow_source": "naver_estimated_close_x_qty",
+        "flow_source": "krx_mdcstat04901",
         "change_pct": 0.0,
         "fluct_rate": 0.0,
         "return_pct": 0.0,
@@ -1445,25 +1445,25 @@
         "is_leveraged_inverse": false
       },
       {
-        "ticker": "494330",
-        "name": "ACE 라이프자산주주가치액티브",
-        "net_value": -627089465,
-        "net_value_eok": -6.27,
-        "buy_value": 0,
-        "sell_value": 0,
-        "net_volume": -22007,
-        "flow_source": "naver_estimated_close_x_qty",
-        "change_pct": -0.56,
-        "fluct_rate": -0.56,
-        "return_pct": -0.56,
-        "trade_value_eok": 13.52,
+        "ticker": "475300",
+        "name": "SOL 반도체전공정",
+        "net_value": -619825418,
+        "net_value_eok": -6.2,
+        "buy_value": 900460248,
+        "sell_value": 1520285666,
+        "net_volume": -40916,
+        "flow_source": "krx_mdcstat04901",
+        "change_pct": 0.72,
+        "fluct_rate": 0.72,
+        "return_pct": 0.72,
+        "trade_value_eok": 87.64,
         "aum_eok": 0.0,
         "is_leveraged_inverse": false
       }
     ],
     "fetch_stats": {
       "requested": 1198,
-      "succeeded": 285,
+      "succeeded": 390,
       "failed": 0,
       "failed_ratio": 0.0,
       "missing_id": 0,
@@ -1471,20 +1471,20 @@
       "workers": 8,
       "identity_mismatch": 0,
       "errors": [
-        "494330: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
-        "483340: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
-        "395290: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
-        "0151S0: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
-        "458760: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
-        "423920: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
-        "294400: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
-        "365780: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
-        "0180V0: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
-        "0155N0: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
-        "0256C0: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
-        "0220B0: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)"
+        "448300: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "448540: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "0204S0: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "114820: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "130730: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "0064K0: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "0066W0: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "385520: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "363580: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "451060: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "448300: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)",
+        "448540: KRX BLD dbms/MDC/STAT/standard/MDCSTAT04901 rejected after 2 attempts (HTTP 200: <html>\r\n<head>\r\n  <title>에러페이지 - 한국거래소 | Data Marketplace</title>\r\n  <meta charset=\"utf-8\">\r\n  <meta http-equiv=\"Content)"
       ],
-      "elapsed_sec": 267.9,
+      "elapsed_sec": 168.7,
       "probe": {
         "tried": [
           {
@@ -1496,17 +1496,17 @@
         "raw": "parsed_ok",
         "chosen": "minimal_single_isin"
       },
-      "retried": 115,
-      "error_count": 230,
+      "retried": 10,
+      "error_count": 20,
       "krx_requested": 400,
-      "krx_succeeded": 285,
-      "naver_requested": 913,
-      "naver_succeeded": 913,
+      "krx_succeeded": 390,
+      "naver_requested": 808,
+      "naver_succeeded": 808,
       "naver_no_data": 0,
       "naver_workers": 3,
       "naver_error_samples": [],
-      "official_row_count": 285,
-      "estimated_row_count": 913,
+      "official_row_count": 390,
+      "estimated_row_count": 808,
       "covered": 1198,
       "universe": 1198
     },
@@ -1515,7 +1515,7 @@
         "label": "당일",
         "start_date": "2026-12-30",
         "end_date": "2026-12-30",
-        "source": "KRX MDCSTAT04901 (ETF 개별종목 투자자별) + 네이버 금융 개인순매수 환산 913종목 (주수×종가) / 시장 총계: KRX MDCSTAT04801",
+        "source": "KRX MDCSTAT04901 (ETF 개별종목 투자자별) + 네이버 금융 개인순매수 환산 808종목 (주수×종가) / 시장 총계: KRX MDCSTAT04801",
         "estimated": true,
         "market_summary": {
           "total_net_value": 79311995819,
@@ -1523,24 +1523,24 @@
           "total_buy_value_eok": 23107.31,
           "total_sell_value_eok": 22314.19,
           "retail_source": "MDCSTAT04801",
-          "official_row_count": 285,
-          "estimated_row_count": 913,
-          "summed_net_value": 79273510593,
-          "summed_net_value_eok": 792.74,
-          "summed_buy_value_eok": 22538.55,
-          "summed_sell_value_eok": 21806.67,
+          "official_row_count": 390,
+          "estimated_row_count": 808,
+          "summed_net_value": 79300988022,
+          "summed_net_value_eok": 793.01,
+          "summed_buy_value_eok": 22815.95,
+          "summed_sell_value_eok": 22065.8,
           "official_net_value_eok": 793.12,
-          "net_buy_etf_count": 710,
-          "net_sell_etf_count": 462,
+          "net_buy_etf_count": 709,
+          "net_sell_etf_count": 463,
           "covered_etf_count": 1198,
           "covered_trade_value_eok": 96057.4,
           "total_etf_trade_value_eok": 96057.4,
-          "core_1x_net_value_eok": 2250.54
+          "core_1x_net_value_eok": 2250.77
         },
         "coverage": {
           "requested": 1198,
-          "official": 285,
-          "estimated": 913,
+          "official": 390,
+          "estimated": 808,
           "universe": 1198,
           "ranked": 1198,
           "full_market": true,
@@ -2783,12 +2783,12 @@
           {
             "ticker": "0180V0",
             "name": "ACE 미국우주테크액티브",
-            "net_value": -787941345,
-            "net_value_eok": -7.88,
-            "buy_value": 0,
-            "sell_value": 0,
+            "net_value": -785257350,
+            "net_value_eok": -7.85,
+            "buy_value": 71930229,
+            "sell_value": 857187579,
             "net_volume": -119657,
-            "flow_source": "naver_estimated_close_x_qty",
+            "flow_source": "krx_mdcstat04901",
             "change_pct": 0.0,
             "fluct_rate": 0.0,
             "return_pct": 0.0,
@@ -2829,18 +2829,18 @@
             "is_leveraged_inverse": false
           },
           {
-            "ticker": "494330",
-            "name": "ACE 라이프자산주주가치액티브",
-            "net_value": -627089465,
-            "net_value_eok": -6.27,
-            "buy_value": 0,
-            "sell_value": 0,
-            "net_volume": -22007,
-            "flow_source": "naver_estimated_close_x_qty",
-            "change_pct": -0.56,
-            "fluct_rate": -0.56,
-            "return_pct": -0.56,
-            "trade_value_eok": 13.52,
+            "ticker": "475300",
+            "name": "SOL 반도체전공정",
+            "net_value": -619825418,
+            "net_value_eok": -6.2,
+            "buy_value": 900460248,
+            "sell_value": 1520285666,
+            "net_volume": -40916,
+            "flow_source": "krx_mdcstat04901",
+            "change_pct": 0.72,
+            "fluct_rate": 0.72,
+            "return_pct": 0.72,
+            "trade_value_eok": 87.64,
             "aum_eok": 0.0,
             "is_leveraged_inverse": false
           }
@@ -15757,7 +15757,8 @@
           "6M": -41.32,
           "1Y": 37.37,
           "YTD": 37.37
-        }
+        },
+        "f": -6.2
       },
       {
         "t": "161510",
@@ -19043,8 +19044,7 @@
           "6M": -16.14,
           "1Y": 80.12,
           "YTD": 80.12
-        },
-        "f": -6.27
+        }
       },
       {
         "t": "395290",
@@ -19156,7 +19156,7 @@
           "3M": -16.38,
           "6M": -35.12
         },
-        "f": -7.88
+        "f": -7.85
       },
       {
         "t": "294400",
@@ -34298,7 +34298,7 @@
     "status": "REUSED_UP_TO_DATE",
     "as_of": "2026-12-30",
     "fetched_at_kst": "2026-12-30T16:50:38+09:00",
-    "checked_at_kst": "2027-01-01T02:19:02+09:00",
+    "checked_at_kst": "2027-01-01T11:22:21+09:00",
     "matched_count": 1206,
     "universe_count": 1206,
     "unmatched": [],
